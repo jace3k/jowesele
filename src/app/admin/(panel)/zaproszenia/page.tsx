@@ -162,7 +162,6 @@ export default async function Page({
   return (
     <AdminPage
       title={pl.admin.nav.invitations}
-      description={t.description}
       actions={
         <div className="flex gap-2">
           {all.length > 0 && (

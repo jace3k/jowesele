@@ -301,8 +301,6 @@ export const pl = {
     placeholderTitle: "Sekcja w przygotowaniu",
     placeholderBody: "Ten widok pojawi się wkrótce.",
     invitations: {
-      description:
-        "Gospodarstwa domowe z imiennymi kodami QR. Szukaj, filtruj i sprawdzaj, kto już odpowiedział.",
       add: "Dodaj zaproszenie",
       newTitle: "Nowe zaproszenie",
       editTitle: "Edycja zaproszenia",
