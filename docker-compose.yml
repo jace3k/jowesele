@@ -1,0 +1,141 @@
+# Production stack. On the VPS:  docker compose up -d --build
+# Requires .env (see .env.example) and secrets/postgres_password.txt.
+name: wesele
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-env: &app-env
+  env_file: .env
+  environment:
+    NODE_ENV: production
+    UPLOADS_DIR: /app/uploads
+    POSTGRES_HOST: db
+    # Force building the URL from the secret (ignore any dev DATABASE_URL in .env).
+    DATABASE_URL: ""
+  secrets:
+    - postgres_password
+
+services:
+  app:
+    <<: *app-env
+    build: .
+    image: wesele-app:latest
+    restart: unless-stopped
+    expose:
+      - "3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  worker:
+    <<: *app-env
+    image: wesele-app:latest
+    restart: unless-stopped
+    command: ["node", "--enable-source-maps", "dist/worker.mjs"]
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    # Photo processing is CPU/memory heavy; keep the web app responsive.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1g
+    logging: *logging
+
+  migrate:
+    <<: *app-env
+    image: wesele-app:latest
+    restart: "no"
+    command: ["node", "dist/migrate.mjs"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    logging: *logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wesele}
+      POSTGRES_DB: ${POSTGRES_DB:-wesele}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      TZ: Europe/Warsaw
+    secrets:
+      - postgres_password
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # No published port: reachable only from the compose network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 256mb
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    logging: *logging
+
+  backup:
+    build: ./docker/backup
+    image: wesele-backup:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-wesele}
+      PGDATABASE: ${POSTGRES_DB:-wesele}
+      PGPASSFILE_SECRET: /run/secrets/postgres_password
+      UPLOADS_DIR: /data/uploads
+    secrets:
+      - postgres_password
+    volumes:
+      - uploads:/data/uploads:ro
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./scripts/restore.sh:/usr/local/bin/restore.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+
+volumes:
+  db_data:
+  uploads:
+  caddy_data:
+  caddy_config:

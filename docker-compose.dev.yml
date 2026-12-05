@@ -20,22 +20,19 @@ services:
       timeout: 3s
       retries: 10
 
-  # S3-compatible stand-in for Cloudflare R2, to test scripts/backup.sh locally:
-  #   docker compose -f docker-compose.dev.yml --profile backup up -d minio
-  # Console: http://localhost:9001 (minioadmin / minioadmin)
-  minio:
+  # S3-compatible stand-in for Cloudflare R2, to test backups locally (README:
+  # "How to test a restore"). Anonymous access; any AWS_* keys are accepted.
+  #   docker compose -f docker-compose.dev.yml --profile backup up -d s3
+  # Repository URL from the backup container: s3:http://<container>:8333/wesele-backup/restic
+  s3:
     profiles: ["backup"]
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/data
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:8333:8333"
     volumes:
-      - dev_minio:/data
+      - dev_s3:/data
 
 volumes:
   dev_db:
-  dev_minio:
+  dev_s3:

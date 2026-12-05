@@ -88,11 +88,14 @@ async function run(entry, args) {
   child.on("exit", (code) => process.exit(code ?? 1));
 }
 
-const [flag, entry, ...rest] = process.argv.slice(2);
-if (flag === "--run") {
-  if (!entry)
-    throw new Error("usage: build-node.mjs --run <entry.ts> [args...]");
-  await run(entry, rest);
-} else {
-  await buildAll();
+// CLI only when executed directly (native-deps.mjs imports `external` from here).
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [flag, entry, ...rest] = process.argv.slice(2);
+  if (flag === "--run") {
+    if (!entry)
+      throw new Error("usage: build-node.mjs --run <entry.ts> [args...]");
+    await run(entry, rest);
+  } else {
+    await buildAll();
+  }
 }

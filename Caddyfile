@@ -1,0 +1,36 @@
+# DOMAIN comes from .env (passed to the caddy container). Certificates are
+# obtained automatically (Let's Encrypt / ZeroSSL) once DNS points here.
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Keep in sync with MAX_UPLOAD_MB (+ multipart overhead). A request may hold several photos.
+	request_body {
+		max_size 120MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy app:3000 {
+		# Overwrite (not append) so clients cannot spoof their IP for rate limiting.
+		header_up X-Forwarded-For {remote_host}
+		# Large uploads on slow mobile connections.
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
