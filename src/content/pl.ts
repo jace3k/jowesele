@@ -307,6 +307,15 @@ export const pl = {
       newTitle: "Nowe zaproszenie",
       editTitle: "Edycja zaproszenia",
       backToList: "Wszystkie zaproszenia",
+      qrMenu: "Kod QR",
+      hotel: {
+        none: "Bez hotelu",
+        needs: (n: number) =>
+          `${n} ${plural(n, ["osoba", "osoby", "osób"])} potrzebuje`,
+        needsUnknown: "Potrzebny",
+        notNeeded: "Niepotrzebny",
+        noAnswer: "Brak odpowiedzi",
+      },
       stats: {
         invitations: "Zaproszenia",
         guests: "Goście",
@@ -344,7 +353,7 @@ export const pl = {
       },
       columns: {
         name: "Zaproszenie",
-        code: "Kod",
+        hotel: "Nocleg",
         guests: "Goście",
         status: "Status",
         opened: "Ostatnio otwarte",

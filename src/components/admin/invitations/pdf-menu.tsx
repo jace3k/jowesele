@@ -87,23 +87,3 @@ export function InvitationsPdfMenu({
     </DropdownMenu>
   );
 }
-
-/** Single-invitation PDF downloads (edit page): one row per size. */
-export function InvitationPdfButtons({ id }: { id: string }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {PDF_SIZES.map((size) => (
-        <div key={size} className="flex flex-wrap gap-2">
-          {PDF_BGS.map((bg) => (
-            <Button key={bg} asChild variant="outline" className="h-11 md:h-9">
-              <a href={invitationPdfSrc(id, size, bg)} download>
-                <FileDown aria-hidden />
-                {t.item(size, bg)}
-              </a>
-            </Button>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}

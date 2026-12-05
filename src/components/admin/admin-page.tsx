@@ -20,19 +20,26 @@ export function AdminPage({
   children?: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-            {title}
-          </h1>
-          {description && (
-            <p className="max-w-prose text-muted-foreground">{description}</p>
-          )}
+    <div className="flex min-h-full flex-col">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+              {title}
+            </h1>
+            {description && (
+              <p className="max-w-prose text-muted-foreground">{description}</p>
+            )}
+          </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {children}
       </div>
-      {children}
+      {/* Full-width sticky footer; pages portal their action bar into it. */}
+      <div
+        id="admin-page-footer"
+        className="sticky bottom-0 z-10 empty:hidden"
+      />
     </div>
   );
 }

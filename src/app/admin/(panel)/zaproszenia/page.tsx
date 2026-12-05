@@ -94,6 +94,24 @@ function GuestsSummary({ row }: { row: InvitationListRow }) {
   );
 }
 
+function Hotel({ row }: { row: InvitationListRow }) {
+  const h = t.hotel;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className={row.hotelName ? "" : "text-muted-foreground"}>
+        {row.hotelName ?? h.none}
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {row.needsHotel === null
+          ? h.noAnswer
+          : row.needsHotel
+            ? h.needs(row.hotelGuests)
+            : h.notNeeded}
+      </span>
+    </div>
+  );
+}
+
 function Opened({ row }: { row: InvitationListRow }) {
   if (!row.lastOpenedAt)
     return <span className="text-muted-foreground">{t.never}</span>;
@@ -228,7 +246,7 @@ export default async function Page({
                           sortKey="name"
                           className="pl-4"
                         />
-                        <TableHead>{t.columns.code}</TableHead>
+                        <TableHead>{t.columns.hotel}</TableHead>
                         <SortHeader query={query} sortKey="guests" />
                         <SortHeader query={query} sortKey="status" />
                         <SortHeader query={query} sortKey="opened" />
@@ -252,9 +270,7 @@ export default async function Page({
                             </p>
                           </TableCell>
                           <TableCell>
-                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tracking-wider">
-                              {row.token}
-                            </code>
+                            <Hotel row={row} />
                           </TableCell>
                           <TableCell>
                             <GuestsSummary row={row} />
@@ -309,9 +325,7 @@ export default async function Page({
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                       <InvitationStatusBadge status={row.status} />
                       <GuestsSummary row={row} />
-                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tracking-wider">
-                        {row.token}
-                      </code>
+                      <Hotel row={row} />
                     </div>
                   </li>
                 ))}

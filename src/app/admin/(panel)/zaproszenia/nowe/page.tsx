@@ -1,9 +1,7 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { AdminPage } from "@/components/admin/admin-page";
+import { BackButton } from "@/components/admin/invitations/detail-buttons";
 import { emptyGuest } from "@/components/admin/invitations/form-values";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
-import { Button } from "@/components/ui/button";
 import { pl } from "@/content/pl";
 import { listEvents, listHotels } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
@@ -15,18 +13,9 @@ export const metadata = { title: t.newTitle };
 export default async function Page() {
   const [events, hotels] = await Promise.all([listEvents(), listHotels()]);
   return (
-    <AdminPage
-      title={t.newTitle}
-      actions={
-        <Button asChild variant="ghost" className="h-11 md:h-9">
-          <Link href="/admin/zaproszenia">
-            <ArrowLeft aria-hidden />
-            {t.backToList}
-          </Link>
-        </Button>
-      }
-    >
+    <AdminPage title={t.newTitle}>
       <InvitationForm
+        toolbar={<BackButton />}
         hotels={hotels}
         events={events.map((e) => ({
           id: e.id,

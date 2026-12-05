@@ -52,9 +52,9 @@ export function InvitationRowActions({
       <DropdownMenu onOpenChange={(open) => open && setCopied(null)}>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
-            className="size-11 md:size-8"
+            className="size-11 md:size-9"
             aria-label={t.rowActions(displayName)}
           >
             <MoreHorizontal aria-hidden />

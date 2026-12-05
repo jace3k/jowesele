@@ -125,6 +125,8 @@ export async function listInvitations() {
         with: { rsvps: { columns: { status: true } } },
       },
       events: { columns: { eventId: true } },
+      accommodation: { columns: { name: true } },
+      logistics: { columns: { needsAccommodation: true } },
     },
   });
 
@@ -154,6 +156,10 @@ export async function listInvitations() {
       openCount: inv.openCount,
       createdAt: inv.createdAt,
       guestNames,
+      hotelName: inv.accommodation?.name ?? null,
+      // Accommodation is answered once per invitation, for everyone attending.
+      needsHotel: inv.logistics ? inv.logistics.needsAccommodation : null,
+      hotelGuests: inv.logistics?.needsAccommodation ? attending : 0,
       guestCount: inv.guests.length,
       childCount: inv.guests.filter((g) => g.isChild).length,
       attending,

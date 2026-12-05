@@ -1,23 +1,14 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { AdminPage } from "@/components/admin/admin-page";
-import { CopyButton } from "@/components/admin/invitations/copy-button";
-import {
-  DeleteButton,
-  RegenerateButton,
-} from "@/components/admin/invitations/detail-buttons";
-import { QrDownloads } from "@/components/admin/invitations/invitation-dialogs";
-import { InvitationPdfButtons } from "@/components/admin/invitations/pdf-menu";
+import { InvitationToolbar } from "@/components/admin/invitations/detail-buttons";
 import { qrSrc } from "@/components/admin/invitations/qr-src";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import {
   GuestStatusBadge,
   InvitationStatusBadge,
 } from "@/components/admin/invitations/status-badge";
-import { Button } from "@/components/ui/button";
 import { pl } from "@/content/pl";
 import {
   getInvitationDetail,
@@ -81,19 +72,19 @@ export default async function Page({
     <AdminPage
       title={inv.displayName}
       description={<InvitationStatusBadge status={status} />}
-      actions={
-        <Button asChild variant="ghost" className="h-11 md:h-9">
-          <Link href="/admin/zaproszenia">
-            <ArrowLeft aria-hidden />
-            {t.backToList}
-          </Link>
-        </Button>
-      }
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <InvitationForm
           invitationId={inv.id}
           hotels={hotels}
+          toolbar={
+            <InvitationToolbar
+              id={inv.id}
+              displayName={inv.displayName}
+              token={inv.token}
+              link={link}
+            />
+          }
           events={events.map((e) => ({
             id: e.id,
             name: e.name,
@@ -136,16 +127,12 @@ export default async function Page({
               height={200}
               className="mx-auto aspect-square w-48 rounded-lg border bg-white"
             />
-            <QrDownloads id={inv.id} token={inv.token} />
-            <InvitationPdfButtons id={inv.id} />
             <p
               className="truncate font-mono text-xs text-muted-foreground"
               title={link}
             >
               {link}
             </p>
-            <CopyButton value={link} className="h-11 w-full md:h-9" />
-            <RegenerateButton id={inv.id} />
           </Card>
 
           <Card title={t.side.activity}>
@@ -227,8 +214,6 @@ export default async function Page({
               )}
             </Card>
           )}
-
-          <DeleteButton id={inv.id} displayName={inv.displayName} />
         </aside>
       </div>
     </AdminPage>

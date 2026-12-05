@@ -2,7 +2,14 @@
 
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import {
+  useId,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { cn } from "cn";
 import {
   createInvitation,
@@ -124,8 +131,11 @@ export function InvitationForm({
   initial,
   events,
   hotels,
+  toolbar,
 }: {
   invitationId?: string;
+  /** Extra actions shown in the page footer, left of the save button. */
+  toolbar?: ReactNode;
   initial: InvitationFormValues;
   events: { id: string; name: string; when: string }[];
   /** The couple's accommodation list, for the hotel shown on the invitation. */
@@ -133,6 +143,12 @@ export function InvitationForm({
 }) {
   const router = useRouter();
   const uid = useId();
+  // The footer lives in AdminPage's full-width slot, outside this form's column.
+  const footerSlot = useSyncExternalStore(
+    () => () => {},
+    () => document.getElementById("admin-page-footer"),
+    () => null,
+  );
   const [values, setValues] = useState(() => ({
     ...initial,
     guests: initial.guests.map(withKey),
@@ -630,32 +646,38 @@ export function InvitationForm({
         </div>
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
-        <p
-          role="status"
-          className={cn(
-            "mr-auto text-sm",
-            status === "saved" ? "text-emerald-800" : "text-destructive",
-          )}
-        >
-          {status === "saved" && (
-            <span className="inline-flex items-center gap-1">
-              <Check aria-hidden className="size-4" />
-              {f.saved}
-            </span>
-          )}
-          {status === "invalid" && f.invalid}
-          {status === "notFound" && f.notFound}
-          {status === "failed" && pl.common.errorGeneric}
-        </p>
-        <Button
-          type="submit"
-          className="h-11 min-w-40 md:h-9"
-          disabled={pending}
-        >
-          {pending ? f.saving : invitationId ? f.save : f.create}
-        </Button>
-      </div>
+      {footerSlot &&
+        createPortal(
+          <div className="flex flex-wrap items-center gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:px-8">
+            {toolbar}
+            <p
+              role="status"
+              className={cn(
+                "text-sm",
+                status === "saved" ? "text-emerald-800" : "text-destructive",
+              )}
+            >
+              {status === "saved" && (
+                <span className="inline-flex items-center gap-1">
+                  <Check aria-hidden className="size-4" />
+                  {f.saved}
+                </span>
+              )}
+              {status === "invalid" && f.invalid}
+              {status === "notFound" && f.notFound}
+              {status === "failed" && pl.common.errorGeneric}
+            </p>
+            <Button
+              type="submit"
+              form={`${uid}form`}
+              className="ml-auto h-11 min-w-40 md:h-9"
+              disabled={pending}
+            >
+              {pending ? f.saving : invitationId ? f.save : f.create}
+            </Button>
+          </div>,
+          footerSlot,
+        )}
     </form>
   );
 }
