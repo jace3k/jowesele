@@ -82,10 +82,22 @@ export const pl = {
       many
         ? "Szkoda, że nie będzie Was z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź."
         : "Szkoda, że nie będzie Cię z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź.",
-    preferencesButton: "Dieta, nocleg i dojazd",
-    attendsEvents: "Obecność",
-    savePreferences: "Zapisz",
-    preferencesSaved: "Zapisane. Dziękujemy!",
+    dietHint: "Dotknij osoby, aby wybrać dietę",
+    dietTitle: (name: string) => `Dieta: ${name}`,
+    diets: {
+      standard: "Bez ograniczeń",
+      vegetarian: "Wegetariańska",
+      vegan: "Wegańska",
+      gluten_free: "Bezglutenowa",
+      other: "Inna",
+    },
+    dietOtherHint: "Napisz nam o niej w uwagach",
+    changeDiet: (name: string) => `Zmień dietę: ${name}`,
+    notesLabel: "Coś jeszcze, o czym powinniśmy wiedzieć?",
+    notesPlaceholder:
+      "np. alergia na orzechy, potrzebny nocleg z soboty na niedzielę, krzesełko dla dziecka, dojedziemy dopiero na wesele…",
+    saveNotes: "Zapisz",
+    notesSaved: "Zapisane. Dziękujemy!",
   },
 
   rsvp: {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { pl } from "@/content/pl";
-import { PreferencesPanel } from "./preferences-panel";
+import { GuestDietTiles, HouseholdNote } from "./guest-preferences";
 import { Reveal } from "./reveal";
 import { useRsvp, type RsvpFormGuest, type Status } from "./rsvp-context";
 
@@ -21,15 +21,14 @@ const answerAll = (
 
 /**
  * The answer on the invitation card: "yes" or "no" for the whole household,
- * saved on tap. After "yes" a single button unfolds the optional details
- * (who comes to what, diet, lodging, transport). "Yes" stays selected
+ * saved on tap (for every invited event). After "yes" the guests unfold as
+ * diet tiles, with one note for the household. "Yes" stays selected
  * whenever anyone attends anything.
  */
 export function RsvpAnswer({ deadline }: { deadline: string | null }) {
   const { open, events, guests, pending, message, save } = useRsvp();
   // Bumped on every "yes" to replay the spark animation.
   const [burst, setBurst] = useState(0);
-  const [prefsOpen, setPrefsOpen] = useState(false);
 
   const many = guests.length > 1;
   const answers = guests.flatMap((g) => events.map((e) => g.answers[e.id]));
@@ -42,9 +41,8 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
   function choose(status: Status) {
     if (status === choice) return;
     if (status === "attending") setBurst((b) => b + 1);
-    else setPrefsOpen(false);
     save(
-      "quick",
+      "answer",
       answerAll(
         guests,
         events.map((e) => e.id),
@@ -54,7 +52,7 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
   }
 
   const quickError =
-    message?.source === "quick" && message.kind === "error" ? message : null;
+    message?.source === "answer" && message.kind === "error" ? message : null;
 
   return (
     <div className="mt-6 sm:mt-7">
@@ -122,28 +120,12 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
         </Reveal>
         <Reveal show={choice === "attending"}>
           <p>{pl.invitation.attendingThanks}</p>
-          {open && (
-            <button
-              type="button"
-              aria-expanded={prefsOpen}
-              aria-controls="rsvp-preferences"
-              onClick={() => setPrefsOpen((o) => !o)}
-              className="inv-prefs-toggle mt-3"
-            >
-              {pl.invitation.preferencesButton}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-          )}
         </Reveal>
       </div>
 
-      <Reveal
-        id="rsvp-preferences"
-        show={open && prefsOpen && choice === "attending"}
-      >
-        <PreferencesPanel />
+      <Reveal show={open && choice === "attending"}>
+        <GuestDietTiles />
+        <HouseholdNote />
       </Reveal>
     </div>
   );

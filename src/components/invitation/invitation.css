@@ -1,22 +1,24 @@
 /*
- * Invitation page: a warm-white card slid out of a sage envelope.
- * Motion: the envelope fades in, the card rises out of the pocket, its text
- * fades up, the seal settles; choosing an answer pops the button (with a
- * small spark burst on "yes") and optional parts unfold smoothly. All of it
- * is off under prefers-reduced-motion.
+ * Invitation page: a warm-white card, like thick printed card stock, lying
+ * on a quiet table with a second sheet beneath it.
+ * Motion: the card settles in and its text fades up; choosing an answer pops
+ * the button (with a small spark burst on "yes"), optional parts unfold
+ * smoothly, a changed diet icon spins in. All of it is off under
+ * prefers-reduced-motion.
  */
 
-.inv-root {
+/* The dialog renders in a portal outside .inv-root, so it gets the
+   palette and faces too. */
+:where(.inv-root, .inv-dialog) {
   --inv-paper: #fbf8f1;
-  --inv-env-back: #bfcab4;
-  --inv-env-flap: #b5c2a9;
-  --inv-env-front: #d3dbc6;
-  --inv-flap: 6rem; /* height of the opened flap above the hinge */
-  --inv-overlap: 4.5rem; /* how far the pocket covers the card */
-  --inv-v: 3.6rem; /* depth of the pocket's V cut */
-
-  min-height: 100svh;
+  --inv-paper-under: #f2ecdf;
+  --inv-gold-line: rgb(216 180 98 / 0.6);
   font-family: var(--font-inv-serif), Georgia, serif;
+  color: var(--color-dwor-ink);
+}
+
+.inv-root {
+  min-height: 100svh;
   background:
     radial-gradient(
       ellipse 90% 55% at 50% 0%,
@@ -36,7 +38,7 @@
 .inv-sheet {
   background-color: var(--inv-paper);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(
       ellipse at 50% 30%,
       transparent 55%,
@@ -47,105 +49,77 @@
     0 14px 34px -14px rgb(70 55 30 / 0.3);
 }
 
-/* ---- Envelope ---------------------------------------------------------- */
+/* ---- Card ------------------------------------------------------------- */
 
-.inv-envelope {
+.inv-stack {
   position: relative;
-  animation: inv-fade-up 0.6s ease-out both;
+  isolation: isolate;
+  animation: inv-card-in 0.9s cubic-bezier(0.22, 0.8, 0.25, 1) both;
 }
-
-/* Back of the envelope and its opened flap, as one shape: the flap is the
-   triangle above the hinge line, slightly darker than the body. */
-.inv-env-back {
+/* A second sheet peeking out from under the card. */
+.inv-stack::before {
+  content: "";
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: calc(17rem + var(--inv-flap));
-  border-radius: 0 0 0.4rem 0.4rem;
-  background: linear-gradient(
-    to bottom,
-    var(--inv-env-flap),
-    #bcc8b0 var(--inv-flap),
-    var(--inv-env-back) var(--inv-flap),
-    #c9d3bf
-  );
-  clip-path: polygon(
-    0 var(--inv-flap),
-    50% 0,
-    100% var(--inv-flap),
-    100% 100%,
-    0 100%
-  );
+  z-index: -1;
+  inset: 0.4rem 0.2rem -0.3rem;
+  border-radius: 6px;
+  background: var(--inv-paper-under);
+  box-shadow: 0 10px 24px -14px rgb(70 55 30 / 0.35);
+  rotate: -2.2deg;
 }
 
-.inv-paper {
+.inv-card {
   position: relative;
-  z-index: 1;
-  margin-inline: 0.9rem;
-  padding: 2rem 1.25rem calc(var(--inv-overlap) + 1rem);
+  padding: 2rem 1.5rem 1.75rem;
+  border-radius: 6px;
   text-align: center;
-  border-radius: 2px;
-  animation: inv-rise 1.1s cubic-bezier(0.22, 0.8, 0.25, 1) 0.25s backwards;
+  /* Card stock: a bright edge, a tight contact shadow and a soft lift. */
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 1px 1px rgb(70 55 30 / 0.14),
+    0 3px 6px rgb(70 55 30 / 0.07),
+    0 26px 44px -20px rgb(70 55 30 / 0.38);
 }
 @media (width >= 40rem) {
-  .inv-paper {
-    margin-inline: 1.25rem;
-    padding-inline: 2.25rem;
-    padding-top: 2.5rem;
+  .inv-card {
+    padding: 2.5rem 2.5rem 2rem;
   }
 }
-.inv-paper-in {
+/* Printed double gold frame. */
+.inv-card::before,
+.inv-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 3px;
+}
+.inv-card::before {
+  inset: 0.6rem;
+  border: 1px solid var(--inv-gold-line);
+}
+.inv-card::after {
+  inset: 0.9rem;
+  border: 0.5px solid rgb(216 180 98 / 0.4);
+}
+.inv-card-in {
+  position: relative;
+  z-index: 1;
   animation: inv-fade-up 0.7s ease-out var(--d, 0s) both;
 }
 
-.inv-env-front {
-  position: relative;
-  z-index: 2;
-  margin-top: calc(-1 * var(--inv-overlap));
-  filter: drop-shadow(0 -1px 0.5px rgb(40 50 30 / 0.12))
-    drop-shadow(0 12px 18px rgb(40 50 30 / 0.16));
-}
-.inv-env-pocket {
-  position: absolute;
-  inset: 0;
-  border-radius: 0 0 0.4rem 0.4rem;
-  background: linear-gradient(to bottom, var(--inv-env-front), #ccd5bf);
-  clip-path: polygon(0 0, 50% var(--inv-v), 100% 0, 100% 100%, 0 100%);
-}
-/* Wax seal at the tip of the V. */
-.inv-seal {
-  position: absolute;
-  z-index: 1;
-  top: var(--inv-v);
-  left: 50%;
-  display: grid;
+.inv-monogram {
+  display: inline-grid;
   place-items: center;
-  width: 3.25rem;
+  width: 3.4rem;
   aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 46% 54% 50% 50% / 52% 48% 54% 46%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #2f6456,
-    var(--color-dwor-forest) 55%,
-    #12342d
-  );
+  border: 1px solid var(--color-dwor-gold);
+  border-radius: 50%;
   box-shadow:
-    inset 0 0 0 3px rgb(255 255 255 / 0.06),
-    0 3px 8px rgb(13 36 32 / 0.35);
-  color: var(--color-dwor-gold-soft);
-  animation: inv-seal 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 1.15s both;
-}
-.inv-seal::before {
-  content: "";
-  position: absolute;
-  inset: 0.3rem;
-  border: 1px solid rgb(233 207 138 / 0.45);
-  border-radius: inherit;
-}
-.inv-seal span {
+    0 0 0 3px var(--inv-paper),
+    0 0 0 4px rgb(216 180 98 / 0.4);
+  color: var(--color-dwor-forest);
   font-family: var(--font-inv-script), cursive;
-  font-size: 0.95rem;
+  font-size: 1.15rem;
   line-height: 1;
   white-space: nowrap;
 }
@@ -235,16 +209,12 @@
     width 0.35s ease,
     margin 0.35s ease;
 }
-.inv-choice-icon svg,
-.inv-chip svg,
-.inv-prefs-toggle svg {
+.inv-choice-icon svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.inv-choice-icon svg {
   width: 1.3rem;
   stroke-dasharray: 22;
   stroke-dashoffset: 22;
@@ -283,69 +253,6 @@
   padding: 0.3rem;
 }
 
-.inv-prefs-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding-inline: 1.1rem 0.9rem;
-  border: 1px solid rgb(61 107 85 / 0.45);
-  border-radius: 999px;
-  color: var(--color-dwor-moss);
-  font-weight: 500;
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease;
-}
-.inv-prefs-toggle:hover {
-  border-color: var(--color-dwor-moss);
-  background: rgb(61 107 85 / 0.06);
-}
-.inv-prefs-toggle:focus-visible {
-  outline: 2px solid var(--color-dwor-moss);
-  outline-offset: 2px;
-}
-.inv-prefs-toggle svg {
-  width: 1.1rem;
-  transition: rotate 0.4s ease;
-}
-.inv-prefs-toggle[aria-expanded="true"] svg {
-  rotate: 180deg;
-}
-
-/* Event chips in the preferences ("who comes to what"). */
-.inv-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.75rem;
-  padding-inline: 0.9rem 1rem;
-  border: 1px solid rgb(29 59 49 / 0.3);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.6);
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease;
-}
-.inv-chip svg {
-  width: 0;
-  transition: width 0.3s ease;
-}
-.peer:checked + .inv-chip {
-  border-color: var(--color-dwor-forest);
-  background: var(--color-dwor-forest);
-  color: var(--color-dwor-cream);
-}
-.peer:checked + .inv-chip svg {
-  width: 1.05rem;
-}
-.peer:focus-visible + .inv-chip {
-  outline: 2px solid var(--color-dwor-moss);
-  outline-offset: 2px;
-}
-
 .inv-save {
   min-height: 3rem;
   padding-inline: 2.25rem;
@@ -362,6 +269,99 @@
 .inv-save:focus-visible {
   outline: 2px solid var(--color-dwor-moss);
   outline-offset: 3px;
+}
+
+/* ---- Guests' diets -------------------------------------------------- */
+
+.inv-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  height: 100%;
+  min-height: 8rem;
+  padding: 1rem 0.75rem 0.85rem;
+  border: 1px solid rgb(29 59 49 / 0.2);
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: 0 1px 2px rgb(70 55 30 / 0.06);
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    translate 0.25s ease;
+}
+.inv-tile:hover {
+  border-color: rgb(29 59 49 / 0.45);
+  box-shadow: 0 6px 14px -8px rgb(70 55 30 / 0.35);
+  translate: 0 -1px;
+}
+.inv-tile:focus-visible,
+.inv-diet-option:focus-visible {
+  outline: 2px solid var(--color-dwor-moss);
+  outline-offset: 2px;
+}
+.inv-tile-edit {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  color: rgb(29 59 49 / 0.5);
+}
+.inv-tile-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(26 70 61 / 0.09);
+  color: var(--color-dwor-forest);
+}
+.inv-tile-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 1.75;
+  animation: inv-icon-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.inv-dialog.inv-sheet {
+  max-width: min(24rem, calc(100% - 2rem));
+  gap: 1rem;
+  padding: 1.5rem 1.1rem 0.75rem;
+  border-radius: 6px;
+  background-color: var(--inv-paper);
+}
+.inv-diet-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.55rem;
+  border: 1px solid rgb(29 59 49 / 0.18);
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.55);
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+.inv-diet-option:hover {
+  border-color: rgb(29 59 49 / 0.45);
+}
+.inv-diet-option[aria-pressed="true"] {
+  border-color: var(--color-dwor-forest);
+  background: rgb(26 70 61 / 0.08);
+  box-shadow: inset 0 0 0 1px var(--color-dwor-forest);
+}
+.inv-diet-option .inv-tile-icon {
+  width: 2.6rem;
+}
+.inv-diet-option .inv-tile-icon svg {
+  animation: none;
 }
 
 .inv-sparks {
@@ -402,22 +402,18 @@
     transform: translateY(0.6rem);
   }
 }
-/* The card rises out of the pocket: the clip keeps its bottom edge hidden
-   behind the envelope front while it moves. */
-@keyframes inv-rise {
-  from {
-    transform: translateY(22%);
-    clip-path: inset(-4rem -4rem 22% -4rem);
-  }
-  to {
-    transform: translateY(0);
-    clip-path: inset(-4rem -4rem 0 -4rem);
-  }
-}
-@keyframes inv-seal {
+/* The card is laid down on the table: rises, settles its slight turn. */
+@keyframes inv-card-in {
   from {
     opacity: 0;
-    scale: 1.35;
+    transform: translateY(1.5rem) rotate(-1deg);
+  }
+}
+@keyframes inv-icon-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -25deg;
   }
 }
 @keyframes inv-pop {

@@ -31,7 +31,7 @@ const requestTime = () => new Date();
 /** Inline entrance delay (seconds) consumed by invitation.css. */
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
-/** "Ola i Jacek" → "O & J" for the wax seal. */
+/** "Ola i Jacek" → "O & J" for the card's monogram. */
 const monogram = (names: string) =>
   names
     .split(/\s+i\s+|\s*&\s*/)
@@ -40,9 +40,9 @@ const monogram = (names: string) =>
     .join(" & ");
 
 /**
- * The household's invitation: a card slid out of its envelope with the date,
- * times and places and a yes/no answer (optional details unfold under it);
- * the guests' names are written on the envelope.
+ * The household's invitation card: date, times and places first, then a
+ * yes/no answer; after "yes" the guests' diets and a household note unfold
+ * under it.
  */
 export default async function Page() {
   const [invitation, settings] = await Promise.all([
@@ -104,16 +104,17 @@ export default async function Page() {
             : null
         }
       >
-        <div className="mx-auto w-full max-w-lg px-3 pt-5 pb-14 sm:px-5 sm:pt-12">
-          <div className="inv-envelope">
-            <div className="inv-env-back" aria-hidden="true" />
-
+        <div className="mx-auto w-full max-w-lg px-4 pt-6 pb-16 sm:px-5 sm:pt-12">
+          <div className="inv-stack">
             <article
-              className="inv-paper inv-sheet"
+              className="inv-card inv-sheet"
               aria-labelledby="inv-couple"
             >
-              <div className="inv-paper-in" style={delay(0.55)}>
-                <p className="text-lg text-balance italic sm:text-xl">
+              <div className="inv-card-in" style={delay(0.35)}>
+                <div className="inv-monogram" aria-hidden="true">
+                  {monogram(coupleNames)}
+                </div>
+                <p className="mt-4 text-lg text-balance italic sm:text-xl">
                   {invitation.salutation}
                 </p>
                 <p className="mt-1 text-[0.8rem] font-medium tracking-[0.22em] text-dwor-moss uppercase sm:text-sm">
@@ -166,23 +167,17 @@ export default async function Page() {
                     deadline ? pl.rsvp.deadline(formatDate(deadline)) : null
                   }
                 />
+
+                <footer className="mt-6 border-t border-dwor-gold/40 pt-4">
+                  <p className="text-[0.75rem] font-medium tracking-[0.22em] text-dwor-ink/70 uppercase">
+                    {pl.invitation.invitedLead}
+                  </p>
+                  <p className="mt-0.5 text-base text-balance italic">
+                    {names.join(", ")}
+                  </p>
+                </footer>
               </div>
             </article>
-
-            <div className="inv-env-front">
-              <div className="inv-env-pocket" aria-hidden="true" />
-              <div className="inv-seal" aria-hidden="true">
-                <span>{monogram(coupleNames)}</span>
-              </div>
-              <div className="relative px-6 pt-[6.4rem] pb-6 text-center">
-                <p className="text-[0.75rem] font-medium tracking-[0.22em] text-dwor-ink/70 uppercase">
-                  {pl.invitation.invitedLead}
-                </p>
-                <p className="mt-1 text-lg leading-snug text-balance italic">
-                  {names.join(", ")}
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </RsvpProvider>
