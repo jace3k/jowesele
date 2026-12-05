@@ -654,7 +654,7 @@ export function InvitationForm({
               role="status"
               className={cn(
                 "text-sm",
-                status === "saved" ? "text-emerald-800" : "text-destructive",
+                status === "saved" ? "text-success" : "text-destructive",
               )}
             >
               {status === "saved" && (

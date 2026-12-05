@@ -14,15 +14,15 @@ const invitationStyles: Record<
     Icon: CircleDashed,
   },
   opened: {
-    className: "border-amber-300 bg-amber-50 text-amber-900",
+    className: "border-warning-border bg-warning-soft text-warning",
     Icon: Eye,
   },
   attending: {
-    className: "border-emerald-300 bg-emerald-50 text-emerald-900",
+    className: "border-success-border bg-success-soft text-success",
     Icon: CircleCheck,
   },
   declined: {
-    className: "border-rose-300 bg-rose-50 text-rose-900",
+    className: "border-destructive-border bg-destructive-soft text-destructive",
     Icon: CircleX,
   },
 };

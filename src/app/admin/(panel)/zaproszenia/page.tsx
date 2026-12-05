@@ -185,12 +185,12 @@ export default async function Page({
         <Stat
           label={t.stats.attending}
           value={totals.attending}
-          tone="text-emerald-800"
+          tone="text-success"
         />
         <Stat
           label={t.stats.declined}
           value={totals.declined}
-          tone="text-rose-800"
+          tone="text-destructive"
         />
         <Stat label={t.stats.pending} value={totals.pending} />
         <Stat
