@@ -1,0 +1,292 @@
+import { sql } from "drizzle-orm";
+import { generateToken } from "@/lib/tokens";
+import { env } from "@/lib/env";
+import { db, pgClient } from "./index";
+import {
+  accommodations,
+  announcements,
+  events,
+  faqItems,
+  guests,
+  invitationEvents,
+  invitations,
+  scheduleItems,
+  settings,
+} from "./schema";
+
+/**
+ * Local development seed with Polish sample data. DESTRUCTIVE: truncates all
+ * app tables (admin accounts are kept). Refuses to run in production.
+ *   pnpm db:seed
+ */
+if (env.NODE_ENV === "production")
+  throw new Error("Refusing to seed in production");
+
+const weddingDate = env.WEDDING_DATE ?? "2027-06-19";
+/** Build a UTC Date from a Warsaw wall-clock time on a given day (CEST = UTC+2 in summer). */
+const at = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00+02:00`);
+const nextDay = (day: string) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+async function main() {
+  await db.execute(sql`
+    TRUNCATE invitations, events, faq_items, accommodations, announcements,
+             photos, guestbook_entries, song_requests, tables, notification_log, settings
+    RESTART IDENTITY CASCADE`);
+
+  await db.insert(settings).values({
+    coupleNames: "Ola i Kuba",
+    weddingDate,
+    // RSVP deadline: 6 weeks before the wedding.
+    rsvpDeadline: new Date(
+      at(weddingDate, "23:59").getTime() - 42 * 24 * 3600 * 1000,
+    ),
+    tableQrToken: generateToken(),
+  });
+
+  const [ceremony, reception, poprawiny] = await db
+    .insert(events)
+    .values([
+      {
+        slug: "slub",
+        name: "Ceremonia ślubna",
+        startsAt: at(weddingDate, "15:00"),
+        endsAt: at(weddingDate, "16:00"),
+        venueName: "Kościół św. Anny",
+        address: "ul. Krakowskie Przedmieście 68, 00-322 Warszawa",
+        lat: 52.2464,
+        lng: 21.0145,
+        description: "Prosimy o przybycie 15 minut wcześniej.",
+        sortOrder: 1,
+      },
+      {
+        slug: "wesele",
+        name: "Przyjęcie weselne",
+        startsAt: at(weddingDate, "17:00"),
+        endsAt: at(nextDay(weddingDate), "04:00"),
+        venueName: "Dwór pod Lipami",
+        address: "ul. Lipowa 12, 05-500 Piaseczno",
+        lat: 52.0811,
+        lng: 21.0237,
+        description: "Parking dla gości na terenie dworu.",
+        sortOrder: 2,
+      },
+      {
+        slug: "poprawiny",
+        name: "Poprawiny",
+        startsAt: at(nextDay(weddingDate), "14:00"),
+        endsAt: at(nextDay(weddingDate), "20:00"),
+        venueName: "Dwór pod Lipami – ogród",
+        address: "ul. Lipowa 12, 05-500 Piaseczno",
+        lat: 52.0811,
+        lng: 21.0237,
+        description: "Grill i luźna atmosfera. Strój dowolny.",
+        sortOrder: 3,
+      },
+    ])
+    .returning();
+  if (!ceremony || !reception || !poprawiny)
+    throw new Error("event seed failed");
+
+  await db.insert(scheduleItems).values([
+    {
+      eventId: ceremony.id,
+      time: "15:00",
+      title: "Ceremonia ślubna",
+      sortOrder: 1,
+    },
+    {
+      eventId: ceremony.id,
+      time: "16:00",
+      title: "Życzenia przed kościołem",
+      sortOrder: 2,
+    },
+    {
+      eventId: reception.id,
+      time: "17:00",
+      title: "Powitanie chlebem i solą",
+      sortOrder: 1,
+    },
+    { eventId: reception.id, time: "17:30", title: "Obiad", sortOrder: 2 },
+    {
+      eventId: reception.id,
+      time: "19:00",
+      title: "Pierwszy taniec",
+      sortOrder: 3,
+    },
+    {
+      eventId: reception.id,
+      time: "21:00",
+      title: "Tort weselny",
+      sortOrder: 4,
+    },
+    { eventId: reception.id, time: "00:00", title: "Oczepiny", sortOrder: 5 },
+    {
+      eventId: poprawiny.id,
+      time: "14:00",
+      title: "Grill w ogrodzie",
+      sortOrder: 1,
+    },
+  ]);
+
+  const households: {
+    displayName: string;
+    salutation: string;
+    maxGuests: number;
+    allowPlusOne?: boolean;
+    poprawiny: boolean;
+    people: {
+      firstName: string;
+      lastName: string;
+      isChild?: boolean;
+      childAge?: number;
+    }[];
+  }[] = [
+    {
+      displayName: "Anna i Piotr Kowalscy",
+      salutation: "Drodzy Anno i Piotrze",
+      maxGuests: 4,
+      poprawiny: true,
+      people: [
+        { firstName: "Anna", lastName: "Kowalska" },
+        { firstName: "Piotr", lastName: "Kowalski" },
+        {
+          firstName: "Zosia",
+          lastName: "Kowalska",
+          isChild: true,
+          childAge: 6,
+        },
+        { firstName: "Staś", lastName: "Kowalski", isChild: true, childAge: 2 },
+      ],
+    },
+    {
+      displayName: "Babcia Halina Nowak",
+      salutation: "Kochana Babciu",
+      maxGuests: 1,
+      poprawiny: true,
+      people: [{ firstName: "Halina", lastName: "Nowak" }],
+    },
+    {
+      displayName: "Marta Wiśniewska z osobą towarzyszącą",
+      salutation: "Droga Marto",
+      maxGuests: 2,
+      allowPlusOne: true,
+      poprawiny: false,
+      people: [{ firstName: "Marta", lastName: "Wiśniewska" }],
+    },
+    {
+      displayName: "Krzysztof i Ewa Zielińscy",
+      salutation: "Drodzy Krzysztofie i Ewo",
+      maxGuests: 2,
+      poprawiny: false,
+      people: [
+        { firstName: "Krzysztof", lastName: "Zieliński" },
+        { firstName: "Ewa", lastName: "Zielińska" },
+      ],
+    },
+    {
+      displayName: "Tomasz Wójcik",
+      salutation: "Drogi Tomku",
+      maxGuests: 1,
+      poprawiny: true,
+      people: [{ firstName: "Tomasz", lastName: "Wójcik" }],
+    },
+  ];
+
+  for (const h of households) {
+    const [inv] = await db
+      .insert(invitations)
+      .values({
+        token: generateToken(),
+        displayName: h.displayName,
+        salutation: h.salutation,
+        maxGuests: h.maxGuests,
+        allowPlusOne: h.allowPlusOne ?? false,
+      })
+      .returning();
+    if (!inv) throw new Error("invitation seed failed");
+
+    await db.insert(guests).values(
+      h.people.map((p, i) => ({
+        invitationId: inv.id,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        isChild: p.isChild ?? false,
+        childAge: p.childAge ?? null,
+        sortOrder: i,
+      })),
+    );
+
+    const invited = [ceremony, reception, ...(h.poprawiny ? [poprawiny] : [])];
+    await db
+      .insert(invitationEvents)
+      .values(invited.map((e) => ({ invitationId: inv.id, eventId: e.id })));
+
+    console.info(`  ${h.displayName.padEnd(42)} ${env.APP_URL}/g/${inv.token}`);
+  }
+
+  await db.insert(faqItems).values([
+    {
+      question: "Jaki obowiązuje dress code?",
+      answer:
+        "Elegancko, ale wygodnie – wesele odbywa się częściowo w ogrodzie.",
+      sortOrder: 1,
+    },
+    {
+      question: "Czy możemy przyjść z dziećmi?",
+      answer:
+        "Oczywiście! Dzieci wymienione na zaproszeniu są serdecznie mile widziane.",
+      sortOrder: 2,
+    },
+    {
+      question: "Co z prezentami?",
+      answer: "Zamiast kwiatów prosimy o książkę z dedykacją lub kopertę.",
+      sortOrder: 3,
+    },
+    {
+      question: "Czy będzie transport?",
+      answer:
+        "Tak, autokar z kościoła na salę o 16:15 oraz kursy powrotne o 1:00 i 3:00.",
+      sortOrder: 4,
+    },
+  ]);
+
+  await db.insert(accommodations).values([
+    {
+      name: "Hotel Pod Lipami",
+      address: "ul. Lipowa 14, 05-500 Piaseczno",
+      distanceKm: 0.2,
+      url: "https://example.com/hotel",
+      phone: "+48 22 000 00 00",
+      discountCode: "WESELE2027",
+      notes: "Pula pokoi zarezerwowana do końca kwietnia.",
+      sortOrder: 1,
+    },
+    {
+      name: "Pensjonat Zacisze",
+      address: "ul. Leśna 3, 05-500 Piaseczno",
+      distanceKm: 2.5,
+      phone: "+48 600 000 000",
+      sortOrder: 2,
+    },
+  ]);
+
+  await db.insert(announcements).values({
+    title: "Witajcie na naszej stronie!",
+    body: "Tutaj znajdziecie wszystkie informacje o ślubie i weselu. Prosimy o potwierdzenie obecności.",
+    publishedAt: new Date(),
+    pinned: true,
+  });
+
+  console.info("Seed complete.");
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => pgClient.end());

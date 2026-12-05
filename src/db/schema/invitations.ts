@@ -1,0 +1,82 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  smallint,
+  text,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { id, timestamps, tstz } from "./_shared";
+import { diet, transportMode } from "./enums";
+
+/** One per household / printed invitation. `token` is the bearer secret in the QR code. */
+export const invitations = pgTable("invitations", {
+  id: id(),
+  token: text("token").notNull().unique(),
+  /** Bumped when the token is regenerated: invalidates existing guest cookies. */
+  sessionVersion: integer("session_version").notNull().default(1),
+  displayName: text("display_name").notNull(),
+  salutation: text("salutation").notNull(),
+  maxGuests: smallint("max_guests").notNull().default(2),
+  allowPlusOne: boolean("allow_plus_one").notNull().default(false),
+  notesAdmin: text("notes_admin"),
+  rsvpSubmittedAt: tstz("rsvp_submitted_at"),
+  lastOpenedAt: tstz("last_opened_at"),
+  openCount: integer("open_count").notNull().default(0),
+  ...timestamps,
+});
+
+export const guests = pgTable(
+  "guests",
+  {
+    id: id(),
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => invitations.id, { onDelete: "cascade" }),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull().default(""),
+    isChild: boolean("is_child").notNull().default(false),
+    childAge: smallint("child_age"),
+    /** Created by the guest in the RSVP form (when invitation.allow_plus_one). */
+    isPlusOne: boolean("is_plus_one").notNull().default(false),
+    email: text("email"),
+    phoneE164: text("phone_e164"),
+    emailOptIn: boolean("email_opt_in").notNull().default(false),
+    smsOptIn: boolean("sms_opt_in").notNull().default(false),
+    /** RODO: when consent was given (null when not opted in). */
+    smsOptInAt: tstz("sms_opt_in_at"),
+    sortOrder: smallint("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    index("guests_invitation_id_idx").on(t.invitationId),
+    index("guests_sms_opt_in_idx")
+      .on(t.smsOptIn)
+      .where(sql`${t.smsOptIn}`),
+  ],
+);
+
+export const guestPreferences = pgTable("guest_preferences", {
+  guestId: uuid("guest_id")
+    .primaryKey()
+    .references(() => guests.id, { onDelete: "cascade" }),
+  diet: diet("diet").notNull().default("standard"),
+  allergies: text("allergies"),
+  needsHighChair: boolean("needs_high_chair").notNull().default(false),
+  notes: text("notes"),
+  ...timestamps,
+});
+
+export const invitationLogistics = pgTable("invitation_logistics", {
+  invitationId: uuid("invitation_id")
+    .primaryKey()
+    .references(() => invitations.id, { onDelete: "cascade" }),
+  needsAccommodation: boolean("needs_accommodation").notNull().default(false),
+  accommodationNights: text("accommodation_nights"),
+  transport: transportMode("transport"),
+  rideSeatsOffered: smallint("ride_seats_offered"),
+  notes: text("notes"),
+  ...timestamps,
+});

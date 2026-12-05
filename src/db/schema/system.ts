@@ -1,0 +1,55 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgTable,
+  text,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { id, timestamps, tstz } from "./_shared";
+import { notificationChannel, notificationStatus } from "./enums";
+import { guests } from "./invitations";
+
+export const notificationLog = pgTable(
+  "notification_log",
+  {
+    id: id(),
+    channel: notificationChannel("channel").notNull(),
+    guestId: uuid("guest_id").references(() => guests.id, {
+      onDelete: "set null",
+    }),
+    /** Recipient as sent (email / E.164), kept for audit until data purge. */
+    recipient: text("recipient").notNull(),
+    template: text("template").notNull(),
+    status: notificationStatus("status").notNull().default("queued"),
+    providerMessageId: text("provider_message_id"),
+    error: text("error"),
+    sentAt: tstz("sent_at"),
+    ...timestamps,
+  },
+  (t) => [index("notification_log_created_idx").on(t.createdAt)],
+);
+
+/** Single-row settings table (id is always 1). */
+export const settings = pgTable(
+  "settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    coupleNames: text("couple_names").notNull(),
+    weddingDate: date("wedding_date", { mode: "string" }).notNull(),
+    rsvpDeadline: tstz("rsvp_deadline"),
+    photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(true),
+    guestbookEnabled: boolean("guestbook_enabled").notNull().default(true),
+    galleryPublicToGuests: boolean("gallery_public_to_guests")
+      .notNull()
+      .default(true),
+    seatingVisible: boolean("seating_visible").notNull().default(false),
+    /** Secret for the shared table QR (/w/[token]); regenerate to revoke. */
+    tableQrToken: text("table_qr_token").notNull(),
+    ...timestamps,
+  },
+  (t) => [check("settings_singleton", sql`${t.id} = 1`)],
+);

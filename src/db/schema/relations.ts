@@ -1,0 +1,106 @@
+import { relations } from "drizzle-orm";
+import {
+  events,
+  invitationEvents,
+  rsvpResponses,
+  scheduleItems,
+} from "./events";
+import {
+  guestPreferences,
+  guests,
+  invitationLogistics,
+  invitations,
+} from "./invitations";
+import { seatAssignments, tables } from "./seating";
+
+export const invitationsRelations = relations(invitations, ({ many, one }) => ({
+  guests: many(guests),
+  events: many(invitationEvents),
+  logistics: one(invitationLogistics),
+}));
+
+export const guestsRelations = relations(guests, ({ one, many }) => ({
+  invitation: one(invitations, {
+    fields: [guests.invitationId],
+    references: [invitations.id],
+  }),
+  preferences: one(guestPreferences),
+  rsvps: many(rsvpResponses),
+  seat: one(seatAssignments),
+}));
+
+export const guestPreferencesRelations = relations(
+  guestPreferences,
+  ({ one }) => ({
+    guest: one(guests, {
+      fields: [guestPreferences.guestId],
+      references: [guests.id],
+    }),
+  }),
+);
+
+export const invitationLogisticsRelations = relations(
+  invitationLogistics,
+  ({ one }) => ({
+    invitation: one(invitations, {
+      fields: [invitationLogistics.invitationId],
+      references: [invitations.id],
+    }),
+  }),
+);
+
+export const eventsRelations = relations(events, ({ many }) => ({
+  invitations: many(invitationEvents),
+  schedule: many(scheduleItems),
+  rsvps: many(rsvpResponses),
+}));
+
+export const invitationEventsRelations = relations(
+  invitationEvents,
+  ({ one }) => ({
+    invitation: one(invitations, {
+      fields: [invitationEvents.invitationId],
+      references: [invitations.id],
+    }),
+    event: one(events, {
+      fields: [invitationEvents.eventId],
+      references: [events.id],
+    }),
+  }),
+);
+
+export const rsvpResponsesRelations = relations(rsvpResponses, ({ one }) => ({
+  guest: one(guests, {
+    fields: [rsvpResponses.guestId],
+    references: [guests.id],
+  }),
+  event: one(events, {
+    fields: [rsvpResponses.eventId],
+    references: [events.id],
+  }),
+}));
+
+export const scheduleItemsRelations = relations(scheduleItems, ({ one }) => ({
+  event: one(events, {
+    fields: [scheduleItems.eventId],
+    references: [events.id],
+  }),
+}));
+
+export const tablesRelations = relations(tables, ({ many }) => ({
+  seats: many(seatAssignments),
+}));
+
+export const seatAssignmentsRelations = relations(
+  seatAssignments,
+  ({ one }) => ({
+    guest: one(guests, {
+      fields: [seatAssignments.guestId],
+      references: [guests.id],
+    }),
+    table: one(tables, {
+      fields: [seatAssignments.tableId],
+      references: [tables.id],
+    }),
+  }),
+);

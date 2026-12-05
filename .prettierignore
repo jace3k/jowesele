@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+src/db/migrations/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/

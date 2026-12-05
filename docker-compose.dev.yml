@@ -1,0 +1,41 @@
+# Local development dependencies only. The app runs on the host with `pnpm dev`.
+#   pnpm db:up   /   pnpm db:down
+name: wesele-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wesele
+      POSTGRES_PASSWORD: wesele
+      POSTGRES_DB: wesele
+      TZ: Europe/Warsaw
+    ports:
+      - "127.0.0.1:${DEV_DB_PORT:-5432}:5432"
+    volumes:
+      - dev_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wesele -d wesele"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible stand-in for Cloudflare R2, to test scripts/backup.sh locally:
+  #   docker compose -f docker-compose.dev.yml --profile backup up -d minio
+  # Console: http://localhost:9001 (minioadmin / minioadmin)
+  minio:
+    profiles: ["backup"]
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - dev_minio:/data
+
+volumes:
+  dev_db:
+  dev_minio:
