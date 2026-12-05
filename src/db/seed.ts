@@ -22,7 +22,7 @@ import {
 if (env.NODE_ENV === "production")
   throw new Error("Refusing to seed in production");
 
-const weddingDate = env.WEDDING_DATE ?? "2027-06-19";
+const weddingDate = env.WEDDING_DATE ?? "2027-09-04";
 /** Build a UTC Date from a Warsaw wall-clock time on a given day (CEST = UTC+2 in summer). */
 const at = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00+02:00`);
 const nextDay = (day: string) => {

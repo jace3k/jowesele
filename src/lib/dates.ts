@@ -42,6 +42,6 @@ export function daysUntil(isoDate: string, now: Date = new Date()): number {
   return Math.round((target - today) / 86_400_000);
 }
 
-/** Formats a date-only value (YYYY-MM-DD), e.g. "19 czerwca 2027". */
+/** Formats a date-only value (YYYY-MM-DD), e.g. "4 września 2027". */
 export const formatIsoDay = (isoDate: string) =>
   formatDate(new Date(`${isoDate}T12:00:00Z`));

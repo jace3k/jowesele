@@ -1,0 +1,58 @@
+/*
+ * Landing hero: a light sky behind the manor illustration and three gentle
+ * motions: the text fades up, the scene fades in, the clouds drift. All are
+ * off under prefers-reduced-motion (the resting state is the final state).
+ */
+
+.hm-hero {
+  background: linear-gradient(to bottom, #dceef4 0%, #eef6f1 45%, #f6f6ea 100%);
+}
+
+/* Scene height: fills the screen under the text without cropping the manor. */
+.hm-scene {
+  height: max(22rem, min(56.25vw, calc(100svh - 17rem)));
+}
+
+.hm-in {
+  animation: hm-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+
+.hm-scene-in {
+  animation: hm-scene-in 1.6s ease-out 0.2s both;
+}
+
+.hm-cloud {
+  animation: hm-drift 26s ease-in-out infinite alternate;
+}
+.hm-cloud-slow {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes hm-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes hm-scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes hm-drift {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-in,
+  .hm-scene-in,
+  .hm-cloud {
+    animation: none;
+  }
+}

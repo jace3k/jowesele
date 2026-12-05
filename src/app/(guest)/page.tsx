@@ -18,10 +18,10 @@ export default async function Page({ searchParams }: PageProps<"/">) {
   ]);
 
   const coupleNames = row?.coupleNames ?? pl.home.coupleFallback;
-  const weddingDate = row?.weddingDate ?? env.WEDDING_DATE ?? "2027-06-19";
+  const weddingDate = row?.weddingDate ?? env.WEDDING_DATE ?? "2027-09-04";
 
   return (
-    <div className="bg-dwor-night text-dwor-cream">
+    <div className="bg-background text-dwor-ink">
       <Hero coupleNames={coupleNames} weddingDate={weddingDate} />
       <InvitationEntry
         hasSession={session?.kind === "invitation"}
@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
       <footer className="pb-8 text-center">
         <Link
           href="/prywatnosc"
-          className="inline-flex min-h-11 items-center text-sm text-dwor-cream/65 underline underline-offset-4 hover:text-dwor-cream"
+          className="inline-flex min-h-11 items-center text-sm text-dwor-ink/75 underline underline-offset-4 hover:text-dwor-ink"
         >
           {pl.nav.privacy}
         </Link>
