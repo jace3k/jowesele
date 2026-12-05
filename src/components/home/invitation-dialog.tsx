@@ -14,6 +14,11 @@ import { pl } from "@/content/pl";
 const pill =
   "hm-cta group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-full bg-linear-to-b from-dwor-gold-soft to-dwor-gold px-8 text-base font-semibold tracking-wide text-dwor-night shadow-lg ring-1 ring-white/60 transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-dwor-ink focus-visible:outline-none sm:text-lg";
 
+/** Logged-out variant: cream/moss so it reads differently from the gold CTA. */
+const pillGuest = pill
+  .replace("from-dwor-gold-soft to-dwor-gold", "from-white to-dwor-cream")
+  .replace("text-dwor-night", "text-dwor-moss");
+
 /** Small envelope that opens its flap on hover. */
 function Envelope() {
   return (
@@ -215,7 +220,7 @@ export function InvitationDialog({
           setHiddenState(state);
           ref.current?.showModal();
         }}
-        className={pill}
+        className={pillGuest}
       >
         <Envelope />
         {pl.home.openInvitation}
