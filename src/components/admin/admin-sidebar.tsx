@@ -3,6 +3,7 @@
 import { ChevronsUpDown, ExternalLink, Heart, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -67,6 +68,38 @@ function Brand() {
     </SidebarMenu>
   );
 }
+
+/**
+ * Tracks whether a scroll container has hidden content above / below, so the
+ * edges can fade out and hint that the list continues.
+ */
+function useScrollEdges<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [edges, setEdges] = useState({ top: false, bottom: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const top = el.scrollTop > 1;
+      const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      setEdges((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom },
+      );
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    for (const child of el.children) observer.observe(child);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+  return [ref, edges] as const;
+}
+
+const FADE = "2.5rem";
 
 function initials(user: AdminUser) {
   const source = user.name.trim() || user.email;
@@ -145,13 +178,24 @@ function AccountMenu({ user }: { user: AdminUser }) {
 export function AdminSidebar({ user }: { user: AdminUser }) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+  const [scrollRef, scroll] = useScrollEdges<HTMLDivElement>();
+  const mask = `linear-gradient(to bottom, transparent, black ${
+    scroll.top ? FADE : "0px"
+  }, black calc(100% - ${scroll.bottom ? FADE : "0px"}), transparent)`;
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader>
         <Brand />
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent
+        ref={scrollRef}
+        style={
+          scroll.top || scroll.bottom
+            ? { maskImage: mask, WebkitMaskImage: mask }
+            : undefined
+        }
+      >
         <nav aria-label={pl.admin.navLabel}>
           {adminNav.map((group) => (
             <SidebarGroup key={group.label}>
