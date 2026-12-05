@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { AdminPage } from "@/components/admin/admin-page";
-import { InvitationToolbar } from "@/components/admin/invitations/detail-buttons";
+import {
+  BackButton,
+  DeleteInvitationButton,
+  InvitationSideActions,
+} from "@/components/admin/invitations/detail-buttons";
 import { qrSrc } from "@/components/admin/invitations/qr-src";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import {
@@ -72,18 +76,14 @@ export default async function Page({
     <AdminPage
       title={inv.displayName}
       description={<InvitationStatusBadge status={status} />}
+      actions={<BackButton />}
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <InvitationForm
           invitationId={inv.id}
           hotels={hotels}
           toolbar={
-            <InvitationToolbar
-              id={inv.id}
-              displayName={inv.displayName}
-              token={inv.token}
-              link={link}
-            />
+            <DeleteInvitationButton id={inv.id} displayName={inv.displayName} />
           }
           events={events.map((e) => ({
             id: e.id,
@@ -114,27 +114,6 @@ export default async function Page({
         />
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
-          <Card title={t.side.access}>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground">{t.side.code}</p>
-              <p className="font-mono text-3xl tracking-[0.3em]">{inv.token}</p>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated route, not a static asset */}
-            <img
-              src={qrSrc(inv.id, inv.token)}
-              alt={t.qrAlt(inv.displayName)}
-              width={200}
-              height={200}
-              className="mx-auto aspect-square w-48 rounded-lg border bg-white"
-            />
-            <p
-              className="truncate font-mono text-xs text-muted-foreground"
-              title={link}
-            >
-              {link}
-            </p>
-          </Card>
-
           <Card title={t.side.activity}>
             <dl className="grid gap-2">
               <Row label={t.side.opened}>{inv.openCount}</Row>
@@ -187,6 +166,28 @@ export default async function Page({
                 </li>
               ))}
             </ul>
+          </Card>
+
+          <Card title={t.side.access}>
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground">{t.side.code}</p>
+              <p className="font-mono text-3xl tracking-[0.3em]">{inv.token}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated route, not a static asset */}
+            <img
+              src={qrSrc(inv.id, inv.token)}
+              alt={t.qrAlt(inv.displayName)}
+              width={200}
+              height={200}
+              className="mx-auto aspect-square w-48 rounded-lg border bg-white"
+            />
+            <p
+              className="truncate font-mono text-xs text-muted-foreground"
+              title={link}
+            >
+              {link}
+            </p>
+            <InvitationSideActions id={inv.id} token={inv.token} link={link} />
           </Card>
 
           {logistics && (

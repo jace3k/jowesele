@@ -42,34 +42,32 @@ export function BackButton() {
   );
 }
 
-/** Footer actions of the edit page: back, copy, downloads, regenerate, delete. */
-export function InvitationToolbar({
+const sideButton = `${actionButton} w-full justify-center`;
+
+/** Side-panel actions of the edit page: copy, downloads, regenerate. */
+export function InvitationSideActions({
   id,
-  displayName,
   token,
   link,
 }: {
   id: string;
-  displayName: string;
   token: string;
   link: string;
 }) {
-  const [dialog, setDialog] = useState<"regenerate" | "delete" | null>(null);
-  const close = (open: boolean) => !open && setDialog(null);
+  const [regenerateOpen, setRegenerateOpen] = useState(false);
 
   return (
     <>
-      <BackButton />
-      <CopyButton value={link} className={actionButton} />
+      <CopyButton value={link} className={sideButton} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className={actionButton}>
+          <Button variant="outline" className={sideButton}>
             <QrCode aria-hidden />
             {t.qrMenu}
             <ChevronDown aria-hidden className="opacity-60" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="top">
+        <DropdownMenuContent align="start">
           <DropdownMenuItem asChild className="min-h-11 md:min-h-8">
             <a href={qrSrc(id, token, "&download=1")} download>
               <Download aria-hidden />
@@ -86,13 +84,13 @@ export function InvitationToolbar({
       </DropdownMenu>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className={actionButton}>
+          <Button variant="outline" className={sideButton}>
             <FileDown aria-hidden />
             {t.pdf.single}
             <ChevronDown aria-hidden className="opacity-60" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="top">
+        <DropdownMenuContent align="start">
           {PDF_SIZES.map((size, i) => (
             <div key={size}>
               {i > 0 && <DropdownMenuSeparator />}
@@ -118,29 +116,44 @@ export function InvitationToolbar({
       <Button
         type="button"
         variant="outline"
-        className={actionButton}
-        onClick={() => setDialog("regenerate")}
+        className={sideButton}
+        onClick={() => setRegenerateOpen(true)}
       >
         <RefreshCw aria-hidden />
         {t.regenerate}
       </Button>
+      <RegenerateDialog
+        open={regenerateOpen}
+        onOpenChange={setRegenerateOpen}
+        id={id}
+      />
+    </>
+  );
+}
+
+/** Footer action of the edit page: delete the invitation. */
+export function DeleteInvitationButton({
+  id,
+  displayName,
+}: {
+  id: string;
+  displayName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
       <Button
         type="button"
         variant="outline"
         className={`${actionButton} text-destructive hover:text-destructive`}
-        onClick={() => setDialog("delete")}
+        onClick={() => setOpen(true)}
       >
         <Trash2 aria-hidden />
         {t.delete}
       </Button>
-      <RegenerateDialog
-        open={dialog === "regenerate"}
-        onOpenChange={close}
-        id={id}
-      />
       <DeleteDialog
-        open={dialog === "delete"}
-        onOpenChange={close}
+        open={open}
+        onOpenChange={setOpen}
         id={id}
         displayName={displayName}
         redirectTo="/admin/zaproszenia"
