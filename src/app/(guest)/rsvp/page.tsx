@@ -1,13 +1,6 @@
-import { PagePlaceholder } from "@/components/page-placeholder";
-import { pl } from "@/content/pl";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: pl.nav.rsvp };
-
+/** RSVP lives on the invitation page. */
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title={pl.nav.rsvp}
-      todo="RSVP form: per guest per event, plus-one, diet/allergies, high chair, logistics, contact + SMS consent. Server Action + lib/validation/rsvp.ts; read-only after settings.rsvp_deadline."
-    />
-  );
+  redirect("/zaproszenie");
 }

@@ -32,9 +32,13 @@ export const pl = {
   home: {
     publicLead: "Bierzemy ślub",
     scrollHint: "Przewiń",
-    hasInvitation: "Masz zaproszenie? Zeskanuj kod QR",
-    enterCodeLabel: "lub wpisz kod z zaproszenia",
-    enterCodeSubmit: "Otwórz zaproszenie",
+    openInvitation: "Otwórz zaproszenie",
+    yourInvitation: "Twoje zaproszenie",
+    codeDialogTitle: "Otwórz zaproszenie",
+    codeDialogLead:
+      "Zeskanuj kod QR z zaproszenia albo wpisz kod wydrukowany pod nim.",
+    enterCodeLabel: "Kod z zaproszenia",
+    enterCodeSubmit: "Otwórz",
     countdownLabel: "Do ślubu zostało",
     coupleFallback: "Ola i Jacek",
     countdown: (days: number) =>
@@ -53,9 +57,7 @@ export const pl = {
     weddingPast: "Dziękujemy, że byliście z nami!",
     codeHint: "22 znaki, wielkość liter ma znaczenie",
     codeInvalid:
-      "To nie wygląda na kod z zaproszenia. Sprawdź, czy przepisano wszystkie 22 znaki.",
-    guestTitle: "Miło Cię widzieć!",
-    guestLead: "Tu znajdziesz wszystko o naszym dniu.",
+      "Nie znaleźliśmy zaproszenia z tym kodem. Sprawdź, czy przepisano wszystkie 22 znaki.",
     rsvpPending: "Prosimy o potwierdzenie obecności",
     rsvpDone: "Dziękujemy za potwierdzenie!",
   },
@@ -65,6 +67,10 @@ export const pl = {
     invalidBody:
       "Link lub kod jest nieprawidłowy. Spróbuj zeskanować kod QR jeszcze raz albo skontaktuj się z nami.",
     tooManyAttempts: "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+    pageTitle: "Twoje zaproszenie",
+    invitedLead: "Zaproszenie dla",
+    invitedBody:
+      "Z radością zapraszamy na nasz ślub i wesele. Prosimy o odpowiedź poniżej.",
   },
 
   rsvp: {
@@ -76,7 +82,37 @@ export const pl = {
     closed:
       "Termin potwierdzania obecności minął. W razie zmian prosimy o kontakt telefoniczny.",
     submit: "Wyślij odpowiedź",
+    update: "Zapisz zmiany",
+    saving: "Zapisywanie…",
     saved: "Dziękujemy! Twoja odpowiedź została zapisana.",
+    lastSaved: (date: string) =>
+      `Odpowiedź zapisana ${date}. Zmiany możesz wprowadzać do terminu.`,
+    answerAll: "Zaznacz odpowiedź przy każdej osobie i każdym wydarzeniu.",
+    sessionExpired:
+      "Sesja wygasła. Otwórz zaproszenie ponownie, skanując kod QR.",
+    preferences: "Preferencje",
+    diet: "Dieta",
+    diets: {
+      standard: "Bez ograniczeń",
+      vegetarian: "Wegetariańska",
+      vegan: "Wegańska",
+      gluten_free: "Bezglutenowa",
+      other: "Inna (opisz niżej)",
+    },
+    allergies: "Alergie lub nietolerancje (opcjonalnie)",
+    highChair: "Potrzebne krzesełko do karmienia",
+    household: "Nocleg i dojazd",
+    needsAccommodation: "Potrzebny nocleg",
+    accommodationNights: "Na które noce? (np. z soboty na niedzielę)",
+    transport: "Dojazd",
+    transports: {
+      own: "Własnym samochodem",
+      bus: "Autobusem weselnym",
+      need_ride: "Szukam podwózki",
+      offer_ride: "Mam wolne miejsca w aucie",
+    },
+    rideSeats: "Ile wolnych miejsc?",
+    notes: "Uwagi dla nas (opcjonalnie)",
     smsConsent:
       "Wyrażam zgodę na otrzymywanie SMS-ów z przypomnieniami i informacjami organizacyjnymi dotyczącymi wesela. Zgodę mogę wycofać w każdej chwili.",
     emailConsent: "Chcę otrzymywać e-maile z informacjami organizacyjnymi.",
@@ -129,6 +165,7 @@ export const pl = {
     todo: "Ta sekcja jest w przygotowaniu.",
     save: "Zapisz",
     cancel: "Anuluj",
+    close: "Zamknij",
     delete: "Usuń",
     back: "Wróć",
     loading: "Ładowanie…",

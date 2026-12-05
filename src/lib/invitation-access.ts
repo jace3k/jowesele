@@ -1,0 +1,102 @@
+import "server-only";
+import { eq, sql } from "drizzle-orm";
+import { cache } from "react";
+import { db } from "@/db";
+import { invitations } from "@/db/schema";
+import { readGuestSession, setGuestSession } from "@/lib/guest-session";
+import { consume } from "@/lib/rate-limit";
+import { isWellFormedToken } from "@/lib/tokens";
+
+export type OpenResult = "ok" | "invalid" | "limited";
+
+/**
+ * Shared entry for the QR link (/g/[token]) and the code typed in the hero:
+ * rate-limits per client IP, looks the token up, sets the guest cookie and
+ * records the visit.
+ */
+export async function openInvitationByToken(
+  token: string,
+  ip: string,
+): Promise<OpenResult> {
+  if (!(await consume("tokenLookup", ip)).ok) return "limited";
+  if (!isWellFormedToken(token)) return "invalid";
+
+  const invitation = await db.query.invitations.findFirst({
+    columns: { id: true, sessionVersion: true },
+    where: eq(invitations.token, token),
+  });
+  if (!invitation) return "invalid";
+
+  await setGuestSession("invitation", invitation.id, invitation.sessionVersion);
+  await db
+    .update(invitations)
+    .set({
+      lastOpenedAt: new Date(),
+      openCount: sql`${invitations.openCount} + 1`,
+    })
+    .where(eq(invitations.id, invitation.id));
+  return "ok";
+}
+
+/**
+ * The invitation of the current guest cookie with everything the invitation
+ * page needs, or null when there is no valid invitation session (no cookie,
+ * table session, unknown invitation or a revoked session version).
+ * Cached per request.
+ */
+export const getCurrentInvitation = cache(async () => {
+  const session = await readGuestSession();
+  if (session?.kind !== "invitation") return null;
+
+  const invitation = await db.query.invitations.findFirst({
+    where: eq(invitations.id, session.sub),
+    columns: {
+      id: true,
+      sessionVersion: true,
+      displayName: true,
+      salutation: true,
+      rsvpSubmittedAt: true,
+    },
+    with: {
+      guests: {
+        orderBy: (g, { asc }) => [asc(g.sortOrder), asc(g.createdAt)],
+        columns: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          isChild: true,
+        },
+        with: {
+          preferences: {
+            columns: { diet: true, allergies: true, needsHighChair: true },
+          },
+          rsvps: { columns: { eventId: true, status: true } },
+        },
+      },
+      events: {
+        with: {
+          event: { columns: { id: true, name: true, startsAt: true } },
+        },
+      },
+      logistics: {
+        columns: {
+          needsAccommodation: true,
+          accommodationNights: true,
+          transport: true,
+          rideSeatsOffered: true,
+          notes: true,
+        },
+      },
+    },
+  });
+  if (!invitation || invitation.sessionVersion !== session.ver) return null;
+
+  const events = invitation.events
+    .map((ie) => ie.event)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  return { ...invitation, events };
+});
+
+export type CurrentInvitation = NonNullable<
+  Awaited<ReturnType<typeof getCurrentInvitation>>
+>;

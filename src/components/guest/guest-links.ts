@@ -3,7 +3,7 @@ import { pl } from "@/content/pl";
 // TODO(guest-ui): hide links the guest can't use (e.g. seat before seating is published).
 export const guestLinks = [
   ["/", pl.nav.home],
-  ["/rsvp", pl.nav.rsvp],
+  ["/zaproszenie", pl.nav.rsvp],
   ["/plan", pl.nav.plan],
   ["/miejsca", pl.nav.venues],
   ["/noclegi", pl.nav.accommodation],

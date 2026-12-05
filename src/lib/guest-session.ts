@@ -41,5 +41,5 @@ export async function clearGuestSession() {
   (await cookies()).delete(GUEST_COOKIE);
 }
 
-// TODO(guest-flow): getCurrentInvitation() — load invitation by payload.sub,
-// reject if session_version differs, cache per request with React.cache().
+// The version check against the DB happens in getCurrentInvitation()
+// (src/lib/invitation-access.ts).

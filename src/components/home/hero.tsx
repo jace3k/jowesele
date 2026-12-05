@@ -4,6 +4,7 @@ import dworekHero from "@/assets/dworek-hero.webp";
 import { pl } from "@/content/pl";
 import { formatIsoDay } from "@/lib/dates";
 import { Countdown } from "./countdown";
+import { InvitationDialog } from "./invitation-dialog";
 import "./hero.css";
 
 /** Inline entrance delay (seconds) consumed by hero.css. */
@@ -22,6 +23,8 @@ export function Hero({
   weddingDate,
   countdownTarget,
   now,
+  hasSession,
+  codeError,
 }: {
   coupleNames: string;
   /** YYYY-MM-DD */
@@ -30,6 +33,10 @@ export function Hero({
   countdownTarget: number;
   /** Request time (epoch ms), the countdown's server-rendered value. */
   now: number;
+  /** A valid invitation session: the button links to the invitation page. */
+  hasSession: boolean;
+  /** Set when a QR link failed: the code dialog opens with this message. */
+  codeError: "invalid" | "limited" | null;
 }) {
   const names = splitNames(coupleNames);
 
@@ -84,6 +91,9 @@ export function Hero({
         </p>
         <div className="hm-in mt-5 [text-shadow:none]" style={delay(0.7)}>
           <Countdown target={countdownTarget} serverNow={now} />
+        </div>
+        <div className="hm-in mt-7 [text-shadow:none]" style={delay(0.85)}>
+          <InvitationDialog hasSession={hasSession} initialError={codeError} />
         </div>
       </div>
     </section>

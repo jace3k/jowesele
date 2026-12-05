@@ -1,21 +1,18 @@
 import Link from "next/link";
 import { db } from "@/db";
 import { Hero } from "@/components/home/hero";
-import { InvitationEntry } from "@/components/home/invitation-entry";
 import { WeddingPlace } from "@/components/home/wedding-place";
 import { pl } from "@/content/pl";
 import { warsawIsoDay, warsawMidnight } from "@/lib/dates";
 import { env } from "@/lib/env";
-import { readGuestSession } from "@/lib/guest-session";
+import { getCurrentInvitation } from "@/lib/invitation-access";
 
 /** Every page renders per request (root layout), so this is the request time. */
 const requestTime = () => Date.now();
 
-// TODO(guest-flow): personalized home for invitation sessions (household
-// greeting, RSVP status via pl.home.rsvpPending / rsvpDone).
 export default async function Page({ searchParams }: PageProps<"/">) {
   const now = requestTime();
-  const [row, events, session, params] = await Promise.all([
+  const [row, events, invitation, params] = await Promise.all([
     db.query.settings.findFirst({
       columns: { coupleNames: true, weddingDate: true },
     }),
@@ -23,7 +20,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
       columns: { startsAt: true },
       orderBy: (e, { asc }) => asc(e.startsAt),
     }),
-    readGuestSession(),
+    getCurrentInvitation(),
     searchParams,
   ]);
 
@@ -43,12 +40,16 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         weddingDate={weddingDate}
         countdownTarget={countdownTarget}
         now={now}
+        hasSession={invitation !== null}
+        codeError={
+          params.kod === "blad"
+            ? "invalid"
+            : params.kod === "limit"
+              ? "limited"
+              : null
+        }
       />
       <WeddingPlace />
-      <InvitationEntry
-        hasSession={session?.kind === "invitation"}
-        codeError={params.kod === "blad"}
-      />
       <footer className="pb-8 text-center">
         <Link
           href="/prywatnosc"
