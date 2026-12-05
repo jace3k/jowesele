@@ -201,11 +201,19 @@ async function main() {
     },
   ];
 
+  const usedCodes = new Set<string>();
+  const freshCode = () => {
+    let code = generateInvitationCode();
+    while (usedCodes.has(code)) code = generateInvitationCode();
+    usedCodes.add(code);
+    return code;
+  };
+
   for (const h of households) {
     const [inv] = await db
       .insert(invitations)
       .values({
-        token: generateInvitationCode(),
+        token: freshCode(),
         displayName: h.displayName,
         salutation: h.salutation,
         maxGuests: h.maxGuests,
