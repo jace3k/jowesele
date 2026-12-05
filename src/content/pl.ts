@@ -34,7 +34,7 @@ export const pl = {
   home: {
     publicLead: "Bierzemy ślub",
     scrollHint: "Przewiń",
-    openInvitation: "Otwórz zaproszenie",
+    openInvitation: "Mam zaproszenie",
     yourInvitation: "Twoje zaproszenie",
     codeDialogTitle: "Otwórz zaproszenie",
     codeDialogLead:
@@ -73,6 +73,19 @@ export const pl = {
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
     invitedBody: "z radością zapraszamy na nasz ślub i wesele",
+    /** The printed card (PDF from the admin panel); plural forms for households. */
+    print: {
+      rsvpBy: (date: string) => `Prosimy o potwierdzenie obecności do ${date}`,
+      rsvp: "Prosimy o potwierdzenie obecności",
+      scan: (many: boolean) =>
+        many
+          ? "Zeskanujcie kod aparatem telefonu. Znajdziecie tam też plan dnia, dojazd i noclegi."
+          : "Zeskanuj kod aparatem telefonu. Znajdziesz tam też plan dnia, dojazd i noclegi.",
+      orCode: (many: boolean, domain: string) =>
+        many
+          ? `Albo wejdźcie na ${domain} i wpiszcie kod:`
+          : `Albo wejdź na ${domain} i wpisz kod:`,
+    },
     /** The answer on the invitation card; plural forms for households. */
     question: (many: boolean) =>
       many ? "Czy będziecie z nami?" : "Czy będziesz z nami?",
@@ -320,6 +333,16 @@ export const pl = {
       showQr: "Pokaż kod QR",
       downloadSvg: "Pobierz SVG",
       downloadPng: "Pobierz PNG",
+      pdf: {
+        menu: "PDF do druku",
+        menuLabel: "Zaproszenia do druku (PDF)",
+        hint: (n: number) =>
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} z listy poniżej, po jednym na stronie A5`,
+        wood: "Z tłem z desek",
+        paper: "Jasne tło (do drukarki domowej)",
+        singleWood: "PDF z tłem z desek",
+        singlePaper: "PDF na jasnym tle",
+      },
       qrTitle: "Kod QR zaproszenia",
       qrAlt: (name: string) => `Kod QR zaproszenia: ${name}`,
       regenerate: "Wygeneruj nowy kod",

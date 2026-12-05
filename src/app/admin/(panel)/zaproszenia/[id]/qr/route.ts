@@ -4,21 +4,8 @@ import { db } from "@/db";
 import { invitations } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
 import { invitationUrl, qrPng, qrSvg } from "@/lib/qr";
+import { slugify } from "@/lib/slug";
 import { shortId } from "@/lib/tokens";
-
-/** ASCII file-name slug from a Polish display name ("Łucja Żak" → "lucja-zak"). */
-function slugify(s: string): string {
-  return (
-    s
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .replace(/[łŁ]/g, "l")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "zaproszenie"
-  );
-}
 
 /**
  * GET /admin/zaproszenia/[id]/qr?format=svg|png&download=1

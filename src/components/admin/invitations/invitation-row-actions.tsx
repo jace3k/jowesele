@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  FileDown,
   Link2,
   MoreHorizontal,
   Pencil,
@@ -21,6 +22,7 @@ import {
 import { pl } from "@/content/pl";
 import { copyText } from "./copy-button";
 import { DeleteDialog, QrDialog, RegenerateDialog } from "./invitation-dialogs";
+import { invitationPdfSrc } from "./pdf-menu";
 
 const t = pl.admin.invitations;
 
@@ -85,6 +87,14 @@ export function InvitationRowActions({
             <QrCode aria-hidden />
             {t.showQr}
           </DropdownMenuItem>
+          {(["wood", "paper"] as const).map((bg) => (
+            <DropdownMenuItem key={bg} asChild className="min-h-11 md:min-h-8">
+              <a href={invitationPdfSrc(id, bg)} download>
+                <FileDown aria-hidden />
+                {bg === "wood" ? t.pdf.singleWood : t.pdf.singlePaper}
+              </a>
+            </DropdownMenuItem>
+          ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="min-h-11 md:min-h-8"

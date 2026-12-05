@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminPage } from "@/components/admin/admin-page";
 import { InvitationFilters } from "@/components/admin/invitations/invitation-filters";
 import { InvitationRowActions } from "@/components/admin/invitations/invitation-row-actions";
+import { InvitationsPdfMenu } from "@/components/admin/invitations/pdf-menu";
 import { SortHeader } from "@/components/admin/invitations/sort-header";
 import { InvitationStatusBadge } from "@/components/admin/invitations/status-badge";
 import { Frame, FramePanel } from "@/components/reui/frame";
@@ -120,6 +121,17 @@ export default async function Page({
   const totals = invitationTotals(all);
   const link = (token: string) => `${env.APP_URL}/g/${token}`;
 
+  // The list's filters (not defaults), so the bulk PDF matches what is shown.
+  const listSearch = new URLSearchParams(
+    Object.entries({
+      q: query.q,
+      status: query.status === "all" ? "" : query.status,
+      event: query.event ?? "",
+      sort: query.sort === "name" ? "" : query.sort,
+      dir: query.dir === "asc" ? "" : query.dir,
+    }).filter(([, v]) => v),
+  ).toString();
+
   const addButton = (
     <Button asChild className="h-11 md:h-9">
       <Link href="/admin/zaproszenia/nowe">
@@ -133,7 +145,14 @@ export default async function Page({
     <AdminPage
       title={pl.admin.nav.invitations}
       description={t.description}
-      actions={addButton}
+      actions={
+        <div className="flex flex-wrap gap-2">
+          {all.length > 0 && (
+            <InvitationsPdfMenu search={listSearch} count={rows.length} />
+          )}
+          {addButton}
+        </div>
+      }
     >
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat

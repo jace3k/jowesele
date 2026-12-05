@@ -19,7 +19,15 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   // Native / wasm modules must not be bundled by Next.
+  // (@react-pdf/renderer is on Next's built-in external list.)
   serverExternalPackages: ["sharp", "@node-rs/argon2", "heic-convert"],
+  // Read from disk at runtime by the printable-invitation PDF routes.
+  outputFileTracingIncludes: {
+    "/admin/zaproszenia/**": [
+      "./src/assets/fonts/*.ttf",
+      "./src/assets/wood-planks.webp",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

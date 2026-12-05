@@ -10,6 +10,7 @@ import {
   RegenerateButton,
 } from "@/components/admin/invitations/detail-buttons";
 import { QrDownloads } from "@/components/admin/invitations/invitation-dialogs";
+import { InvitationPdfButtons } from "@/components/admin/invitations/pdf-menu";
 import { qrSrc } from "@/components/admin/invitations/qr-src";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import {
@@ -132,6 +133,7 @@ export default async function Page({
               className="mx-auto aspect-square w-48 rounded-lg border bg-white"
             />
             <QrDownloads id={inv.id} token={inv.token} />
+            <InvitationPdfButtons id={inv.id} />
             <p
               className="truncate font-mono text-xs text-muted-foreground"
               title={link}
