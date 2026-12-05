@@ -160,6 +160,9 @@ export function InvitationDialog({
     initialError ? { error: initialError } : null,
   );
 
+  // The error of a previous attempt is hidden when the dialog is reopened.
+  const [hiddenState, setHiddenState] = useState<typeof state>(undefined);
+
   useEffect(() => {
     if (initialError) ref.current?.showModal();
   }, [initialError]);
@@ -173,17 +176,22 @@ export function InvitationDialog({
   }
 
   const error =
-    state?.error === "limited"
-      ? pl.invitation.tooManyAttempts
-      : state?.error === "invalid"
-        ? pl.home.codeInvalid
-        : null;
+    hiddenState === state
+      ? null
+      : state?.error === "limited"
+        ? pl.invitation.tooManyAttempts
+        : state?.error === "invalid"
+          ? pl.home.codeInvalid
+          : null;
 
   return (
     <>
       <button
         type="button"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          setHiddenState(state);
+          ref.current?.showModal();
+        }}
         className={`${pill} bg-white text-dwor-ink hover:bg-dwor-cream`}
       >
         {pl.home.openInvitation}
