@@ -32,7 +32,7 @@ const C = {
 } as const;
 
 /** Route from off the right edge, dipping south, then up under the sign. */
-const ROUTE = "M1720 250C1460 320 1300 660 1040 660C900 660 800 600 800 412";
+const ROUTE = "M1800 230C1500 320 1300 660 1040 660C900 660 800 600 800 412";
 
 const f = (n: number) => Math.round(n * 10) / 10;
 
@@ -183,58 +183,6 @@ function Sign() {
   );
 }
 
-/** Neighbouring towns: a few tiny houses and a name tag, decoration only. */
-const TOWNS: { name: string; x: number; y: number }[] = [
-  { name: "Reda", x: 640, y: 150 },
-  { name: "Luzino", x: 330, y: 400 },
-  { name: "Rumia", x: 1290, y: 440 },
-  { name: "Gdynia", x: 1390, y: 130 },
-];
-const HOUSES: [number, number, string][] = [
-  [-46, 6, "#f3d9c4"],
-  [-12, -4, "#f6e6a8"],
-  [22, 8, "#f3d9c4"],
-  [52, -2, "#f6e6a8"],
-];
-
-function Towns() {
-  return (
-    <g>
-      {TOWNS.map((t) => (
-        <g key={t.name} transform={`translate(${t.x} ${t.y})`}>
-          <ellipse cx="3" cy="30" rx="78" ry="9" fill="#000" opacity="0.08" />
-          {HOUSES.map(([x, y, fill], i) => (
-            <g key={i} transform={`translate(${x} ${y})`}>
-              <rect x="-13" y="0" width="26" height="22" rx="2" fill={fill} />
-              <path d="M-17 2L0 -14L17 2Z" fill="#c9694f" />
-            </g>
-          ))}
-          <rect
-            x="-70"
-            y="40"
-            width="140"
-            height="38"
-            rx="19"
-            fill="#ffffff"
-            opacity="0.92"
-          />
-          <text
-            x="0"
-            y="66"
-            textAnchor="middle"
-            fill="#1d3b31"
-            fontSize="26"
-            fontWeight="600"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            {t.name}
-          </text>
-        </g>
-      ))}
-    </g>
-  );
-}
-
 export type PlaceEvent = {
   id: string;
   name: string;
@@ -308,7 +256,6 @@ export function WeddingPlace({ events }: { events: PlaceEvent[] }) {
           <Fields />
           <Water />
           <Forests />
-          <Towns />
           <path
             d={ROUTE}
             pathLength={1}
