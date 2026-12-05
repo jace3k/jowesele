@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { invitations } from "@/db/schema";
 import { readGuestSession, setGuestSession } from "@/lib/guest-session";
 import { consume } from "@/lib/rate-limit";
-import { isWellFormedToken } from "@/lib/tokens";
+import { isWellFormedToken, normalizeInvitationCode } from "@/lib/tokens";
 
 export type OpenResult = "ok" | "invalid" | "limited";
 
@@ -15,9 +15,10 @@ export type OpenResult = "ok" | "invalid" | "limited";
  * records the visit.
  */
 export async function openInvitationByToken(
-  token: string,
+  rawToken: string,
   ip: string,
 ): Promise<OpenResult> {
+  const token = normalizeInvitationCode(rawToken);
   if (!(await consume("tokenLookup", ip)).ok) return "limited";
   if (!isWellFormedToken(token)) return "invalid";
 

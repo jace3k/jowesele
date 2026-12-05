@@ -55,9 +55,9 @@ export const pl = {
     },
     weddingToday: "To już dziś!",
     weddingPast: "Dziękujemy, że byliście z nami!",
-    codeHint: "22 znaki, wielkość liter ma znaczenie",
+    codeHint: "6 znaków, litery i cyfry, wielkość liter nie ma znaczenia",
     codeInvalid:
-      "Nie znaleźliśmy zaproszenia z tym kodem. Sprawdź, czy przepisano wszystkie 22 znaki.",
+      "Nie znaleźliśmy zaproszenia z tym kodem. Sprawdź, czy przepisano wszystkie 6 znaków.",
     rsvpPending: "Prosimy o potwierdzenie obecności",
     rsvpDone: "Dziękujemy za potwierdzenie!",
   },

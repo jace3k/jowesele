@@ -6,15 +6,41 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
  */
 export const TOKEN_BYTES = 16;
 export const TOKEN_LENGTH = 22;
-const TOKEN_RE = /^[A-Za-z0-9_-]{22}$/;
 
 export function generateToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
+/**
+ * Invitation codes are short so guests can retype them: 6 chars, stored
+ * uppercase, case-insensitive on input. The alphabet drops look-alikes
+ * (0/O, 1/I/L). Brute force is limited by rate-limiting (`tokenLookup`).
+ */
+export const INVITATION_CODE_LENGTH = 6;
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const CODE_RE = /^[A-Z0-9]{6}$/;
+
+export function generateInvitationCode(): string {
+  let code = "";
+  while (code.length < INVITATION_CODE_LENGTH) {
+    for (const b of randomBytes(16)) {
+      // 248 = largest multiple of the alphabet size below 256 (no modulo bias)
+      if (b < 248 && code.length < INVITATION_CODE_LENGTH) {
+        code += CODE_ALPHABET[b % CODE_ALPHABET.length];
+      }
+    }
+  }
+  return code;
+}
+
+/** Uppercases user input so lookups are case-insensitive. */
+export function normalizeInvitationCode(value: string): string {
+  return value.trim().toUpperCase();
+}
+
 /** Cheap shape check before touching the DB (rejects junk / oversize input). */
 export function isWellFormedToken(value: unknown): value is string {
-  return typeof value === "string" && TOKEN_RE.test(value);
+  return typeof value === "string" && CODE_RE.test(value);
 }
 
 /** Constant-time string comparison (for comparing secrets outside SQL lookups). */

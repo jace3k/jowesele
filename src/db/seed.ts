@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { generateToken } from "@/lib/tokens";
+import { generateInvitationCode, generateToken } from "@/lib/tokens";
 import { env } from "@/lib/env";
 import { db, pgClient } from "./index";
 import {
@@ -200,7 +200,7 @@ async function main() {
     const [inv] = await db
       .insert(invitations)
       .values({
-        token: generateToken(),
+        token: generateInvitationCode(),
         displayName: h.displayName,
         salutation: h.salutation,
         maxGuests: h.maxGuests,

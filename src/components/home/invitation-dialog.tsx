@@ -105,7 +105,7 @@ export function InvitationDialog({
             required
             autoFocus
             autoComplete="off"
-            autoCapitalize="none"
+            autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
             aria-invalid={error ? true : undefined}
