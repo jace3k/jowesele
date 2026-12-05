@@ -5,7 +5,7 @@ import { emptyGuest } from "@/components/admin/invitations/form-values";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import { Button } from "@/components/ui/button";
 import { pl } from "@/content/pl";
-import { listEvents } from "@/lib/admin/invitations";
+import { listEvents, listHotels } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
 
 const t = pl.admin.invitations;
@@ -13,7 +13,7 @@ const t = pl.admin.invitations;
 export const metadata = { title: t.newTitle };
 
 export default async function Page() {
-  const events = await listEvents();
+  const [events, hotels] = await Promise.all([listEvents(), listHotels()]);
   return (
     <AdminPage
       title={t.newTitle}
@@ -27,6 +27,7 @@ export default async function Page() {
       }
     >
       <InvitationForm
+        hotels={hotels}
         events={events.map((e) => ({
           id: e.id,
           name: e.name,
@@ -40,6 +41,7 @@ export default async function Page() {
           notesAdmin: "",
           // New invitations default to every event; untick e.g. poprawiny.
           eventIds: events.map((e) => e.id),
+          accommodationId: "",
           guests: [emptyGuest()],
         }}
       />

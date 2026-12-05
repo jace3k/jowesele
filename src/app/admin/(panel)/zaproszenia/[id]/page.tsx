@@ -23,6 +23,7 @@ import {
   getInvitationDetail,
   guestStatus,
   listEvents,
+  listHotels,
   type InvitationStatus,
 } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
@@ -56,9 +57,10 @@ export default async function Page({
 }: PageProps<"/admin/zaproszenia/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [inv, events] = await Promise.all([
+  const [inv, events, hotels] = await Promise.all([
     getInvitationDetail(id),
     listEvents(),
+    listHotels(),
   ]);
   if (!inv) notFound();
 
@@ -91,6 +93,7 @@ export default async function Page({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <InvitationForm
           invitationId={inv.id}
+          hotels={hotels}
           events={events.map((e) => ({
             id: e.id,
             name: e.name,
@@ -103,6 +106,7 @@ export default async function Page({
             allowPlusOne: inv.allowPlusOne,
             notesAdmin: inv.notesAdmin ?? "",
             eventIds: inv.events.map((e) => e.eventId),
+            accommodationId: inv.accommodationId ?? "",
             guests: inv.guests.map((g) => ({
               id: g.id,
               firstName: g.firstName,

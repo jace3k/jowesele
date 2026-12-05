@@ -73,7 +73,7 @@ export const pl = {
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
     invitedBody: "z radością zapraszamy na nasz ślub i wesele",
-    /** Label of the hotel line under the events (when the household needs one). */
+    /** Label of the hotel line under the events (hotel chosen by the couple per invitation). */
     hotelLabel: "Nocleg",
     /** The printed card (PDF from the admin panel); plural forms for households. */
     print: {
@@ -383,6 +383,11 @@ export const pl = {
         noEvents: "Najpierw dodaj wydarzenia w sekcji Wydarzenia.",
         notes: "Notatki pary młodej",
         notesHint: "Widoczne tylko w panelu.",
+        hotel: "Nocleg na zaproszeniu",
+        hotelHint:
+          "Wybrany hotel (nazwa i adres) pojawi się na wydrukowanym zaproszeniu i na stronie zaproszenia.",
+        hotelNone: "Bez noclegu",
+        noHotels: "Najpierw dodaj noclegi w sekcji Noclegi.",
         guests: "Goście",
         guestsHint: "Osoby imiennie zaproszone, w kolejności z zaproszenia.",
         guest: (n: number) => `Gość ${n}`,

@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { events, invitations } from "@/db/schema";
+import { accommodations, events, invitations } from "@/db/schema";
 
 /** Where an invitation is in the RSVP funnel. */
 export type InvitationStatus =
@@ -82,6 +82,18 @@ export async function listEvents() {
     .select({ id: events.id, name: events.name, startsAt: events.startsAt })
     .from(events)
     .orderBy(asc(events.startsAt), asc(events.sortOrder));
+}
+
+/** The couple's accommodation list (for the hotel shown on an invitation). */
+export async function listHotels() {
+  return db
+    .select({
+      id: accommodations.id,
+      name: accommodations.name,
+      address: accommodations.address,
+    })
+    .from(accommodations)
+    .orderBy(asc(accommodations.sortOrder), asc(accommodations.name));
 }
 
 /** All invitations with derived RSVP figures (the list is small: ≤ ~150 rows). */

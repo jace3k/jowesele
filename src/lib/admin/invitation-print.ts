@@ -27,7 +27,7 @@ export async function loadPrintInvitations(ids: string[]) {
           },
         },
       },
-      logistics: { columns: { needsAccommodation: true } },
+      accommodation: { columns: { name: true, address: true } },
     },
   });
 
@@ -43,7 +43,8 @@ export async function loadPrintInvitations(ids: string[]) {
         guestNames: inv.guests
           .filter((g) => !g.isPlusOne)
           .map((g) => [g.firstName, g.lastName].filter(Boolean).join(" ")),
-        needsAccommodation: inv.logistics?.needsAccommodation ?? false,
+        /** Chosen by the couple in the admin form; null = none. */
+        hotel: inv.accommodation ?? null,
         events: inv.events
           .map((ie) => ie.event)
           .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime()),

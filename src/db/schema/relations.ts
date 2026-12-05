@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import { accommodations } from "./content";
 import {
   events,
   invitationEvents,
@@ -17,6 +18,10 @@ export const invitationsRelations = relations(invitations, ({ many, one }) => ({
   guests: many(guests),
   events: many(invitationEvents),
   logistics: one(invitationLogistics),
+  accommodation: one(accommodations, {
+    fields: [invitations.accommodationId],
+    references: [accommodations.id],
+  }),
 }));
 
 export const guestsRelations = relations(guests, ({ one, many }) => ({

@@ -14,6 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { pl } from "@/content/pl";
@@ -29,6 +36,8 @@ import {
 
 const t = pl.admin.invitations;
 const f = t.form;
+/** Radix Select can't hold "": the "no hotel" option's value. */
+const NO_HOTEL = "none";
 
 type Row = InvitationFormGuest & { key: string };
 
@@ -114,10 +123,13 @@ export function InvitationForm({
   invitationId,
   initial,
   events,
+  hotels,
 }: {
   invitationId?: string;
   initial: InvitationFormValues;
   events: { id: string; name: string; when: string }[];
+  /** The couple's accommodation list, for the hotel shown on the invitation. */
+  hotels: { id: string; name: string; address: string | null }[];
 }) {
   const router = useRouter();
   const uid = useId();
@@ -161,6 +173,7 @@ export function InvitationForm({
       allowPlusOne: values.allowPlusOne,
       notesAdmin: values.notesAdmin,
       eventIds: values.eventIds,
+      accommodationId: values.accommodationId,
       guests: values.guests.map((g) => ({
         ...(g.id && { id: g.id }),
         firstName: g.firstName,
@@ -346,6 +359,41 @@ export function InvitationForm({
             <p className="text-sm text-destructive">{err("eventIds")}</p>
           )}
         </fieldset>
+
+        <Field
+          id={fid("accommodationId")}
+          label={f.hotel}
+          hint={hotels.length ? f.hotelHint : f.noHotels}
+          error={err("accommodationId")}
+        >
+          {(a) => (
+            <Select
+              value={values.accommodationId || NO_HOTEL}
+              onValueChange={(v) =>
+                set("accommodationId", v === NO_HOTEL ? "" : v)
+              }
+              disabled={hotels.length === 0}
+            >
+              <SelectTrigger {...a} className={cn(control, "w-full md:w-96")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_HOTEL} className="min-h-11 md:min-h-8">
+                  {f.hotelNone}
+                </SelectItem>
+                {hotels.map((h) => (
+                  <SelectItem
+                    key={h.id}
+                    value={h.id}
+                    className="min-h-11 md:min-h-8"
+                  >
+                    {h.address ? `${h.name}, ${h.address}` : h.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
 
         <Field
           id={fid("notes")}

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import {
+  accommodations,
   events,
   guests,
   invitationEvents,
@@ -70,6 +71,21 @@ async function parse(input: unknown) {
       };
     }
   }
+  if (data.accommodationId) {
+    const hotel = await db.query.accommodations.findFirst({
+      columns: { id: true },
+      where: eq(accommodations.id, data.accommodationId),
+    });
+    if (!hotel) {
+      return {
+        error: {
+          ok: false,
+          error: "invalid",
+          fields: { accommodationId: "Nieznany nocleg" },
+        } as const,
+      };
+    }
+  }
   return { data: { ...data, eventIds } };
 }
 
@@ -78,6 +94,7 @@ const invitationRow = (d: AdminInvitationData) => ({
   salutation: d.salutation,
   maxGuests: d.maxGuests,
   allowPlusOne: d.allowPlusOne,
+  accommodationId: d.accommodationId,
   notesAdmin: d.notesAdmin,
 });
 

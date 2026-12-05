@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -9,6 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { id, timestamps, tstz } from "./_shared";
+import { accommodations } from "./content";
 import { diet, transportMode } from "./enums";
 
 /** One per household / printed invitation. `token` is the bearer secret in the QR code. */
@@ -21,6 +23,14 @@ export const invitations = pgTable("invitations", {
   salutation: text("salutation").notNull(),
   maxGuests: smallint("max_guests").notNull().default(2),
   allowPlusOne: boolean("allow_plus_one").notNull().default(false),
+  /**
+   * Hotel printed on this invitation (and shown on its page), chosen by the
+   * couple; null = none. Independent of the guests' accommodation answer.
+   */
+  accommodationId: uuid("accommodation_id").references(
+    (): AnyPgColumn => accommodations.id,
+    { onDelete: "set null" },
+  ),
   notesAdmin: text("notes_admin"),
   rsvpSubmittedAt: tstz("rsvp_submitted_at"),
   lastOpenedAt: tstz("last_opened_at"),

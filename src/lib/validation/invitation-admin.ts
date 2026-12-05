@@ -58,6 +58,10 @@ export const adminInvitationSchema = z
     allowPlusOne: z.boolean(),
     notesAdmin: optionalText(2000),
     eventIds: z.array(z.uuid()).max(20),
+    /** Hotel shown on the invitation; "" or null = none. */
+    accommodationId: z
+      .union([z.uuid(), z.literal(""), z.null()])
+      .transform((v) => v || null),
     guests: z
       .array(adminGuestSchema)
       .min(1, "Dodaj co najmniej jednego gościa")

@@ -18,7 +18,6 @@ import {
 } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { pl } from "@/content/pl";
-import type { PrimaryHotel } from "@/lib/accommodation";
 import type { PrintInvitation } from "@/lib/admin/invitation-print";
 import {
   formatDate,
@@ -360,8 +359,6 @@ type Shared = {
   weddingDate: string;
   deadline: string | null;
   domain: string;
-  /** Shown under the events for households that need accommodation. */
-  hotel: PrimaryHotel | null;
 };
 
 type CardProps = { inv: PrintInvitation; qr: Buffer; shared: Shared };
@@ -409,16 +406,16 @@ function When({
             </Text>
           </View>
         ))}
-        {inv.needsAccommodation && shared.hotel && (
+        {inv.hotel && (
           <View style={[s.event, st?.event ?? {}]} wrap={false}>
             <Text style={[s.eventLine, st?.eventLine ?? {}]}>
               <Text style={s.eventTime}>{t.hotelLabel}</Text>
               <Text style={{ color: "#9aa69f" }}>{"  ·  "}</Text>
-              <Text style={{ fontStyle: "italic" }}>{shared.hotel.name}</Text>
+              <Text style={{ fontStyle: "italic" }}>{inv.hotel.name}</Text>
             </Text>
-            {shared.hotel.address && (
+            {inv.hotel.address && (
               <Text style={[s.eventPlace, st?.eventPlace ?? {}]}>
-                {shared.hotel.address}
+                {inv.hotel.address}
               </Text>
             )}
           </View>
@@ -596,7 +593,6 @@ export async function renderInvitationsPdf(
     couple: string;
     weddingDate: string;
     rsvpDeadline: Date | null;
-    hotel: PrimaryHotel | null;
   },
 ): Promise<Buffer> {
   registerFonts();
@@ -620,7 +616,6 @@ export async function renderInvitationsPdf(
       ? formatDate(options.rsvpDeadline).replace(/ /g, "\u00a0")
       : null,
     domain: env.DOMAIN,
-    hotel: options.hotel,
   };
 
   return renderToBuffer(

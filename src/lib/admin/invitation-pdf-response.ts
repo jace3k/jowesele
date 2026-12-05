@@ -1,7 +1,6 @@
 import "server-only";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
-import { getPrimaryHotel } from "@/lib/accommodation";
 import {
   renderInvitationsPdf,
   type PdfBackground,
@@ -23,12 +22,11 @@ export async function invitationsPdfResponse(
   { background, size }: PdfOptions,
   fileName: string,
 ): Promise<Response> {
-  const [invitations, settings, hotel] = await Promise.all([
+  const [invitations, settings] = await Promise.all([
     loadPrintInvitations(ids),
     db.query.settings.findFirst({
       columns: { coupleNames: true, weddingDate: true, rsvpDeadline: true },
     }),
-    getPrimaryHotel(),
   ]);
   if (invitations.length === 0) return new Response(null, { status: 404 });
 
@@ -38,7 +36,6 @@ export async function invitationsPdfResponse(
     couple: settings?.coupleNames ?? pl.home.coupleFallback,
     weddingDate: settings?.weddingDate ?? new Date().toISOString().slice(0, 10),
     rsvpDeadline: settings?.rsvpDeadline ?? null,
-    hotel,
   });
 
   return new Response(new Uint8Array(pdf), {

@@ -89,6 +89,7 @@ export const getCurrentInvitation = cache(async () => {
           },
         },
       },
+      accommodation: { columns: { name: true, address: true } },
       logistics: {
         columns: {
           needsAccommodation: true,
