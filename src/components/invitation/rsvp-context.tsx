@@ -34,7 +34,13 @@ export type Logistics = {
   notes: string;
 };
 
-export type RsvpEvent = { id: string; name: string; when: string };
+export type RsvpEvent = {
+  id: string;
+  name: string;
+  when: string;
+  /** Calendar day of the event, YYYY-MM-DD (Europe/Warsaw). */
+  day: string;
+};
 
 /** The companion a guest may bring; null = coming without one. */
 export type PlusOne = {

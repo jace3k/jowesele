@@ -21,6 +21,7 @@ import {
   listHotels,
   type InvitationStatus,
 } from "@/lib/admin/invitations";
+import { describeNights } from "@/lib/accommodation-nights";
 import { formatDateTime } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { formatPhone } from "@/lib/phone";
@@ -195,7 +196,7 @@ export default async function Page({
               <dl className="grid gap-2">
                 <Row label={t.side.accommodation}>
                   {logistics.needsAccommodation
-                    ? (logistics.accommodationNights ?? t.side.yes)
+                    ? (describeNights(logistics.accommodationNights) ?? t.side.yes)
                     : t.side.no}
                 </Row>
                 <Row label={t.side.transport}>

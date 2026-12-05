@@ -15,6 +15,11 @@ import {
   getCurrentInvitation,
   openInvitationByToken,
 } from "@/lib/invitation-access";
+import {
+  nightsWindow,
+  parseNights,
+  serializeNights,
+} from "@/lib/accommodation-nights";
 import { clientIp, consume } from "@/lib/rate-limit";
 import { isRsvpOpen } from "@/lib/rsvp-deadline";
 import { invitationCodeSchema } from "@/lib/validation/invitation-code";
@@ -193,11 +198,19 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
         });
     }
 
+    const allowedNights = nightsWindow(
+      invitation.events.map((e) => e.startsAt),
+    );
     const logisticsRow = {
       needsAccommodation: logistics.needsAccommodation,
-      accommodationNights: logistics.needsAccommodation
-        ? (logistics.accommodationNights ?? null)
-        : null,
+      accommodationNights:
+        logistics.needsAccommodation && allowedNights.length > 0
+          ? serializeNights(
+              parseNights(logistics.accommodationNights).filter((d) =>
+                allowedNights.includes(d),
+              ),
+            ) || null
+          : null,
       transport: logistics.transport ?? null,
       rideSeatsOffered:
         logistics.transport === "offer_ride"

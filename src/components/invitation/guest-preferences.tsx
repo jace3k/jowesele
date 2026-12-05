@@ -28,6 +28,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { pl } from "@/content/pl";
+import {
+  nightsWindowFromDays,
+  parseNights,
+  serializeNights,
+} from "@/lib/accommodation-nights";
 import { invitationSerif, invitationWestern } from "./fonts";
 import { Reveal } from "./reveal";
 import {
@@ -169,6 +174,86 @@ function ChoiceRow({
       </span>
       {selected && <Check className="size-5 shrink-0" aria-hidden="true" />}
     </button>
+  );
+}
+
+const weekdayIndex = (iso: string) =>
+  (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+
+/**
+ * A small week-grid calendar around the events: the guest taps the nights
+ * they need. Event days are marked; days outside the window are blank.
+ */
+function NightPicker({
+  selected,
+  onChange,
+}: {
+  selected: string[];
+  onChange: (days: string[]) => void;
+}) {
+  const { events } = useRsvp();
+  const t = pl.invitation.wizard;
+  const eventDays = new Set(events.map((e) => e.day));
+  const window = nightsWindowFromDays([...eventDays]);
+  if (window.length === 0) return null;
+
+  const lead = weekdayIndex(window[0]!);
+  const cells: (string | null)[] = [...Array<null>(lead).fill(null), ...window];
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const toggle = (d: string) =>
+    onChange(
+      selected.includes(d) ? selected.filter((x) => x !== d) : [...selected, d],
+    );
+
+  return (
+    <fieldset className="mt-1 grid gap-2">
+      <legend className="mb-1 w-full text-center text-base font-medium">
+        {t.nightsLead}
+      </legend>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {t.weekdays.map((w) => (
+          <span key={w} className="text-xs text-dwor-ink/60">
+            {w}
+          </span>
+        ))}
+        {cells.map((d, i) => {
+          if (!d) return <span key={`blank-${i}`} />;
+          const [, m, day] = d.split("-");
+          const on = selected.includes(d);
+          const isEvent = eventDays.has(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(d)}
+              className="inv-diet-option flex-col justify-center gap-0 px-0 py-1"
+              style={{ minHeight: "3.25rem" }}
+            >
+              <span className="text-lg leading-none font-medium">
+                {Number(day)}
+              </span>
+              <span className="text-[0.7rem] leading-tight text-dwor-ink/70">
+                .{m}
+              </span>
+              {isEvent && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 size-1.5 rounded-full bg-dwor-moss"
+                  />
+                  <span className="sr-only">{t.nightsEventDay}</span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-center text-sm text-dwor-ink/70 italic">
+        {t.nightsHint}
+      </p>
+    </fieldset>
   );
 }
 
@@ -316,17 +401,30 @@ function SubjectWizard({
               )}
             </p>
             <ChoiceRow
-              selected={logistics.needsAccommodation}
-              Icon={Hotel}
-              label={t.hotelYes}
-              onClick={() => setHotel(true)}
-            />
-            <ChoiceRow
               selected={!logistics.needsAccommodation}
               Icon={House}
               label={t.hotelNo}
               onClick={() => setHotel(false)}
             />
+            <ChoiceRow
+              selected={logistics.needsAccommodation}
+              Icon={Hotel}
+              label={t.hotelYes}
+              onClick={() => setHotel(true)}
+            />
+            {logistics.needsAccommodation && (
+              <NightPicker
+                selected={parseNights(logistics.accommodationNights)}
+                onChange={(days) =>
+                  save(source, {
+                    logistics: {
+                      ...logistics,
+                      accommodationNights: serializeNights(days),
+                    },
+                  })
+                }
+              />
+            )}
           </>
         )}
       </div>

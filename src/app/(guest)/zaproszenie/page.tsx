@@ -116,6 +116,7 @@ export default async function Page() {
           id: e.id,
           name: e.name,
           when: formatDateTime(e.startsAt),
+          day: warsawIsoDay(e.startsAt),
         }))}
         guests={guests}
         logistics={{
