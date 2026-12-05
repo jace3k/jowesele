@@ -109,6 +109,8 @@ export const pl = {
       hotelShared: "Odpowiedź dotyczy całego zaproszenia.",
       hotelYes: "Tak, potrzebny nocleg",
       hotelNo: "Nie, nocleg niepotrzebny",
+      yes: "tak",
+      no: "nie",
       hotelTileYes: "Nocleg: tak",
       hotelTileNo: "Nocleg: nie",
     },

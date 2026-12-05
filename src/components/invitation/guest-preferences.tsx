@@ -4,6 +4,8 @@ import {
   BedDouble,
   CalendarCheck,
   Carrot,
+  Church,
+  PartyPopper,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -99,6 +101,36 @@ const STEPS: { id: Step; Icon: LucideIcon }[] = [
   { id: "events", Icon: CalendarCheck },
   { id: "hotel", Icon: BedDouble },
 ];
+
+/** One icon per event, in order (the couple configures two). */
+const EVENT_ICONS: LucideIcon[] = [Church, PartyPopper, CalendarCheck];
+
+/** A tile icon that is struck through (and dimmed) when its option is off. */
+function StatusIcon({
+  Icon,
+  off,
+  label,
+}: {
+  Icon: LucideIcon;
+  off?: boolean;
+  label: string;
+}) {
+  return (
+    <span className="inv-status-icon" data-off={off || undefined}>
+      <Icon aria-hidden="true" />
+      {off && (
+        <svg
+          viewBox="0 0 24 24"
+          className="inv-status-slash"
+          aria-hidden="true"
+        >
+          <path d="M4 4L20 20" />
+        </svg>
+      )}
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 /** A big yes/no style option used by the events and hotel steps. */
 function ChoiceRow({
@@ -342,24 +374,13 @@ export function GuestDietTiles() {
     : "";
   const PlusOneIcon = plusOne ? DIET_ICONS[plusOne.diet] : UserPlus;
 
-  function eventSummary(g: RsvpFormGuest) {
-    const names = events
-      .filter((e) => g.answers[e.id] === "attending")
-      .map((e) => e.name);
-    if (names.length === 0) return t.noEvents;
-    if (names.length === events.length && events.length > 1) {
-      return t.allEvents;
-    }
-    return names.join(", ");
-  }
-
   return (
     <div className="mt-5">
       <p className="text-sm text-dwor-ink/70 italic">
         {pl.invitation.tilesHint}
       </p>
       <ul
-        className={`mt-2.5 grid gap-2.5 ${tiles > 1 ? "grid-cols-1 min-[26rem]:grid-cols-2" : "mx-auto max-w-[16rem] grid-cols-1"}`}
+        className={`mt-2.5 grid gap-2.5 ${tiles > 1 ? "grid-cols-2" : "mx-auto max-w-[16rem] grid-cols-1"}`}
       >
         {guests.map((g) => {
           const DietIcon = DIET_ICONS[g.diet];
@@ -375,25 +396,29 @@ export function GuestDietTiles() {
                 <span className="text-lg leading-tight font-medium text-balance">
                   {g.name}
                 </span>
-                <span className="inv-tile-facts">
-                  <span>
-                    <DietIcon key={g.diet} aria-hidden="true" />
-                    {pl.invitation.diets[g.diet]}
-                  </span>
-                  <span>
-                    <CalendarCheck aria-hidden="true" />
-                    {eventSummary(g)}
-                  </span>
-                  <span>
-                    {logistics.needsAccommodation ? (
-                      <Hotel aria-hidden="true" />
-                    ) : (
-                      <House aria-hidden="true" />
-                    )}
-                    {logistics.needsAccommodation
-                      ? t.hotelTileYes
-                      : t.hotelTileNo}
-                  </span>
+                <span className="inv-tile-icons">
+                  <StatusIcon
+                    key={g.diet}
+                    Icon={DietIcon}
+                    label={pl.invitation.diets[g.diet]}
+                  />
+                  {events.map((e, i) => (
+                    <StatusIcon
+                      key={e.id}
+                      Icon={EVENT_ICONS[i] ?? CalendarCheck}
+                      off={g.answers[e.id] !== "attending"}
+                      label={`${e.name}: ${g.answers[e.id] === "attending" ? t.yes : t.no}`}
+                    />
+                  ))}
+                  <StatusIcon
+                    Icon={BedDouble}
+                    off={!logistics.needsAccommodation}
+                    label={
+                      logistics.needsAccommodation
+                        ? t.hotelTileYes
+                        : t.hotelTileNo
+                    }
+                  />
                 </span>
               </button>
             </li>

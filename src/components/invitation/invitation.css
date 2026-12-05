@@ -526,29 +526,43 @@
   }
 }
 
-/* Guest tile: three facts (diet, events, hotel) under the name. */
-.inv-tile-facts {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.35rem;
-  width: 100%;
-  text-align: left;
-  font-size: 0.9rem;
-  line-height: 1.25;
-  color: rgb(29 59 49 / 0.8);
-}
-.inv-tile-facts > span {
+/* Guest tile: icons under the name; an option that is off is struck through. */
+.inv-tile-icons {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
 }
-.inv-tile-facts svg {
-  flex-shrink: 0;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.05rem;
-  stroke-width: 1.75;
+.inv-status-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(26 70 61 / 0.09);
   color: var(--color-dwor-forest);
+}
+.inv-status-icon > svg:first-child {
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 1.75;
+  animation: inv-icon-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.inv-status-icon[data-off] {
+  background: rgb(29 59 49 / 0.05);
+  color: rgb(29 59 49 / 0.5);
+}
+.inv-status-slash {
+  position: absolute;
+  inset: 0.25rem;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.5rem);
+  fill: none;
+  stroke: #8a1c12;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 /* Wizard: step tabs and prev/next buttons inside the guest dialog. */
