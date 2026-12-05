@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
-import { AttendanceSwitch } from "@/components/invitation/attendance-switch";
 import {
   invitationScript,
   invitationSerif,
@@ -9,7 +8,7 @@ import {
   RsvpProvider,
   type RsvpFormGuest,
 } from "@/components/invitation/rsvp-context";
-import { RsvpDetails } from "@/components/invitation/rsvp-form";
+import { RsvpAnswer } from "@/components/invitation/rsvp-answer";
 import "@/components/invitation/invitation.css";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
@@ -42,9 +41,8 @@ const monogram = (names: string) =>
 
 /**
  * The household's invitation: a card slid out of its envelope with the date,
- * times and places and a one-tap answer; the guests' names are written on
- * the envelope; detailed answers (per person, diet, lodging, transport)
- * follow below.
+ * times and places and a yes/no answer (optional details unfold under it);
+ * the guests' names are written on the envelope.
  */
 export default async function Page() {
   const [invitation, settings] = await Promise.all([
@@ -109,7 +107,6 @@ export default async function Page() {
         <div className="mx-auto w-full max-w-lg px-3 pt-5 pb-14 sm:px-5 sm:pt-12">
           <div className="inv-envelope">
             <div className="inv-env-back" aria-hidden="true" />
-            <div className="inv-env-flap" aria-hidden="true" />
 
             <article
               className="inv-paper inv-sheet"
@@ -164,7 +161,7 @@ export default async function Page() {
                   ))}
                 </ul>
 
-                <AttendanceSwitch
+                <RsvpAnswer
                   deadline={
                     deadline ? pl.rsvp.deadline(formatDate(deadline)) : null
                   }
@@ -177,7 +174,7 @@ export default async function Page() {
               <div className="inv-seal" aria-hidden="true">
                 <span>{monogram(coupleNames)}</span>
               </div>
-              <div className="relative px-6 pt-[4.6rem] pb-6 text-center">
+              <div className="relative px-6 pt-[6.4rem] pb-6 text-center">
                 <p className="text-[0.75rem] font-medium tracking-[0.22em] text-dwor-ink/70 uppercase">
                   {pl.invitation.invitedLead}
                 </p>
@@ -187,25 +184,6 @@ export default async function Page() {
               </div>
             </div>
           </div>
-
-          <section
-            id="szczegoly"
-            aria-labelledby="details-title"
-            className="mt-14 scroll-mt-6"
-          >
-            <header className="mb-6 text-center">
-              <h2
-                id="details-title"
-                className="inv-script text-[2.6rem] leading-tight"
-              >
-                {pl.invitation.detailsTitle}
-              </h2>
-              <p className="mx-auto mt-1 max-w-sm text-base text-pretty text-dwor-ink/80">
-                {pl.invitation.detailsLead}
-              </p>
-            </header>
-            <RsvpDetails />
-          </section>
         </div>
       </RsvpProvider>
     </div>

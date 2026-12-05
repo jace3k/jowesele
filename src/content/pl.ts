@@ -72,22 +72,20 @@ export const pl = {
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
     invitedBody: "z radością zapraszamy na nasz ślub i wesele",
-    /** The one-tap answer on the invitation card; plural for households. */
-    attendLabel: (many: boolean) =>
-      many ? "Potwierdzamy obecność" : "Potwierdzam obecność",
-    attendingLabel: (many: boolean) =>
-      many ? "Będziemy z Wami" : "Będę z Wami",
-    declineLink: (many: boolean) =>
-      many ? "Niestety nie możemy przybyć" : "Niestety nie mogę przybyć",
+    /** The answer on the invitation card; plural forms for households. */
+    question: (many: boolean) =>
+      many ? "Czy będziecie z nami?" : "Czy będziesz z nami?",
+    accept: (many: boolean) => (many ? "Będziemy" : "Będę"),
+    decline: (many: boolean) => (many ? "Nie będziemy" : "Nie będę"),
     attendingThanks: "Dziękujemy! Do zobaczenia.",
     declinedNote: (many: boolean) =>
       many
-        ? "Szkoda, że nie będzie Was z nami. Gdyby coś się zmieniło, przesuń przełącznik."
-        : "Szkoda, że nie będzie Cię z nami. Gdyby coś się zmieniło, przesuń przełącznik.",
-    detailsLink: "Dieta, nocleg i dojazd",
-    detailsTitle: "Szczegóły odpowiedzi",
-    detailsLead:
-      "Odpowiedź dla każdej osoby, dieta, nocleg i dojazd. Uzupełnij w wolnej chwili.",
+        ? "Szkoda, że nie będzie Was z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź."
+        : "Szkoda, że nie będzie Cię z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź.",
+    preferencesButton: "Dieta, nocleg i dojazd",
+    attendsEvents: "Obecność",
+    savePreferences: "Zapisz",
+    preferencesSaved: "Zapisane. Dziękujemy!",
   },
 
   rsvp: {
