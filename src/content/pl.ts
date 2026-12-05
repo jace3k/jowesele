@@ -31,6 +31,13 @@ export const pl = {
     menuClose: "Zamknij menu",
   },
 
+  comingSoon: {
+    lead: "Bierzemy ślub",
+    body: "Wszystkie szczegóły pojawią się już wkrótce. Zajrzyj tu znowu!",
+    adminNotice:
+      "Gość widzi teraz tylko ekran „wkrótce”. Włącz stronę w ustawieniach, gdy będzie gotowa.",
+    adminLink: "Ustawienia",
+  },
   home: {
     publicLead: "Bierzemy ślub",
     scrollHint: "Przewiń",
@@ -276,6 +283,10 @@ export const pl = {
       contactPhone: "Telefon",
       addContact: "Dodaj numer",
       removeContact: (n: number) => `Usuń numer ${n}`,
+      siteReadyTitle: "Strona dla gości",
+      siteReadyHint:
+        "Gdy wyłączone, goście widzą tylko imiona pary i informację, że szczegóły pojawią się wkrótce. Po zalogowaniu jako administrator zawsze widzisz całą stronę.",
+      siteReady: "Strona gotowa, pokaż gościom wszystkie szczegóły",
       features: "Funkcje dla gości",
       photoUpload: "Wgrywanie zdjęć",
       guestbook: "Księga gości",

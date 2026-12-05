@@ -43,6 +43,7 @@ export const settingsSchema = z.object({
         .filter((c) => c.phone !== null)
         .map((c) => ({ name: c.name, phone: c.phone! })),
     ),
+  siteReady: z.boolean(),
   photoUploadEnabled: z.boolean(),
   guestbookEnabled: z.boolean(),
   galleryPublicToGuests: z.boolean(),

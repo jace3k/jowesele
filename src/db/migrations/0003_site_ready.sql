@@ -1,0 +1,1 @@
+ALTER TABLE "settings" ADD COLUMN "site_ready" boolean DEFAULT false NOT NULL;

@@ -47,6 +47,8 @@ export const settings = pgTable(
       .$type<{ name: string; phone: string }[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    /** Off = guests only see the couple's names and a "coming soon" note; admins always see everything. */
+    siteReady: boolean("site_ready").notNull().default(false),
     photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(true),
     guestbookEnabled: boolean("guestbook_enabled").notNull().default(true),
     galleryPublicToGuests: boolean("gallery_public_to_guests")

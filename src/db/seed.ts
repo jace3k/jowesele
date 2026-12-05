@@ -48,6 +48,7 @@ async function main() {
       { name: "Ola", phone: "+48600100200" },
       { name: "Jacek", phone: "+48600100300" },
     ],
+    siteReady: true,
     tableQrToken: generateToken(),
   });
 

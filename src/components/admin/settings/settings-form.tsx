@@ -244,6 +244,19 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
         </div>
       </Section>
 
+      <Section title={t.siteReadyTitle} hint={t.siteReadyHint}>
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <Label htmlFor="siteReady" className="flex-1 text-base md:text-sm">
+            {t.siteReady}
+          </Label>
+          <Switch
+            id="siteReady"
+            checked={v.siteReady}
+            onCheckedChange={(on) => set("siteReady", on, true)}
+          />
+        </div>
+      </Section>
+
       <Section title={t.features}>
         <ul className="grid gap-1">
           {toggles.map(({ key, label }) => (

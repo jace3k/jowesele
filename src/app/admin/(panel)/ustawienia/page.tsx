@@ -31,6 +31,7 @@ export default async function Page() {
               name: c.name,
               phone: formatPhone(c.phone),
             })),
+            siteReady: s.siteReady,
             photoUploadEnabled: s.photoUploadEnabled,
             guestbookEnabled: s.guestbookEnabled,
             galleryPublicToGuests: s.galleryPublicToGuests,
