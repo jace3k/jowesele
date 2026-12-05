@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import {
   guestPreferences,
+  guests as guestsTable,
   invitationLogistics,
   invitations,
   rsvpResponses,
@@ -45,9 +46,11 @@ export type SaveRsvpResult =
   | { ok: false; error: "session" | "closed" | "invalid" | "limited" };
 
 /**
- * Saves the invitation page form: per-guest answers for each invited event,
- * per-guest preferences and household logistics. Every guest and event must
- * belong to the session's invitation.
+ * Saves the invitation page answer: per-guest answers for each invited event,
+ * per-guest preferences, household logistics and the optional companion.
+ * Every guest and event must belong to the session's invitation. The
+ * companion (a guest row with is_plus_one) is created, renamed or deleted
+ * here; it attends the events its household attends.
  */
 export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
   const invitation = await getCurrentInvitation();
@@ -67,9 +70,13 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
   if (!parsed.success) return { ok: false, error: "invalid" };
   const data = parsed.data;
 
-  // Ownership: exactly this invitation's guests, each answering every
-  // invited event (no foreign or missing ids).
-  const guestIds = new Set(invitation.guests.map((g) => g.id));
+  // Ownership: exactly this invitation's own guests (the companion is sent
+  // separately), each answering every invited event (no foreign or missing
+  // ids).
+  const guestIds = new Set(
+    invitation.guests.filter((g) => !g.isPlusOne).map((g) => g.id),
+  );
+  const existingPlusOne = invitation.guests.find((g) => g.isPlusOne) ?? null;
   const eventIds = new Set(invitation.events.map((e) => e.id));
   const seen = new Set<string>();
   for (const g of data.guests) {
@@ -87,6 +94,17 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
     }
   }
   if (seen.size !== guestIds.size) return { ok: false, error: "invalid" };
+
+  const attendedEventIds = new Set(
+    data.guests.flatMap((g) =>
+      g.events.filter((e) => e.status === "attending").map((e) => e.eventId),
+    ),
+  );
+  // Nobody comes → no companion either.
+  const plusOne = attendedEventIds.size > 0 ? (data.plusOne ?? null) : null;
+  if (plusOne && !invitation.allowPlusOne) {
+    return { ok: false, error: "invalid" };
+  }
 
   const now = new Date();
   const { logistics } = data;
@@ -112,6 +130,51 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
         .onConflictDoUpdate({
           target: guestPreferences.guestId,
           set: { ...prefs, updatedAt: now },
+        });
+    }
+
+    if (!plusOne && existingPlusOne) {
+      // Cascades to the companion's answers and preferences.
+      await tx
+        .delete(guestsTable)
+        .where(eq(guestsTable.id, existingPlusOne.id));
+    }
+    if (plusOne) {
+      const name = { firstName: plusOne.firstName, lastName: plusOne.lastName };
+      let plusOneId = existingPlusOne?.id;
+      if (plusOneId) {
+        await tx
+          .update(guestsTable)
+          .set({ ...name, updatedAt: now })
+          .where(eq(guestsTable.id, plusOneId));
+      } else {
+        const [row] = await tx
+          .insert(guestsTable)
+          .values({
+            invitationId: invitation.id,
+            ...name,
+            isPlusOne: true,
+            sortOrder: 100,
+          })
+          .returning({ id: guestsTable.id });
+        plusOneId = row!.id;
+      }
+      for (const e of invitation.events) {
+        const status = attendedEventIds.has(e.id) ? "attending" : "declined";
+        await tx
+          .insert(rsvpResponses)
+          .values({ guestId: plusOneId, eventId: e.id, status })
+          .onConflictDoUpdate({
+            target: [rsvpResponses.guestId, rsvpResponses.eventId],
+            set: { status, updatedAt: now },
+          });
+      }
+      await tx
+        .insert(guestPreferences)
+        .values({ guestId: plusOneId, diet: plusOne.diet })
+        .onConflictDoUpdate({
+          target: guestPreferences.guestId,
+          set: { diet: plusOne.diet, updatedAt: now },
         });
     }
 

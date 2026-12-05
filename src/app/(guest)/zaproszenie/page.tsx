@@ -58,11 +58,14 @@ export default async function Page() {
   const open = isRsvpOpen(deadline, requestTime());
   const coupleNames = settings?.coupleNames ?? pl.home.coupleFallback;
   const couple = splitNames(coupleNames);
-  const names = invitation.guests.map((g) =>
+  // The companion (created by the guest) is edited separately.
+  const household = invitation.guests.filter((g) => !g.isPlusOne);
+  const companion = invitation.guests.find((g) => g.isPlusOne);
+  const names = household.map((g) =>
     [g.firstName, g.lastName].filter(Boolean).join(" "),
   );
 
-  const guests: RsvpFormGuest[] = invitation.guests.map((g, i) => ({
+  const guests: RsvpFormGuest[] = household.map((g, i) => ({
     id: g.id,
     name: names[i]!,
     isChild: g.isChild,
@@ -87,6 +90,16 @@ export default async function Page() {
     >
       <RsvpProvider
         open={open}
+        allowPlusOne={invitation.allowPlusOne}
+        plusOne={
+          companion
+            ? {
+                firstName: companion.firstName,
+                lastName: companion.lastName,
+                diet: companion.preferences?.diet ?? "standard",
+              }
+            : null
+        }
         events={invitation.events.map((e) => ({
           id: e.id,
           name: e.name,

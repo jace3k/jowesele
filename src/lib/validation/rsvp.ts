@@ -15,6 +15,10 @@ const optionalText = (max: number) =>
     .nullable()
     .optional();
 
+const dietSchema = z
+  .enum(["standard", "vegetarian", "vegan", "gluten_free", "other"])
+  .default("standard");
+
 export const phoneSchema = z
   .string()
   .trim()
@@ -37,9 +41,7 @@ export const guestRsvpSchema = z
         status: z.enum(["attending", "declined"]),
       }),
     ),
-    diet: z
-      .enum(["standard", "vegetarian", "vegan", "gluten_free", "other"])
-      .default("standard"),
+    diet: dietSchema,
     allergies: optionalText(500),
     needsHighChair: z.boolean().default(false),
     email: z
@@ -58,9 +60,11 @@ export const guestRsvpSchema = z
     message: "Podaj numer telefonu, aby otrzymywać SMS-y",
   });
 
+/** The companion a guest may bring (invitation.allow_plus_one). */
 export const plusOneSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().max(80).default(""),
+  diet: dietSchema,
 });
 
 export const rsvpSubmissionSchema = z.object({

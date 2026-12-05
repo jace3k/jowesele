@@ -36,24 +36,31 @@ export type Logistics = {
 
 export type RsvpEvent = { id: string; name: string; when: string };
 
+/** The companion a guest may bring; null = coming without one. */
+export type PlusOne = { firstName: string; lastName: string; diet: Diet };
+
 /** Where a save was started, so its message shows next to that control. */
-type Source = "answer" | "diet" | "notes";
+type Source = "answer" | "diet" | "notes" | "plusOne";
 type Message = { source: Source; kind: "ok" | "error"; text: string };
+
+type Patch = {
+  guests?: RsvpFormGuest[];
+  logistics?: Logistics;
+  plusOne?: PlusOne | null;
+};
 
 type RsvpContextValue = {
   open: boolean;
+  allowPlusOne: boolean;
   events: RsvpEvent[];
   guests: RsvpFormGuest[];
   logistics: Logistics;
+  plusOne: PlusOne | null;
   lastSaved: string | null;
   pending: boolean;
   message: Message | null;
-  /** Saves the given state (default: current); reverts on failure. */
-  save: (
-    source: Source,
-    guests?: RsvpFormGuest[],
-    logistics?: Logistics,
-  ) => void;
+  /** Saves the current state with `patch` applied; reverts on failure. */
+  save: (source: Source, patch?: Patch) => void;
 };
 
 const RsvpContext = createContext<RsvpContextValue | null>(null);
@@ -66,60 +73,63 @@ export function useRsvp() {
 
 /**
  * Answer state of the invitation card: the yes/no buttons, the per-guest
- * diet and the household note all edit and save the same submission (fields
- * the card doesn't show, like transport, are passed through unchanged).
+ * diet, the companion and the household note all edit and save the same
+ * submission (fields the card doesn't show, like transport, are passed
+ * through unchanged).
  */
 export function RsvpProvider({
   open,
+  allowPlusOne,
   events,
   guests: initialGuests,
   logistics: initialLogistics,
+  plusOne: initialPlusOne,
   lastSaved: initialLastSaved,
   children,
 }: {
   open: boolean;
+  allowPlusOne: boolean;
   events: RsvpEvent[];
   guests: RsvpFormGuest[];
   logistics: Logistics;
+  plusOne: PlusOne | null;
   lastSaved: string | null;
   children: ReactNode;
 }) {
   const [guests, setGuests] = useState(initialGuests);
   const [logistics, setLogistics] = useState(initialLogistics);
+  const [plusOne, setPlusOne] = useState(initialPlusOne);
   const [lastSaved, setLastSaved] = useState(initialLastSaved);
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function save(
-    source: Source,
-    next: RsvpFormGuest[] = guests,
-    nextLogistics: Logistics = logistics,
-  ) {
-    const previous = guests;
-    const previousLogistics = logistics;
-    setGuests(next);
-    setLogistics(nextLogistics);
+  function save(source: Source, patch: Patch = {}) {
+    const previous = { guests, logistics, plusOne };
+    const next = { ...previous, ...patch };
+    setGuests(next.guests);
+    setLogistics(next.logistics);
+    setPlusOne(next.plusOne);
     setMessage(null);
+    const l = next.logistics;
     const payload = {
-      guests: next.map((g) => ({
+      guests: next.guests.map((g) => ({
         guestId: g.id,
         events: events.map((ev) => ({
           eventId: ev.id,
-          status: g.answers[ev.id]!,
+          status: g.answers[ev.id] ?? "declined",
         })),
         diet: g.diet,
         allergies: g.allergies,
         needsHighChair: g.isChild && g.needsHighChair,
       })),
+      plusOne: next.plusOne,
       logistics: {
-        needsAccommodation: nextLogistics.needsAccommodation,
-        accommodationNights: nextLogistics.accommodationNights,
-        transport: nextLogistics.transport,
+        needsAccommodation: l.needsAccommodation,
+        accommodationNights: l.accommodationNights,
+        transport: l.transport,
         rideSeatsOffered:
-          nextLogistics.transport === "offer_ride"
-            ? nextLogistics.rideSeatsOffered
-            : null,
-        notes: nextLogistics.notes,
+          l.transport === "offer_ride" ? l.rideSeatsOffered : null,
+        notes: l.notes,
       },
     };
     startTransition(async () => {
@@ -129,8 +139,9 @@ export function RsvpProvider({
         setMessage({ source, kind: "ok", text: pl.rsvp.saved });
         return;
       }
-      setGuests(previous);
-      setLogistics(previousLogistics);
+      setGuests(previous.guests);
+      setLogistics(previous.logistics);
+      setPlusOne(previous.plusOne);
       const text =
         res.error === "session"
           ? pl.rsvp.sessionExpired
@@ -147,9 +158,11 @@ export function RsvpProvider({
     <RsvpContext
       value={{
         open,
+        allowPlusOne,
         events,
         guests,
         logistics,
+        plusOne,
         lastSaved,
         pending,
         message,

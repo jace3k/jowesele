@@ -93,6 +93,23 @@ export const pl = {
     },
     dietOtherHint: "Napisz nam o niej w uwagach",
     changeDiet: (name: string) => `Zmień dietę: ${name}`,
+    plusOne: {
+      title: "Osoba towarzysząca",
+      addHint: "Dodaj, jeśli przyjdziesz z kimś",
+      badge: "osoba towarzysząca",
+      lead: (many: boolean) =>
+        many
+          ? "Z kim przyjdziecie? Wystarczy imię."
+          : "Z kim przyjdziesz? Wystarczy imię.",
+      firstName: "Imię",
+      lastName: "Nazwisko (opcjonalnie)",
+      nameRequired: "Podaj imię osoby towarzyszącej.",
+      save: "Zapisz",
+      remove: (many: boolean) =>
+        many
+          ? "Przyjdziemy bez osoby towarzyszącej"
+          : "Przyjdę bez osoby towarzyszącej",
+    },
     notesLabel: "Coś jeszcze, o czym powinniśmy wiedzieć?",
     notesPlaceholder:
       "np. alergia na orzechy, potrzebny nocleg z soboty na niedzielę, krzesełko dla dziecka, dojedziemy dopiero na wesele…",

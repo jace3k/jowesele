@@ -56,6 +56,7 @@ export const getCurrentInvitation = cache(async () => {
       sessionVersion: true,
       displayName: true,
       salutation: true,
+      allowPlusOne: true,
       rsvpSubmittedAt: true,
     },
     with: {
@@ -66,6 +67,7 @@ export const getCurrentInvitation = cache(async () => {
           firstName: true,
           lastName: true,
           isChild: true,
+          isPlusOne: true,
         },
         with: {
           preferences: {

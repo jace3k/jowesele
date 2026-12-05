@@ -18,11 +18,12 @@
   color: var(--color-dwor-ink);
 }
 
-/* Weathered grey boards (src/assets/wood-planks.webp, a seamless tile)
+/* Hand-sketched weathered boards (src/assets/wood-planks.webp, a seamless
+   960px tile shown at half size, so strokes stay crisp on 2x screens)
    under a warm light that falls off towards the edges. */
 .inv-root {
   min-height: 100svh;
-  background-color: #8f8574;
+  background-color: #a69c8e;
   background-image:
     radial-gradient(
       ellipse 80% 45% at 50% 12%,
@@ -32,7 +33,7 @@
     radial-gradient(
       ellipse 120% 90% at 50% 40%,
       transparent 55%,
-      rgb(25 18 10 / 0.38)
+      rgb(25 18 10 / 0.28)
     ),
     url("../../assets/wood-planks.webp");
   background-size:
@@ -369,6 +370,8 @@
 
 .inv-dialog.inv-sheet {
   max-width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
   gap: 1rem;
   padding: 1.5rem 1.1rem 0.75rem;
   border-radius: 6px;
@@ -398,6 +401,25 @@
 }
 .inv-diet-option .inv-tile-icon {
   width: 2.6rem;
+}
+.inv-diet-option[data-compact] {
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.4rem;
+}
+.inv-diet-option[data-compact] .inv-tile-icon {
+  width: 2.2rem;
+}
+.inv-diet-option[data-compact] .inv-tile-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* The "add a companion" tile: an empty place, drawn dashed. */
+.inv-tile[data-add] {
+  border-style: dashed;
+  border-color: rgb(29 59 49 / 0.35);
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: none;
 }
 .inv-diet-option .inv-tile-icon svg {
   animation: none;

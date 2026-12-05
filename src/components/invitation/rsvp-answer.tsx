@@ -41,13 +41,17 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
   function choose(status: Status) {
     if (status === choice) return;
     if (status === "attending") setBurst((b) => b + 1);
+    const answered = answerAll(
+      guests,
+      events.map((e) => e.id),
+      status,
+    );
+    // Declining drops the companion too.
     save(
       "answer",
-      answerAll(
-        guests,
-        events.map((e) => e.id),
-        status,
-      ),
+      status === "declined"
+        ? { guests: answered, plusOne: null }
+        : { guests: answered },
     );
   }
 
