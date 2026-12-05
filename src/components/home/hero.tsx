@@ -1,13 +1,7 @@
 import { pl } from "@/content/pl";
 import { daysUntil, formatIsoDay } from "@/lib/dates";
-import {
-  CornerRosette,
-  delay,
-  Meadow,
-  NamesMedallion,
-  PetalShower,
-} from "./papercut";
-import "./papercut.css";
+import { delay, DworekScene } from "./dworek-scene";
+import "./dworek.css";
 
 function countdownText(days: number) {
   if (days > 0) return pl.home.countdown(days);
@@ -22,6 +16,16 @@ function splitNames(names: string): [string, string] | null {
     : null;
 }
 
+/** Small gold diamond flanking the lead line. */
+function Lozenge() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block size-1.5 rotate-45 bg-dwor-gold/80"
+    />
+  );
+}
+
 export function Hero({
   coupleNames,
   weddingDate,
@@ -31,89 +35,73 @@ export function Hero({
   weddingDate: string;
 }) {
   const names = splitNames(coupleNames);
-  const nameSize =
-    "text-[clamp(4.25rem,21vw,6.5rem)] sm:text-[clamp(5rem,11vw,9.5rem)]";
 
   return (
-    <section className="pc-hero relative isolate flex min-h-[max(40rem,calc(100svh-3.85rem))] flex-col overflow-hidden text-white">
-      <CornerRosette
-        palette="magenta"
-        d={0.05}
-        className="absolute -top-[clamp(4rem,9vw,8rem)] -left-[clamp(4rem,9vw,8rem)] size-[clamp(11rem,26vw,24rem)]"
-      />
-      <CornerRosette
-        palette="saffron"
-        d={0.25}
-        className="absolute -top-[clamp(4rem,9vw,8rem)] -right-[clamp(4rem,9vw,8rem)] size-[clamp(11rem,26vw,24rem)]"
-      />
-      <PetalShower />
-
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pt-24 pb-[clamp(15rem,38svh,22rem)] text-center sm:pt-28">
+    <section className="dw-hero relative isolate flex min-h-svh flex-col overflow-hidden text-dwor-cream">
+      <div className="relative z-10 px-6 pt-[clamp(4.5rem,11svh,6rem)] text-center">
         <p
-          className="pc-drop text-lg font-medium text-wyc-saffron sm:text-2xl"
-          style={delay(0.5)}
+          className="dw-drop flex items-center justify-center gap-4 text-sm font-medium tracking-[0.32em] text-dwor-gold uppercase sm:text-base"
+          style={delay(0.6)}
         >
+          <Lozenge />
           {pl.home.publicLead}
+          <Lozenge />
         </p>
 
         <h1
           aria-label={coupleNames}
-          className={`mt-3 flex flex-col items-center font-display leading-[0.95] sm:flex-row sm:gap-[0.18em] ${nameSize}`}
+          className="dw-names mt-4 flex flex-col items-center font-display text-[clamp(3.75rem,17vw,7.5rem)] leading-[0.95] font-medium italic sm:flex-row sm:justify-center sm:gap-[0.22em]"
         >
           {names ? (
             <>
-              <span
-                aria-hidden="true"
-                className="pc-name pc-from-left"
-                style={delay(0.75)}
-              >
+              <span aria-hidden="true" className="dw-name" style={delay(0.85)}>
                 {names[0]}
               </span>
               <span
                 aria-hidden="true"
-                className="pc-medallion relative my-1 inline-grid size-[0.78em] place-items-center sm:my-0 sm:translate-y-[0.06em]"
-                style={delay(1.0)}
-              >
-                <NamesMedallion />
-                <span className="absolute inset-0 grid place-items-center pb-[0.05em] text-[0.4em] text-wyc-saffron">
-                  i
-                </span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="pc-name pc-from-right"
+                className="dw-name my-1 text-[0.42em] text-dwor-gold sm:my-0"
                 style={delay(1.15)}
               >
+                i
+              </span>
+              <span aria-hidden="true" className="dw-name" style={delay(1.35)}>
                 {names[1]}
               </span>
             </>
           ) : (
-            <span
-              aria-hidden="true"
-              className="pc-name pc-from-left"
-              style={delay(0.75)}
-            >
+            <span aria-hidden="true" className="dw-name" style={delay(0.85)}>
               {coupleNames}
             </span>
           )}
         </h1>
 
-        <p
-          className="pc-up mt-7 font-display text-2xl sm:mt-9 sm:text-4xl"
-          style={delay(1.5)}
-        >
-          <time dateTime={weddingDate}>{formatIsoDay(weddingDate)}</time>
+        <p className="dw-up mt-6 sm:mt-7" style={delay(1.8)}>
+          <time
+            dateTime={weddingDate}
+            className="inline-flex min-h-11 items-center rounded-full border border-dwor-gold/35 bg-dwor-night/40 px-6 text-sm tracking-[0.24em] text-dwor-cream uppercase backdrop-blur-sm sm:text-base"
+          >
+            {formatIsoDay(weddingDate)}
+          </time>
         </p>
-        <p
-          className="pc-up mt-3 text-base text-white/90 sm:text-xl"
-          style={delay(1.7)}
-        >
+        <p className="dw-up mt-3 text-base text-dwor-cream/80" style={delay(2)}>
           {countdownText(daysUntil(weddingDate))}
         </p>
       </div>
 
-      {/* -bottom-px hides a sub-pixel seam between the paper edge and the page. */}
-      <Meadow className="pointer-events-none absolute inset-x-0 -bottom-px h-[clamp(15rem,38svh,22rem)] w-full" />
+      <div className="relative -mt-[clamp(3rem,9vw,9rem)] flex flex-1 flex-col justify-end">
+        <DworekScene className="dw-scene block w-full" />
+        <a
+          href="#zaproszenie"
+          className="dw-up absolute inset-x-0 bottom-4 mx-auto flex min-h-11 w-fit flex-col items-center gap-2 rounded-md px-4 text-xs tracking-[0.3em] text-dwor-cream/75 uppercase transition-colors hover:text-dwor-cream focus-visible:ring-2 focus-visible:ring-dwor-gold focus-visible:outline-none"
+          style={delay(2.6)}
+        >
+          {pl.home.scrollHint}
+          <span
+            aria-hidden="true"
+            className="dw-scroll-line block h-10 w-px bg-dwor-cream/25"
+          />
+        </a>
+      </div>
     </section>
   );
 }

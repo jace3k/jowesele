@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Yeseva_One } from "next/font/google";
+import { Cormorant_Garamond, Geist } from "next/font/google";
 import { connection } from "next/server";
 import { pl } from "@/content/pl";
 import "./globals.css";
@@ -12,9 +12,10 @@ const sans = Geist({
 });
 
 // Display face for the couple's names and headings; full Polish glyph set.
-const display = Yeseva_One({
-  variable: "--font-yeseva",
-  weight: "400",
+const display = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });

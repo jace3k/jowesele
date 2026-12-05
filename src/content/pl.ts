@@ -24,10 +24,14 @@ export const pl = {
     music: "Muzyka",
     seat: "Gdzie siedzę?",
     privacy: "Prywatność",
+    menuLabel: "Menu",
+    menuOpen: "Otwórz menu",
+    menuClose: "Zamknij menu",
   },
 
   home: {
-    publicLead: "Bierzemy ślub!",
+    publicLead: "Bierzemy ślub",
+    scrollHint: "Przewiń",
     hasInvitation: "Masz zaproszenie? Zeskanuj kod QR",
     enterCodeLabel: "lub wpisz kod z zaproszenia",
     enterCodeSubmit: "Otwórz zaproszenie",

@@ -10,15 +10,13 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --font-display: var(--font-yeseva);
-  /* Papercut (wycinanki) palette of the guest landing page. */
-  --color-kobalt: #1a2466;
-  --color-kobalt-deep: #111a52;
-  --color-wyc-magenta: #e23b7e;
-  --color-wyc-green: #1f9d63;
-  --color-wyc-green-deep: #14724a;
-  --color-wyc-saffron: #f5b530;
-  --color-wyc-poppy: #e8442e;
+  --font-display: var(--font-cormorant);
+  /* Dworek (manor at dusk) palette of the guest pages. */
+  --color-dwor-night: #0d2420;
+  --color-dwor-forest: #1a463d;
+  --color-dwor-cream: #f3ead6;
+  --color-dwor-gold: #d8b462;
+  --color-dwor-gold-soft: #e9cf8a;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

@@ -6,7 +6,10 @@ import { Label } from "@/components/ui/label";
 import { pl } from "@/content/pl";
 
 const primary =
-  "min-h-12 w-full rounded-xl bg-kobalt px-5 text-base text-white hover:bg-kobalt-deep focus-visible:ring-wyc-saffron/70";
+  "min-h-12 w-full rounded-full bg-dwor-gold px-6 text-base font-medium text-dwor-night hover:bg-dwor-gold-soft focus-visible:ring-dwor-cream/60";
+
+const heading =
+  "font-display text-4xl font-medium text-balance text-dwor-cream italic sm:text-5xl";
 
 /** Below the hero: code entry for visitors, quick links for invited guests. */
 export function InvitationEntry({
@@ -18,11 +21,12 @@ export function InvitationEntry({
 }) {
   if (hasSession) {
     return (
-      <section className="mx-auto w-full max-w-md px-6 pt-4 pb-16 text-center">
-        <h2 className="font-display text-3xl text-kobalt sm:text-4xl">
-          {pl.home.guestTitle}
-        </h2>
-        <p className="mt-3 text-muted-foreground">{pl.home.guestLead}</p>
+      <section
+        id="zaproszenie"
+        className="mx-auto w-full max-w-md scroll-mt-8 px-6 pt-10 pb-16 text-center"
+      >
+        <h2 className={heading}>{pl.home.guestTitle}</h2>
+        <p className="mt-3 text-dwor-cream/75">{pl.home.guestLead}</p>
         <div className="mt-8 flex flex-col gap-3">
           <Button asChild className={primary}>
             <Link href="/rsvp">{pl.nav.rsvp}</Link>
@@ -30,7 +34,7 @@ export function InvitationEntry({
           <Button
             asChild
             variant="outline"
-            className="min-h-12 w-full rounded-xl border-kobalt/30 text-base text-kobalt"
+            className="min-h-12 w-full rounded-full border-dwor-gold/40 bg-transparent text-base text-dwor-cream hover:bg-dwor-cream/10 hover:text-dwor-cream"
           >
             <Link href="/plan">{pl.nav.plan}</Link>
           </Button>
@@ -42,16 +46,14 @@ export function InvitationEntry({
   return (
     <section
       id="zaproszenie"
-      className="mx-auto w-full max-w-md scroll-mt-8 px-6 pt-4 pb-16 text-center"
+      className="mx-auto w-full max-w-md scroll-mt-8 px-6 pt-10 pb-16 text-center"
     >
-      <h2 className="font-display text-3xl text-balance text-kobalt sm:text-4xl">
-        {pl.home.hasInvitation}
-      </h2>
+      <h2 className={heading}>{pl.home.hasInvitation}</h2>
       <form
         action={openInvitation}
         className="mt-8 flex flex-col gap-3 text-left"
       >
-        <Label htmlFor="code" className="text-base">
+        <Label htmlFor="code" className="text-base text-dwor-cream/90">
           {pl.home.enterCodeLabel}
         </Label>
         <Input
@@ -64,14 +66,14 @@ export function InvitationEntry({
           spellCheck={false}
           aria-invalid={codeError || undefined}
           aria-describedby={codeError ? "code-error" : "code-hint"}
-          className="h-12 rounded-xl px-4 font-mono text-lg tracking-wide md:text-lg"
+          className="h-12 rounded-xl border-dwor-cream/25 bg-dwor-cream/5 px-4 font-mono text-lg tracking-wide text-dwor-cream focus-visible:border-dwor-gold focus-visible:ring-dwor-gold/40 md:text-lg"
         />
         {codeError ? (
-          <p id="code-error" role="alert" className="text-sm text-destructive">
+          <p id="code-error" role="alert" className="text-sm text-[#ffb4a8]">
             {pl.home.codeInvalid}
           </p>
         ) : (
-          <p id="code-hint" className="text-sm text-muted-foreground">
+          <p id="code-hint" className="text-sm text-dwor-cream/65">
             {pl.home.codeHint}
           </p>
         )}

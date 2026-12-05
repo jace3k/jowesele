@@ -1,0 +1,85 @@
+/*
+ * Guest menu: the panel opens as a circle growing out of the menu button, then
+ * the links rise in one after another (--i is each link's index).
+ */
+
+.sm-panel {
+  --sm-origin: calc(100% - 2.5rem) 2.5rem;
+  clip-path: circle(0 at var(--sm-origin));
+  visibility: hidden;
+  transition:
+    clip-path 0.6s cubic-bezier(0.77, 0, 0.18, 1),
+    visibility 0s linear 0.6s;
+  background:
+    radial-gradient(
+      70% 50% at 50% 100%,
+      rgb(216 180 98 / 0.12),
+      transparent 70%
+    ),
+    linear-gradient(to bottom, #0b211d, #143630);
+}
+
+.sm-panel[data-open="true"] {
+  clip-path: circle(150vmax at var(--sm-origin));
+  visibility: visible;
+  transition: clip-path 0.75s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.sm-item {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sm-panel[data-open="true"] .sm-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease calc(0.2s + var(--i) * 0.045s),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.2s + var(--i) * 0.045s);
+}
+
+/* Gold underline drawn from the left on hover and for the current page. */
+.sm-link {
+  background: linear-gradient(var(--color-dwor-gold), var(--color-dwor-gold))
+    no-repeat left bottom / 0 1px;
+  transition:
+    background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s;
+}
+.sm-link:hover,
+.sm-link:focus-visible,
+.sm-link[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* Burger lines that fold into a cross. */
+.sm-bar {
+  transition:
+    transform 0.45s cubic-bezier(0.77, 0, 0.18, 1),
+    opacity 0.2s;
+}
+[aria-expanded="true"] .sm-bar:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+[aria-expanded="true"] .sm-bar:nth-child(2) {
+  opacity: 0;
+}
+[aria-expanded="true"] .sm-bar:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-panel,
+  .sm-panel[data-open="true"] {
+    clip-path: none;
+    transition: none;
+  }
+  .sm-item,
+  .sm-panel[data-open="true"] .sm-item,
+  .sm-bar {
+    transition: none;
+  }
+}
