@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   invitationSerif,
@@ -124,15 +125,20 @@ export default async function Page() {
             id="inv-couple"
             className="inv-gold mb-6 text-center text-[clamp(2.1rem,10.5vw,4rem)] leading-[1.05] text-balance uppercase sm:mb-8"
           >
-            {couple ? (
-              <>
-                {couple[0]}
-                <span className="mx-[0.25em] text-[0.6em]">i</span>
-                {couple[1]}
-              </>
-            ) : (
-              coupleNames
-            )}
+            <Link
+              href="/"
+              className="rounded-lg transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-dwor-gold focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {couple ? (
+                <>
+                  {couple[0]}
+                  <span className="mx-[0.25em] text-[0.6em]">i</span>
+                  {couple[1]}
+                </>
+              ) : (
+                coupleNames
+              )}
+            </Link>
           </h1>
 
           <div className="inv-stack">
