@@ -142,9 +142,6 @@ export const pl = {
       hotelNo: "Nie, nocleg niepotrzebny",
       hotelYes: "Tak, potrzebny nocleg",
       nightsLead: "Które noce?",
-      nightsHint:
-        "Wybór dnia oznacza noc od tego wieczoru do następnego ranka, np. niedziela to noc z niedzieli na poniedziałek.",
-      nightsEventDay: "dzień wydarzenia",
       /** Indexed by Date#getUTCDay (0 = Sunday). */
       weekdaysShort: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"],
       /** "z …" (genitive) and "na …" (accusative), by getUTCDay. */

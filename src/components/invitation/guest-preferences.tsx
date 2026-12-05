@@ -219,7 +219,6 @@ function NightPicker({
         {days.map((d) => {
           const [, m, day] = d.split("-");
           const on = selected.includes(d);
-          const isEvent = eventDays.has(d);
           return (
             <button
               key={d}
@@ -227,19 +226,15 @@ function NightPicker({
               aria-pressed={on}
               aria-label={nightLabel(d)}
               onClick={() => toggle(d)}
-              className="inv-diet-option grid h-[4.75rem] w-[3.6rem] shrink-0 grid-rows-[1rem_1.75rem_0.5rem] items-center justify-items-center gap-0 p-0 py-1.5 text-center"
-              style={{ minHeight: 0 }}
+              className="inv-diet-option grid h-[4rem] w-[3.9rem] shrink-0 grid-rows-[1rem_1.5rem] items-center justify-items-center gap-0 text-center"
+              style={{ minHeight: 0, padding: 0 }}
             >
               <span className="text-xs leading-none text-dwor-ink/70">
                 {t.weekdaysShort[weekdayOf(d)]}
               </span>
-              <span className="text-xl leading-none font-medium">
+              <span className="text-lg leading-none font-medium whitespace-nowrap">
                 {Number(day)}.{m}
               </span>
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${isEvent ? "bg-dwor-moss" : ""}`}
-              />
             </button>
           );
         })}
@@ -251,16 +246,6 @@ function NightPicker({
           ))}
         </ul>
       )}
-      <p className="flex items-center justify-center gap-1.5 text-sm text-dwor-ink/70">
-        <span
-          aria-hidden="true"
-          className="size-1.5 rounded-full bg-dwor-moss"
-        />
-        {t.nightsEventDay}
-      </p>
-      <p className="text-center text-sm text-dwor-ink/70 italic">
-        {t.nightsHint}
-      </p>
     </fieldset>
   );
 }
