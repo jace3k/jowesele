@@ -298,6 +298,10 @@ export const pl = {
     account: "Konto",
     toggleSidebar: "Pokaż lub ukryj menu",
     skipToContent: "Przejdź do treści",
+    autosave: {
+      saved: "Zapisano zmiany",
+      invalid: "Nie zapisano: popraw zaznaczone pola.",
+    },
     placeholderTitle: "Sekcja w przygotowaniu",
     placeholderBody: "Ten widok pojawi się wkrótce.",
     invitations: {

@@ -2,7 +2,9 @@
 
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { useAutoSave } from "@/components/admin/use-autosave";
 import {
   regenerateTableQrToken,
   saveSettings,
@@ -73,47 +75,57 @@ function Err({ id, msg }: { id: string; msg?: string }) {
   ) : null;
 }
 
+const signature = (v: SettingsInput) => JSON.stringify(v);
+
 export function SettingsForm({ initial }: { initial: SettingsInput }) {
   const [v, setV] = useState<SettingsInput>(initial);
+  const latest = useRef(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "saved" | "invalid">("idle");
-  const [pending, start] = useTransition();
 
-  const set = <K extends keyof SettingsInput>(k: K, val: SettingsInput[K]) => {
-    setV((p) => ({ ...p, [k]: val }));
-    setStatus("idle");
+  const autosave = useAutoSave(initial, signature, async (value) => {
+    const parsed = settingsSchema.safeParse(value);
+    if (!parsed.success) {
+      setErrors(fieldErrors(parsed.error));
+      toast.error(pl.admin.autosave.invalid);
+      return false;
+    }
+    const res = await saveSettings(value);
+    if (!res.ok) {
+      setErrors(res.fields);
+      toast.error(pl.admin.autosave.invalid);
+      return false;
+    }
+    setErrors({});
+    return true;
+  });
+
+  /** Text edits only update state; the save happens on blur. */
+  const apply = (next: SettingsInput, commit: boolean) => {
+    latest.current = next;
+    setV(next);
+    if (commit) void autosave(next);
   };
+  const set = <K extends keyof SettingsInput>(
+    k: K,
+    val: SettingsInput[K],
+    commit = false,
+  ) => apply({ ...latest.current, [k]: val }, commit);
   const setContact = (
     i: number,
     patch: Partial<SettingsInput["contacts"][0]>,
   ) =>
     set(
       "contacts",
-      v.contacts.map((c, j) => (j === i ? { ...c, ...patch } : c)),
+      latest.current.contacts.map((c, j) => (j === i ? { ...c, ...patch } : c)),
     );
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const parsed = settingsSchema.safeParse(v);
-    if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
-      setStatus("invalid");
-      return;
-    }
-    start(async () => {
-      const res = await saveSettings(v);
-      if (res.ok) {
-        setErrors({});
-        setStatus("saved");
-      } else {
-        setErrors(res.fields);
-        setStatus("invalid");
-      }
-    });
-  }
-
   return (
-    <form onSubmit={submit} className="grid gap-6" noValidate>
+    <form
+      onSubmit={(e) => e.preventDefault()}
+      onBlur={() => void autosave(latest.current)}
+      className="grid gap-6"
+      noValidate
+    >
       <Section title={t.couple}>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-1.5 md:col-span-2">
@@ -194,7 +206,8 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
                   onClick={() =>
                     set(
                       "contacts",
-                      v.contacts.filter((_, j) => j !== i),
+                      latest.current.contacts.filter((_, j) => j !== i),
+                      true,
                     )
                   }
                 >
@@ -213,7 +226,11 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
               variant="outline"
               className="h-11 w-fit md:h-9"
               onClick={() =>
-                set("contacts", [...v.contacts, { name: "", phone: "" }])
+                set(
+                  "contacts",
+                  [...latest.current.contacts, { name: "", phone: "" }],
+                  true,
+                )
               }
             >
               <Plus aria-hidden />
@@ -236,26 +253,12 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
               <Switch
                 id={key}
                 checked={v[key]}
-                onCheckedChange={(on) => set(key, on)}
+                onCheckedChange={(on) => set(key, on, true)}
               />
             </li>
           ))}
         </ul>
       </Section>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="h-11 md:h-9" disabled={pending}>
-          {pending ? t.saving : t.save}
-        </Button>
-        <p role="status" className="text-sm">
-          {status === "saved" && (
-            <span className="text-muted-foreground">{t.saved}</span>
-          )}
-          {status === "invalid" && (
-            <span className="text-destructive">{t.saveFailed}</span>
-          )}
-        </p>
-      </div>
     </form>
   );
 }
@@ -289,6 +292,7 @@ export function TableQrSection() {
                 e.preventDefault();
                 start(async () => {
                   await regenerateTableQrToken();
+                  toast.success(pl.admin.autosave.saved);
                   setOpen(false);
                   router.refresh();
                 });

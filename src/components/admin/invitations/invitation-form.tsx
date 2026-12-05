@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   useTransition,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "sonner";
+import { useAutoSave } from "@/components/admin/use-autosave";
 import { cn } from "cn";
 import {
   createInvitation,
@@ -53,6 +56,34 @@ const withKey = (g: InvitationFormGuest): Row => ({
   ...g,
   key: g.id ?? `new-${++keySeq}`,
 });
+
+type FormValues = InvitationFormValues & { guests: Row[] };
+
+/** Server payload for the current form values. */
+function toPayload(values: FormValues, withIds = true) {
+  return {
+    displayName: values.displayName,
+    salutation: values.salutation,
+    maxGuests: values.maxGuests,
+    allowPlusOne: values.allowPlusOne,
+    notesAdmin: values.notesAdmin,
+    eventIds: values.eventIds,
+    accommodationId: values.accommodationId,
+    guests: values.guests.map((g) => ({
+      ...(withIds && g.id && { id: g.id }),
+      firstName: g.firstName,
+      lastName: g.lastName,
+      isChild: g.isChild,
+      childAge: g.childAge,
+      email: g.email,
+      phone: g.phone,
+    })),
+  };
+}
+
+/** Change detection ignores guest ids, which are only assigned by the first save. */
+const signature = (values: FormValues) =>
+  JSON.stringify(toPayload(values, false));
 
 const control = "h-11 text-base md:h-9 md:text-sm";
 
@@ -153,53 +184,90 @@ export function InvitationForm({
     ...initial,
     guests: initial.guests.map(withKey),
   }));
+  const valuesRef = useRef(values);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<
-    "idle" | "saved" | "invalid" | "notFound" | "failed"
+    "idle" | "invalid" | "notFound" | "failed"
   >("idle");
   const [pending, startTransition] = useTransition();
 
+  // Existing invitations save on blur / on discrete changes; no save button.
+  const autosave = useAutoSave(
+    values,
+    signature,
+    async (current: typeof values) => {
+      if (!invitationId) return false;
+      const payload = toPayload(current);
+      const local = adminInvitationSchema.safeParse(payload);
+      if (!local.success) {
+        setErrors(fieldErrors(local.error));
+        setStatus("invalid");
+        toast.error(pl.admin.autosave.invalid);
+        return false;
+      }
+      const res = await updateInvitation(invitationId, payload);
+      if (!res.ok) {
+        setErrors(res.error === "invalid" ? res.fields : {});
+        setStatus(res.error);
+        toast.error(
+          res.error === "invalid"
+            ? pl.admin.autosave.invalid
+            : pl.admin.invitations.form.notFound,
+        );
+        return false;
+      }
+      setErrors({});
+      setStatus("idle");
+      // New rows now exist in the DB: adopt their ids (matched by row key).
+      const ids = new Map(
+        current.guests.map((g, i) => [g.key, res.guestIds[i]] as const),
+      );
+      const next = {
+        ...valuesRef.current,
+        guests: valuesRef.current.guests.map((g) => ({
+          ...g,
+          id: g.id ?? ids.get(g.key),
+        })),
+      };
+      valuesRef.current = next;
+      setValues(next);
+      return true;
+    },
+  );
+
+  const apply = (next: typeof values, commit: boolean) => {
+    valuesRef.current = next;
+    setValues(next);
+    setStatus("idle");
+    if (commit && invitationId) void autosave(next);
+  };
+  /** `commit`: discrete controls (switch, select, add/remove) save at once. */
   const set = <K extends keyof typeof values>(
     key: K,
     value: (typeof values)[K],
-  ) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    setStatus("idle");
-  };
-  const setGuest = (i: number, patch: Partial<Row>) =>
+    commit = false,
+  ) => apply({ ...valuesRef.current, [key]: value }, commit);
+  const setGuest = (i: number, patch: Partial<Row>, commit = false) =>
     set(
       "guests",
-      values.guests.map((g, j) => (j === i ? { ...g, ...patch } : g)),
+      valuesRef.current.guests.map((g, j) =>
+        j === i ? { ...g, ...patch } : g,
+      ),
+      commit,
     );
   const moveGuest = (i: number, by: -1 | 1) => {
-    const next = [...values.guests];
+    const next = [...valuesRef.current.guests];
     const [g] = next.splice(i, 1);
     if (g) next.splice(i + by, 0, g);
-    set("guests", next);
+    set("guests", next, true);
   };
 
   const err = (path: string) => errors[path];
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = {
-      displayName: values.displayName,
-      salutation: values.salutation,
-      maxGuests: values.maxGuests,
-      allowPlusOne: values.allowPlusOne,
-      notesAdmin: values.notesAdmin,
-      eventIds: values.eventIds,
-      accommodationId: values.accommodationId,
-      guests: values.guests.map((g) => ({
-        ...(g.id && { id: g.id }),
-        firstName: g.firstName,
-        lastName: g.lastName,
-        isChild: g.isChild,
-        childAge: g.childAge,
-        email: g.email,
-        phone: g.phone,
-      })),
-    };
+    if (invitationId) return; // autosaved
+    const payload = toPayload(values);
 
     const local = adminInvitationSchema.safeParse(payload);
     if (!local.success) {
@@ -212,9 +280,7 @@ export function InvitationForm({
     startTransition(async () => {
       let res: SaveInvitationResult;
       try {
-        res = invitationId
-          ? await updateInvitation(invitationId, payload)
-          : await createInvitation(payload);
+        res = await createInvitation(payload);
       } catch {
         setStatus("failed");
         return;
@@ -226,16 +292,8 @@ export function InvitationForm({
         return;
       }
       setErrors({});
-      if (!invitationId) {
-        router.push(`/admin/zaproszenia/${res.id}`);
-        return;
-      }
-      // Keep editing: new rows now exist in the DB, so adopt their ids.
-      setValues((v) => ({
-        ...v,
-        guests: v.guests.map((g, i) => ({ ...g, id: res.guestIds[i] ?? g.id })),
-      }));
-      setStatus("saved");
+      toast.success(pl.admin.autosave.saved);
+      router.push(`/admin/zaproszenia/${res.id}`);
     });
   };
 
@@ -254,6 +312,7 @@ export function InvitationForm({
     <form
       id={`${uid}form`}
       onSubmit={submit}
+      onBlur={() => invitationId && void autosave(valuesRef.current)}
       noValidate
       className="flex flex-col gap-6"
       aria-busy={pending}
@@ -319,7 +378,7 @@ export function InvitationForm({
             <Switch
               id={fid("allowPlusOne")}
               checked={values.allowPlusOne}
-              onCheckedChange={(v) => set("allowPlusOne", v)}
+              onCheckedChange={(v) => set("allowPlusOne", v, true)}
               aria-describedby={fid("allowPlusOne-hint")}
               className="mt-0.5"
             />
@@ -357,6 +416,7 @@ export function InvitationForm({
                           v
                             ? [...values.eventIds, ev.id]
                             : values.eventIds.filter((x) => x !== ev.id),
+                          true,
                         )
                       }
                     />
@@ -386,7 +446,7 @@ export function InvitationForm({
             <Select
               value={values.accommodationId || NO_HOTEL}
               onValueChange={(v) =>
-                set("accommodationId", v === NO_HOTEL ? "" : v)
+                set("accommodationId", v === NO_HOTEL ? "" : v, true)
               }
               disabled={hotels.length === 0}
             >
@@ -505,6 +565,7 @@ export function InvitationForm({
                           set(
                             "guests",
                             values.guests.filter((_, j) => j !== i),
+                            true,
                           )
                         }
                       >
@@ -597,7 +658,7 @@ export function InvitationForm({
                       <Checkbox
                         checked={g.isChild}
                         onCheckedChange={(v) =>
-                          setGuest(i, { isChild: v === true })
+                          setGuest(i, { isChild: v === true }, true)
                         }
                       />
                       <span className="text-sm font-medium">{f.isChild}</span>
@@ -637,7 +698,7 @@ export function InvitationForm({
             className="h-11 md:h-9"
             disabled={values.guests.length >= 20}
             onClick={() =>
-              set("guests", [...values.guests, withKey(emptyGuest())])
+              set("guests", [...values.guests, withKey(emptyGuest())], true)
             }
           >
             <Plus aria-hidden />
@@ -649,32 +710,22 @@ export function InvitationForm({
       {actionsSlot &&
         createPortal(
           <>
-            <p
-              role="status"
-              className={cn(
-                "text-sm",
-                status === "saved" ? "text-success" : "text-destructive",
-              )}
-            >
-              {status === "saved" && (
-                <span className="inline-flex items-center gap-1">
-                  <Check aria-hidden className="size-4" />
-                  {f.saved}
-                </span>
-              )}
+            <p role="status" className="text-sm text-destructive">
               {status === "invalid" && f.invalid}
               {status === "notFound" && f.notFound}
               {status === "failed" && pl.common.errorGeneric}
             </p>
             {toolbar}
-            <Button
-              type="submit"
-              form={`${uid}form`}
-              className="h-11 min-w-40 md:h-9"
-              disabled={pending}
-            >
-              {pending ? f.saving : invitationId ? f.save : f.create}
-            </Button>
+            {!invitationId && (
+              <Button
+                type="submit"
+                form={`${uid}form`}
+                className="h-11 min-w-40 md:h-9"
+                disabled={pending}
+              >
+                {pending ? f.saving : f.create}
+              </Button>
+            )}
           </>,
           actionsSlot,
         )}

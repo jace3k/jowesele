@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { pl } from "@/content/pl";
 import { requireAdmin } from "@/lib/auth/session";
@@ -31,6 +32,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <AdminHeader />
           <div className="flex-1">{children}</div>
         </SidebarInset>
+        <Toaster />
       </SidebarProvider>
     </TooltipProvider>
   );
