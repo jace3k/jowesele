@@ -1,0 +1,101 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## What this is
+
+A private wedding guest web app (~50–300 guests) running on a single Ubuntu VPS in Docker Compose. Each household gets a printed invitation with a unique QR code → `/g/[token]` → signed cookie → personalized app, with no login. Two admin accounts (the couple) manage everything under `/admin`.
+
+The repo is currently a **skeleton**: infrastructure, schema, auth and core libraries work; most feature pages are placeholders (`PagePlaceholder`) and route handlers return 501 with a `TODO(<area>)` comment describing the intended behavior. Find pending work with `grep -rn "TODO(" src scripts public`.
+
+## Hard rules
+
+- **Polish UI, English code.** All user-facing strings are Polish and live in `src/content/pl.ts` (no i18n library). Identifiers, comments, commit messages and docs are English. Content the couple edits (schedule, FAQ, venues…) lives in the DB, not in `pl.ts`.
+- **Mobile-first and accessible** (older guests): tap targets ≥ 44px (`min-h-11`), readable sizes, WCAG AA contrast.
+- **Every mutation is validated with zod on the server.** Shared schemas live in `src/lib/validation/`; the client form reuses them for UX only.
+- **Admin authorization is never done in `proxy.ts` alone.** The proxy only checks that an auth cookie exists. Every admin page, Server Action and route handler must call `requireAdmin()` (`src/lib/auth/session.ts`). Guest data access must verify the guest session and that requested rows belong to that invitation.
+- **Route handlers that mutate state** (e.g. `POST /api/photos`) must check `Origin` against `APP_URL`. Server Actions get this check from Next.
+- **Dates:** stored as `timestamptz` (UTC); displayed in `Europe/Warsaw` via `src/lib/dates.ts` (`Intl` `pl-PL`).
+- **No third-party runtime requests:** no analytics, and fonts only through `next/font` (self-hosted at build time).
+- Native/wasm packages (`sharp`, `@node-rs/argon2`, `heic-convert`) stay external: they're listed in `next.config.ts` `serverExternalPackages` and in `external` in `scripts/build-node.mjs`. A new native dependency must be added to both.
+- Before using a Next.js API, check the bundled docs in `node_modules/next/dist/docs/` (Next 16: `middleware` is now `proxy.ts`, `params` are Promises, typed `PageProps` / `LayoutProps` / `RouteContext` globals come from `next typegen`).
+
+## Commands
+
+```bash
+pnpm db:up                 # dev Postgres in Docker (port from DEV_DB_PORT, default 5432)
+pnpm db:migrate            # apply committed SQL migrations
+pnpm db:seed               # DESTRUCTIVE: truncate + Polish sample data, prints guest links
+pnpm admin:create          # create/reset an admin (flags: --email --name; env ADMIN_PASSWORD)
+pnpm dev                   # Next.js dev server on :3000
+pnpm worker                # pg-boss worker (photo processing, notifications)
+
+pnpm lint && pnpm typecheck && pnpm test   # run all three before every commit
+pnpm test tests/unit/phone.test.ts         # a single test file
+pnpm test -t "normalizePhone"              # tests matching a name
+pnpm test:e2e                              # Playwright (needs a migrated + seeded dev DB)
+pnpm format                                # Prettier (with Tailwind class sorting)
+
+pnpm db:generate --name <change>   # after editing src/db/schema/*: generate a migration and commit it
+pnpm db:studio
+pnpm email:preview                 # React Email preview of src/emails on :3001
+pnpm build                         # next build + esbuild bundles into dist/
+```
+
+`pnpm typecheck` runs `next typegen` first, so the route-type globals exist.
+
+## Architecture
+
+### Three runtimes, one codebase
+
+1. **Next.js server** (`src/app`). Standalone output, `cacheComponents` deliberately **off**. The root layout calls `connection()`, so **every page renders dynamically**: `src/proxy.ts` sets a per-request CSP nonce, and static HTML would have its scripts blocked. Don't add static or ISR pages.
+2. **Worker** (`src/worker/index.ts`). A separate container from the same image. It consumes pg-boss jobs and runs photo processing at concurrency `PHOTO_WORKER_CONCURRENCY`.
+3. **CLI scripts** (`scripts/*.ts`, `src/db/seed.ts`).
+
+Runtimes 2 and 3 are **bundled with esbuild** by `scripts/build-node.mjs`, never run through tsx. esbuild resolves `@/`, aliases the `server-only` marker to a no-op, and produces exactly the `dist/*.mjs` files that run in Docker. `pnpm worker` and `pnpm db:seed` are `build-node.mjs --run <entry>`, which bundles to `dist/.run/` and loads `.env`. A new entrypoint goes into `entries` in that file.
+
+Code shared by all three runtimes (`src/db`, `src/lib/env.ts`, `src/jobs`, `src/lib/notifications`, `src/lib/storage.ts`…) must **not** import `next/*`. Next-only modules import `"server-only"`. Vitest also aliases `server-only` to a no-op.
+
+### Config
+
+`src/lib/env.ts` validates all env vars with zod, lazily on first access, and fails with a readable list. During `next build` (`NEXT_PHASE`) it fills placeholders so the build needs no secrets. Every new variable goes in `env.ts` **and** `.env.example` (documented).
+
+### Data
+
+Drizzle ORM with the postgres.js driver (`src/db/index.ts`), schema split by area under `src/db/schema/`. SQL migrations in `src/db/migrations/` are generated by drizzle-kit and committed; never edit an applied migration. pg-boss owns the `pgboss` schema and creates it itself, outside the migrations. `settings` is a single row (`id = 1`, enforced by a CHECK constraint). It is the source of truth for wedding date, RSVP deadline and feature toggles; env `WEDDING_DATE` only seeds it.
+
+### Auth: two separate systems
+
+- **Guests.** `src/lib/guest-session.ts` (Next cookie I/O) wraps `guest-session-core.ts` (pure HMAC signing, unit-tested). The cookie `wesele_guest` holds `{kind, sub, ver, iat}`:
+  - `kind: "invitation"`: `sub` is the invitation id and `ver` must equal `invitations.session_version`. Regenerating a token bumps the version, which revokes old cookies.
+  - `kind: "table"`: the shared wedding-day table QR (`/w/[tableToken]`, secret `settings.table_qr_token`). It can upload photos, and can see the gallery only when `gallery_public_to_guests` is on.
+- **Admins.** Better Auth (`src/lib/auth/server.ts`): email + password, sign-up disabled, argon2id via `src/lib/auth/password.ts`, built-in rate limiting for sign-in, cookie prefix `wesele-admin`. Its tables are `admin_users`, `admin_sessions`, `admin_accounts` (password in `admin_accounts.password` with `provider_id='credential'`) and `admin_verifications`. Accounts are created only by `scripts/create-admin.ts`.
+
+Invitation tokens (`src/lib/tokens.ts`) are 128-bit base64url strings, 22 chars. Shape-check with `isWellFormedToken` before any DB lookup, and rate-limit lookups (`src/lib/rate-limit.ts`, in-memory because there is a single instance).
+
+### Jobs and notifications
+
+`src/jobs/definitions.ts` is the single registry of job names, zod payload schemas and retry policy. Producers call `enqueue(name, payload)` (`src/jobs/boss.ts`). The worker registers a handler per job.
+
+Outgoing email and SMS always go through a `notification.send` job, never directly from a request: the job retries and writes to `notification_log`. `NotificationService` (`src/lib/notifications/service.ts`) selects drivers from env. `console` is the default for both channels, so dev never sends anything. Real drivers are Resend (email, React Email templates in `src/emails/`) and SMSAPI.pl (`src/lib/sms/smsapi.ts`, `SMS_TEST_MODE` maps to `test=1`). SMS go only to guests with `sms_opt_in`, and consent is timestamped in `sms_opt_in_at`.
+
+### Photos
+
+Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served statically**: `originals/{yyyy}/{uuid}.{ext}` (private, EXIF intact), plus `display/` and `thumbs/` WebP derivatives with EXIF stripped. The DB stores paths relative to `UPLOADS_DIR`; resolve them with `resolveUploadPath()`, which blocks path traversal. Derived files are served only by `/media/[...path]` after a session check. sharp's prebuilt binaries can't decode HEIC, so HEIC goes through `heic-convert` first. A real iPhone HEIC fixture is expected at `tests/fixtures/` (to be added by the user).
+
+### PWA
+
+`src/app/manifest.ts` and the hand-written `public/sw.js`: network-first for pages with a `/offline` fallback, cache-first for `/_next/static`, icons and thumbnails. It never caches `/admin`, `/api`, `/g`, `/w` or non-GET requests. Bump `VERSION` in `sw.js` when its caching logic changes. It is registered only in production.
+
+### Deployment
+
+`Dockerfile` builds one image (bookworm-slim, not alpine, for native module reliability) used by the `app`, `worker` and `migrate` services. `docker/app/entrypoint.sh` builds `DATABASE_URL` from the Docker secret `secrets/postgres_password.txt`; the password must be URL-safe hex. `docker compose exec` skips the entrypoint, so use `docker compose run --rm app node dist/<script>.mjs` for one-off commands. Caddy terminates TLS for `{$DOMAIN}` and overwrites `X-Forwarded-For`, which `clientIp()` trusts. The `backup` container runs `scripts/backup.sh` via supercronic (`BACKUP_CRON`). Restores recreate the database because pg-boss partitioned tables break `pg_restore --clean`.
+
+## Conventions
+
+- Commits: small, imperative English messages; this repo commits straight to `main`.
+- Prefer Server Components and Server Actions; add `"use client"` only for interactivity.
+- shadcn/ui components are in `src/components/ui` (add more with `pnpm dlx shadcn@latest add <name>`). They import `cn` from the `cn` package.
+- Guest routes use Polish slugs under `src/app/(guest)/`; admin pages live under `src/app/admin/(panel)/`, whose layout calls `requireAdmin()`. `/admin/login` sits outside that group.
