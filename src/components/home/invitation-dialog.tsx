@@ -108,7 +108,7 @@ function CodeBoxes({
           }}
           value={c}
           disabled={disabled}
-          data-filled={c ? "" : undefined}
+          data-filled={c && !disabled ? "" : undefined}
           style={disabled ? { animationDelay: `${i * 90}ms` } : undefined}
           autoFocus={i === 0}
           inputMode="text"
@@ -134,7 +134,7 @@ function CodeBoxes({
               fill(i, v);
             }
           }}
-          className="h-14 min-w-0 flex-1 rounded-xl border border-dwor-ink/30 bg-white text-center font-mono text-2xl font-semibold uppercase transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:animate-[code-wave_0.9s_ease-in-out_infinite] disabled:border-dwor-moss disabled:opacity-100 aria-invalid:border-[#b42318] data-filled:scale-105 data-filled:border-dwor-moss data-filled:bg-dwor-cream data-filled:shadow-sm"
+          className="h-14 min-w-0 flex-1 rounded-xl border border-dwor-ink/30 bg-white text-center font-mono text-2xl font-semibold uppercase transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:animate-[code-wave_0.9s_ease-in-out_infinite] disabled:border-dwor-ink/15 disabled:bg-dwor-ink/5 disabled:text-dwor-ink/45 aria-invalid:border-[#b42318] data-filled:scale-105 data-filled:border-dwor-moss data-filled:bg-dwor-cream data-filled:shadow-sm"
         />
       ))}
     </div>
@@ -222,7 +222,7 @@ export function InvitationDialog({
           <CodeBoxes
             disabled={pending}
             invalid={!!error && !pending}
-            describedBy={error ? "code-error" : "code-hint"}
+            describedBy="code-error"
             resetKey={state}
             onComplete={(code) => {
               const fd = new FormData();
@@ -230,15 +230,7 @@ export function InvitationDialog({
               startTransition(() => action(fd));
             }}
           />
-          {pending ? (
-            <p
-              id="code-hint"
-              role="status"
-              className="animate-[code-fade_0.25s_ease-out] text-sm text-dwor-ink/75"
-            >
-              {pl.common.loading}
-            </p>
-          ) : error ? (
+          {error && !pending ? (
             <p
               id="code-error"
               role="alert"
@@ -246,11 +238,7 @@ export function InvitationDialog({
             >
               {error}
             </p>
-          ) : (
-            <p id="code-hint" className="text-sm text-dwor-ink/75">
-              {pl.home.codeHint}
-            </p>
-          )}
+          ) : null}
         </form>
       </dialog>
     </>
