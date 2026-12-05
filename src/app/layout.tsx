@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Yeseva_One } from "next/font/google";
 import { connection } from "next/server";
 import { pl } from "@/content/pl";
 import "./globals.css";
@@ -7,6 +7,14 @@ import "./globals.css";
 // next/font downloads at build time and self-hosts: no runtime requests to Google.
 const sans = Geist({
   variable: "--font-sans",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+// Display face for the couple's names and headings; full Polish glyph set.
+const display = Yeseva_One({
+  variable: "--font-yeseva",
+  weight: "400",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
@@ -34,7 +42,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // injected during dynamic rendering (static HTML would have its scripts blocked).
   await connection();
   return (
-    <html lang="pl" className={`${sans.variable} h-full antialiased`}>
+    <html
+      lang="pl"
+      className={`${sans.variable} ${display.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col text-base sm:text-lg">
         {children}
       </body>

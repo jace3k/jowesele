@@ -38,7 +38,7 @@ async function main() {
     RESTART IDENTITY CASCADE`);
 
   await db.insert(settings).values({
-    coupleNames: "Ola i Kuba",
+    coupleNames: "Ola i Jacek",
     weddingDate,
     // RSVP deadline: 6 weeks before the wedding.
     rsvpDeadline: new Date(

@@ -32,6 +32,16 @@ export const pl = {
     enterCodeLabel: "lub wpisz kod z zaproszenia",
     enterCodeSubmit: "Otwórz zaproszenie",
     countdownLabel: "Do ślubu zostało",
+    coupleFallback: "Ola i Jacek",
+    countdown: (days: number) =>
+      days === 1 ? "Do ślubu został 1 dzień" : `Do ślubu zostało ${days} dni`,
+    weddingToday: "To już dziś!",
+    weddingPast: "Dziękujemy, że byliście z nami!",
+    codeHint: "22 znaki, wielkość liter ma znaczenie",
+    codeInvalid:
+      "To nie wygląda na kod z zaproszenia. Sprawdź, czy przepisano wszystkie 22 znaki.",
+    guestTitle: "Miło Cię widzieć!",
+    guestLead: "Tu znajdziesz wszystko o naszym dniu.",
     rsvpPending: "Prosimy o potwierdzenie obecności",
     rsvpDone: "Dziękujemy za potwierdzenie!",
   },

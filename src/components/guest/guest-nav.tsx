@@ -19,13 +19,14 @@ const links = [
 // TODO(guest-ui): mobile-first bottom/tab navigation; hide links the guest can't use.
 export function GuestNav() {
   return (
-    <nav aria-label="Nawigacja" className="border-b">
-      <ul className="mx-auto flex max-w-4xl flex-wrap gap-1 p-2">
+    <nav aria-label="Nawigacja" className="overflow-x-auto border-b">
+      {/* One scrollable row, so the landing hero fills the first screen. */}
+      <ul className="mx-auto flex w-max gap-1 p-2">
         {links.map(([href, label]) => (
           <li key={href}>
             <Link
               href={href}
-              className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-muted"
+              className="inline-flex min-h-11 items-center rounded-md px-3 whitespace-nowrap hover:bg-muted"
             >
               {label}
             </Link>
