@@ -1,0 +1,252 @@
+import "server-only";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { events, invitations } from "@/db/schema";
+
+/** Where an invitation is in the RSVP funnel. */
+export type InvitationStatus =
+  "notOpened" | "opened" | "attending" | "declined";
+export type GuestStatus = "pending" | "attending" | "declined";
+
+export const statusFilters = [
+  "all",
+  "awaiting",
+  "notOpened",
+  "opened",
+  "attending",
+  "declined",
+] as const;
+export type StatusFilter = (typeof statusFilters)[number];
+
+export const sortKeys = [
+  "name",
+  "guests",
+  "status",
+  "opened",
+  "created",
+] as const;
+export type SortKey = (typeof sortKeys)[number];
+export type SortDir = "asc" | "desc";
+
+export type InvitationQuery = {
+  q: string;
+  status: StatusFilter;
+  event: string | null;
+  sort: SortKey;
+  dir: SortDir;
+};
+
+const pick = <T extends string>(
+  value: string | string[] | undefined,
+  allowed: readonly T[],
+  fallback: T,
+): T => {
+  const v = Array.isArray(value) ? value[0] : value;
+  return allowed.includes(v as T) ? (v as T) : fallback;
+};
+
+/** Parses (untrusted) list search params into a query with safe defaults. */
+export function parseInvitationQuery(
+  sp: Record<string, string | string[] | undefined>,
+): InvitationQuery {
+  const q = Array.isArray(sp.q) ? sp.q[0] : sp.q;
+  const event = Array.isArray(sp.event) ? sp.event[0] : sp.event;
+  return {
+    q: (q ?? "").trim().slice(0, 100),
+    status: pick(sp.status, statusFilters, "all"),
+    event: event && /^[0-9a-f-]{36}$/i.test(event) ? event : null,
+    sort: pick(sp.sort, sortKeys, "name"),
+    dir: pick(sp.dir, ["asc", "desc"] as const, "asc"),
+  };
+}
+
+/** Lowercase, diacritics removed (incl. ł), for forgiving Polish search. */
+export function foldText(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/ł/g, "l")
+    .replace(/Ł/g, "L")
+    .toLowerCase();
+}
+
+export function guestStatus(rsvps: { status: GuestStatus }[]): GuestStatus {
+  if (rsvps.some((r) => r.status === "attending")) return "attending";
+  if (rsvps.length > 0 && rsvps.every((r) => r.status === "declined"))
+    return "declined";
+  return "pending";
+}
+
+export async function listEvents() {
+  return db
+    .select({ id: events.id, name: events.name, startsAt: events.startsAt })
+    .from(events)
+    .orderBy(asc(events.startsAt), asc(events.sortOrder));
+}
+
+/** All invitations with derived RSVP figures (the list is small: ≤ ~150 rows). */
+export async function listInvitations() {
+  const rows = await db.query.invitations.findMany({
+    columns: {
+      id: true,
+      token: true,
+      displayName: true,
+      maxGuests: true,
+      allowPlusOne: true,
+      notesAdmin: true,
+      rsvpSubmittedAt: true,
+      lastOpenedAt: true,
+      openCount: true,
+      createdAt: true,
+    },
+    with: {
+      guests: {
+        orderBy: (g, { asc }) => [asc(g.sortOrder), asc(g.createdAt)],
+        columns: {
+          firstName: true,
+          lastName: true,
+          isChild: true,
+          isPlusOne: true,
+          email: true,
+          phoneE164: true,
+        },
+        with: { rsvps: { columns: { status: true } } },
+      },
+      events: { columns: { eventId: true } },
+    },
+  });
+
+  return rows.map((inv) => {
+    const statuses = inv.guests.map((g) => guestStatus(g.rsvps));
+    const attending = statuses.filter((s) => s === "attending").length;
+    const declined = statuses.filter((s) => s === "declined").length;
+    const status: InvitationStatus = inv.rsvpSubmittedAt
+      ? attending > 0
+        ? "attending"
+        : "declined"
+      : inv.openCount > 0
+        ? "opened"
+        : "notOpened";
+    const guestNames = inv.guests.map((g) =>
+      [g.firstName, g.lastName].filter(Boolean).join(" "),
+    );
+    return {
+      id: inv.id,
+      token: inv.token,
+      displayName: inv.displayName,
+      maxGuests: inv.maxGuests,
+      allowPlusOne: inv.allowPlusOne,
+      notesAdmin: inv.notesAdmin,
+      rsvpSubmittedAt: inv.rsvpSubmittedAt,
+      lastOpenedAt: inv.lastOpenedAt,
+      openCount: inv.openCount,
+      createdAt: inv.createdAt,
+      guestNames,
+      guestCount: inv.guests.length,
+      childCount: inv.guests.filter((g) => g.isChild).length,
+      attending,
+      declined,
+      pending: inv.guests.length - attending - declined,
+      status,
+      eventIds: inv.events.map((e) => e.eventId),
+      searchText: foldText(
+        [
+          inv.displayName,
+          inv.token,
+          inv.notesAdmin ?? "",
+          ...guestNames,
+          ...inv.guests.flatMap((g) => [g.email ?? "", g.phoneE164 ?? ""]),
+        ].join(" "),
+      ),
+    };
+  });
+}
+
+export type InvitationListRow = Awaited<
+  ReturnType<typeof listInvitations>
+>[number];
+
+const statusRank: Record<InvitationStatus, number> = {
+  notOpened: 0,
+  opened: 1,
+  declined: 2,
+  attending: 3,
+};
+
+const collator = new Intl.Collator("pl", { sensitivity: "base" });
+
+/** Filters and sorts the list in memory (search is diacritic-insensitive). */
+export function applyInvitationQuery(
+  rows: InvitationListRow[],
+  query: InvitationQuery,
+): InvitationListRow[] {
+  const terms = foldText(query.q).split(/\s+/).filter(Boolean);
+  const filtered = rows.filter((r) => {
+    if (terms.some((t) => !r.searchText.includes(t))) return false;
+    if (query.event && !r.eventIds.includes(query.event)) return false;
+    switch (query.status) {
+      case "all":
+        return true;
+      case "awaiting":
+        return r.status === "notOpened" || r.status === "opened";
+      default:
+        return r.status === query.status;
+    }
+  });
+
+  const byName = (a: InvitationListRow, b: InvitationListRow) =>
+    collator.compare(a.displayName, b.displayName);
+  const time = (d: Date | null) => d?.getTime() ?? -Infinity;
+  const compare: Record<
+    SortKey,
+    (a: InvitationListRow, b: InvitationListRow) => number
+  > = {
+    name: byName,
+    guests: (a, b) => a.guestCount - b.guestCount,
+    status: (a, b) =>
+      statusRank[a.status] - statusRank[b.status] || a.attending - b.attending,
+    opened: (a, b) => time(a.lastOpenedAt) - time(b.lastOpenedAt),
+    created: (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+  };
+  const sign = query.dir === "asc" ? 1 : -1;
+  return filtered.sort(
+    (a, b) => sign * compare[query.sort](a, b) || byName(a, b),
+  );
+}
+
+/** Totals over all invitations (unfiltered), for the summary strip. */
+export function invitationTotals(rows: InvitationListRow[]) {
+  const sum = (f: (r: InvitationListRow) => number) =>
+    rows.reduce((n, r) => n + f(r), 0);
+  return {
+    invitations: rows.length,
+    guests: sum((r) => r.guestCount),
+    attending: sum((r) => r.attending),
+    declined: sum((r) => r.declined),
+    pending: sum((r) => r.pending),
+    responded: rows.filter((r) => r.rsvpSubmittedAt).length,
+    opened: rows.filter((r) => r.openCount > 0).length,
+  };
+}
+
+/** One invitation with everything the edit page shows, or undefined. */
+export async function getInvitationDetail(id: string) {
+  return db.query.invitations.findFirst({
+    where: eq(invitations.id, id),
+    with: {
+      guests: {
+        orderBy: (g, { asc }) => [asc(g.sortOrder), asc(g.createdAt)],
+        with: {
+          preferences: true,
+          rsvps: { columns: { eventId: true, status: true } },
+        },
+      },
+      events: { columns: { eventId: true } },
+      logistics: true,
+    },
+  });
+}
+
+export type InvitationDetail = NonNullable<
+  Awaited<ReturnType<typeof getInvitationDetail>>
+>;

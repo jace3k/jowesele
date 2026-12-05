@@ -1,0 +1,35 @@
+/** Form state shapes shared by the server pages and the client form. */
+export type InvitationFormGuest = {
+  id?: string;
+  firstName: string;
+  lastName: string;
+  isChild: boolean;
+  childAge: string;
+  email: string;
+  phone: string;
+  isPlusOne: boolean;
+  emailOptIn: boolean;
+  smsOptIn: boolean;
+};
+
+export type InvitationFormValues = {
+  displayName: string;
+  salutation: string;
+  maxGuests: string;
+  allowPlusOne: boolean;
+  notesAdmin: string;
+  eventIds: string[];
+  guests: InvitationFormGuest[];
+};
+
+export const emptyGuest = (): InvitationFormGuest => ({
+  firstName: "",
+  lastName: "",
+  isChild: false,
+  childAge: "",
+  email: "",
+  phone: "",
+  isPlusOne: false,
+  emailOptIn: false,
+  smsOptIn: false,
+});

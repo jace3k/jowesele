@@ -1,13 +1,306 @@
-import { AdminPlaceholder } from "@/components/admin/admin-page";
+import { Baby, Plus, SearchX, UserPlus, Users } from "lucide-react";
+import Link from "next/link";
+import { AdminPage } from "@/components/admin/admin-page";
+import { InvitationFilters } from "@/components/admin/invitations/invitation-filters";
+import { InvitationRowActions } from "@/components/admin/invitations/invitation-row-actions";
+import { SortHeader } from "@/components/admin/invitations/sort-header";
+import { InvitationStatusBadge } from "@/components/admin/invitations/status-badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { IconTile } from "@/components/reui/icon-tile";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { pl } from "@/content/pl";
+import {
+  applyInvitationQuery,
+  invitationTotals,
+  listEvents,
+  listInvitations,
+  parseInvitationQuery,
+  type InvitationListRow,
+} from "@/lib/admin/invitations";
+import { formatDateTime } from "@/lib/dates";
+import { env } from "@/lib/env";
 
 export const metadata = { title: pl.admin.nav.invitations };
 
-export default function Page() {
+const t = pl.admin.invitations;
+
+const shortDate = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function Stat({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+  tone?: string;
+}) {
   return (
-    <AdminPlaceholder
+    <div className="flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p
+        className={`font-display text-3xl font-semibold tabular-nums ${tone ?? ""}`}
+      >
+        {value}
+      </p>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
+function GuestsSummary({ row }: { row: InvitationListRow }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="inline-flex items-center gap-1.5 tabular-nums">
+        <Users aria-hidden className="size-3.5 text-muted-foreground" />
+        {row.guestCount}/{row.maxGuests}
+        {row.allowPlusOne && (
+          <UserPlus
+            aria-label={pl.admin.invitations.form.allowPlusOne}
+            className="size-3.5 text-muted-foreground"
+          />
+        )}
+        {row.childCount > 0 && (
+          <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
+            <Baby aria-hidden className="size-3.5" />
+            <span className="sr-only">{t.children(row.childCount)}</span>
+            <span aria-hidden>{row.childCount}</span>
+          </span>
+        )}
+      </span>
+      {row.rsvpSubmittedAt && (
+        <span className="text-xs text-muted-foreground">
+          {t.attendingOf(row.attending, row.guestCount)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Opened({ row }: { row: InvitationListRow }) {
+  if (!row.lastOpenedAt)
+    return <span className="text-muted-foreground">{t.never}</span>;
+  return (
+    <span className="flex flex-col gap-0.5">
+      <time
+        dateTime={row.lastOpenedAt.toISOString()}
+        title={formatDateTime(row.lastOpenedAt)}
+      >
+        {shortDate.format(row.lastOpenedAt)}
+      </time>
+      <span className="text-xs text-muted-foreground">
+        {t.opens(row.openCount)}
+      </span>
+    </span>
+  );
+}
+
+export default async function Page({
+  searchParams,
+}: PageProps<"/admin/zaproszenia">) {
+  const query = parseInvitationQuery(await searchParams);
+  const [all, events] = await Promise.all([listInvitations(), listEvents()]);
+  const rows = applyInvitationQuery(all, query);
+  const totals = invitationTotals(all);
+  const link = (token: string) => `${env.APP_URL}/g/${token}`;
+
+  const addButton = (
+    <Button asChild className="h-11 md:h-9">
+      <Link href="/admin/zaproszenia/nowe">
+        <Plus aria-hidden />
+        {t.add}
+      </Link>
+    </Button>
+  );
+
+  return (
+    <AdminPage
       title={pl.admin.nav.invitations}
-      todo="Invitations + guests CRUD, search, regenerate token (bump session_version), copy link, QR preview."
-    />
+      description={t.description}
+      actions={addButton}
+    >
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Stat
+          label={t.stats.invitations}
+          value={totals.invitations}
+          hint={t.stats.responded(totals.responded, totals.invitations)}
+        />
+        <Stat
+          label={t.stats.guests}
+          value={totals.guests}
+          hint={t.stats.opened(totals.opened, totals.invitations)}
+        />
+        <Stat
+          label={t.stats.attending}
+          value={totals.attending}
+          tone="text-emerald-800"
+        />
+        <Stat
+          label={t.stats.declined}
+          value={totals.declined}
+          tone="text-rose-800"
+        />
+        <Stat label={t.stats.pending} value={totals.pending} />
+      </div>
+
+      {all.length === 0 ? (
+        <Frame spacing="lg">
+          <FramePanel className="flex flex-col items-center gap-3 py-16 text-center">
+            <IconTile variant="soft" size="lg" className="text-primary">
+              <Users aria-hidden />
+            </IconTile>
+            <p className="text-lg font-medium">{t.emptyTitle}</p>
+            <p className="max-w-sm text-muted-foreground">{t.emptyBody}</p>
+            {addButton}
+          </FramePanel>
+        </Frame>
+      ) : (
+        <section aria-labelledby="inv-results" className="flex flex-col gap-4">
+          <InvitationFilters
+            query={query}
+            events={events.map((e) => ({ id: e.id, name: e.name }))}
+          />
+          <p
+            id="inv-results"
+            aria-live="polite"
+            className="text-sm text-muted-foreground"
+          >
+            {t.results(rows.length, all.length)}
+          </p>
+
+          {rows.length === 0 ? (
+            <Frame spacing="lg">
+              <FramePanel className="flex flex-col items-center gap-3 py-12 text-center">
+                <IconTile variant="soft" size="lg" className="text-primary">
+                  <SearchX aria-hidden />
+                </IconTile>
+                <p className="text-lg font-medium">{t.noResultsTitle}</p>
+                <p className="max-w-sm text-muted-foreground">
+                  {t.noResultsBody}
+                </p>
+              </FramePanel>
+            </Frame>
+          ) : (
+            <>
+              {/* Desktop: sortable table */}
+              <Frame spacing="xs" className="hidden md:flex">
+                <FramePanel className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <SortHeader
+                          query={query}
+                          sortKey="name"
+                          className="pl-4"
+                        />
+                        <TableHead>{t.columns.code}</TableHead>
+                        <SortHeader query={query} sortKey="guests" />
+                        <SortHeader query={query} sortKey="status" />
+                        <SortHeader query={query} sortKey="opened" />
+                        <TableHead className="w-12 pr-4">
+                          <span className="sr-only">{t.columns.actions}</span>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {rows.map((row) => (
+                        <TableRow key={row.id}>
+                          <TableCell className="max-w-80 py-3 pl-4 whitespace-normal">
+                            <Link
+                              href={`/admin/zaproszenia/${row.id}`}
+                              className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+                            >
+                              {row.displayName}
+                            </Link>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {row.guestNames.join(", ")}
+                            </p>
+                          </TableCell>
+                          <TableCell>
+                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tracking-wider">
+                              {row.token}
+                            </code>
+                          </TableCell>
+                          <TableCell>
+                            <GuestsSummary row={row} />
+                          </TableCell>
+                          <TableCell>
+                            <InvitationStatusBadge status={row.status} />
+                          </TableCell>
+                          <TableCell>
+                            <Opened row={row} />
+                          </TableCell>
+                          <TableCell className="pr-4 text-right">
+                            <InvitationRowActions
+                              id={row.id}
+                              displayName={row.displayName}
+                              token={row.token}
+                              link={link(row.token)}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </FramePanel>
+              </Frame>
+
+              {/* Mobile: cards */}
+              <ul className="flex flex-col gap-3 md:hidden">
+                {rows.map((row) => (
+                  <li
+                    key={row.id}
+                    className="rounded-xl border bg-card p-4 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/zaproszenia/${row.id}`}
+                          className="flex min-h-11 items-center text-base font-medium underline-offset-4 hover:underline"
+                        >
+                          {row.displayName}
+                        </Link>
+                        <p className="text-sm text-muted-foreground">
+                          {row.guestNames.join(", ")}
+                        </p>
+                      </div>
+                      <InvitationRowActions
+                        id={row.id}
+                        displayName={row.displayName}
+                        token={row.token}
+                        link={link(row.token)}
+                      />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                      <InvitationStatusBadge status={row.status} />
+                      <GuestsSummary row={row} />
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tracking-wider">
+                        {row.token}
+                      </code>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+    </AdminPage>
   );
 }
