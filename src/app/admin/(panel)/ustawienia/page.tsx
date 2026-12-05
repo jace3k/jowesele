@@ -1,13 +1,44 @@
-import { AdminPlaceholder } from "@/components/admin/admin-page";
+import { AdminPage } from "@/components/admin/admin-page";
+import {
+  SettingsForm,
+  TableQrSection,
+} from "@/components/admin/settings/settings-form";
 import { pl } from "@/content/pl";
+import { db } from "@/db";
+import { toWarsawLocalInput } from "@/lib/dates";
+import { formatPhone } from "@/lib/phone";
 
 export const metadata = { title: pl.admin.nav.settings };
 
-export default function Page() {
+export default async function Page() {
+  const s = await db.query.settings.findFirst();
+  if (!s) throw new Error("Settings row missing: run db:seed or db:migrate");
+
   return (
-    <AdminPlaceholder
+    <AdminPage
       title={pl.admin.nav.settings}
-      todo="Settings: RSVP deadline, feature toggles, regenerate table QR token."
-    />
+      description={pl.admin.settings.description}
+    >
+      <div className="grid max-w-3xl gap-6">
+        <SettingsForm
+          initial={{
+            coupleNames: s.coupleNames,
+            weddingDate: s.weddingDate,
+            rsvpDeadline: s.rsvpDeadline
+              ? toWarsawLocalInput(s.rsvpDeadline)
+              : "",
+            contacts: s.contactPhones.map((c) => ({
+              name: c.name,
+              phone: formatPhone(c.phone),
+            })),
+            photoUploadEnabled: s.photoUploadEnabled,
+            guestbookEnabled: s.guestbookEnabled,
+            galleryPublicToGuests: s.galleryPublicToGuests,
+            seatingVisible: s.seatingVisible,
+          }}
+        />
+        <TableQrSection />
+      </div>
+    </AdminPage>
   );
 }
