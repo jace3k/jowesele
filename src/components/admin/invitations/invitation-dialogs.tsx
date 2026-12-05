@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { adminButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,13 +37,13 @@ type Target = { id: string; displayName: string; token: string };
 export function QrDownloads({ id, token }: { id: string; token: string }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <Button asChild variant="outline" className="h-11 md:h-9">
+      <Button asChild variant="outline" className={adminButton}>
         <a href={qrSrc(id, token, "&download=1")} download>
           <Download aria-hidden />
           {t.downloadSvg}
         </a>
       </Button>
-      <Button asChild variant="outline" className="h-11 md:h-9">
+      <Button asChild variant="outline" className={adminButton}>
         <a href={qrSrc(id, token, "&format=png&download=1")} download>
           <Download aria-hidden />
           {t.downloadPng}
@@ -120,12 +121,12 @@ function ConfirmDialog({
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel className="h-11 md:h-9" disabled={pending}>
+          <AlertDialogCancel className={adminButton} disabled={pending}>
             {pl.common.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            className="h-11 md:h-9"
+            className={adminButton}
             disabled={pending}
             onClick={(e) => {
               e.preventDefault();

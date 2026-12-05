@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
+import { adminButton, adminControl } from "@/components/admin/controls";
 import { useAutoSave } from "@/components/admin/use-autosave";
 import { cn } from "cn";
 import {
@@ -84,8 +85,6 @@ function toPayload(values: FormValues, withIds = true) {
 /** Change detection ignores guest ids, which are only assigned by the first save. */
 const signature = (values: FormValues) =>
   JSON.stringify(toPayload(values, false));
-
-const control = "h-11 text-base md:h-9 md:text-sm";
 
 function Field({
   id,
@@ -328,7 +327,7 @@ export function InvitationForm({
             {(a) => (
               <Input
                 {...a}
-                className={control}
+                className={adminControl}
                 value={values.displayName}
                 onChange={(e) => set("displayName", e.target.value)}
                 maxLength={120}
@@ -346,7 +345,7 @@ export function InvitationForm({
             {(a) => (
               <Input
                 {...a}
-                className={control}
+                className={adminControl}
                 value={values.salutation}
                 onChange={(e) => set("salutation", e.target.value)}
                 maxLength={160}
@@ -364,7 +363,7 @@ export function InvitationForm({
             {(a) => (
               <Input
                 {...a}
-                className={cn(control, "w-28")}
+                className={cn(adminControl, "w-28")}
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -450,7 +449,10 @@ export function InvitationForm({
               }
               disabled={hotels.length === 0}
             >
-              <SelectTrigger {...a} className={cn(control, "w-full md:w-96")}>
+              <SelectTrigger
+                {...a}
+                className={cn(adminControl, "w-full md:w-96")}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -585,7 +587,7 @@ export function InvitationForm({
                       {(a) => (
                         <Input
                           {...a}
-                          className={control}
+                          className={adminControl}
                           value={g.firstName}
                           onChange={(e) =>
                             setGuest(i, { firstName: e.target.value })
@@ -604,7 +606,7 @@ export function InvitationForm({
                       {(a) => (
                         <Input
                           {...a}
-                          className={control}
+                          className={adminControl}
                           value={g.lastName}
                           onChange={(e) =>
                             setGuest(i, { lastName: e.target.value })
@@ -622,7 +624,7 @@ export function InvitationForm({
                       {(a) => (
                         <Input
                           {...a}
-                          className={control}
+                          className={adminControl}
                           type="email"
                           inputMode="email"
                           value={g.email}
@@ -641,7 +643,7 @@ export function InvitationForm({
                       {(a) => (
                         <Input
                           {...a}
-                          className={control}
+                          className={adminControl}
                           type="tel"
                           inputMode="tel"
                           value={g.phone}
@@ -672,7 +674,7 @@ export function InvitationForm({
                         {(a) => (
                           <Input
                             {...a}
-                            className={cn(control, "w-24")}
+                            className={cn(adminControl, "w-24")}
                             type="number"
                             inputMode="numeric"
                             min={0}
@@ -695,7 +697,7 @@ export function InvitationForm({
           <Button
             type="button"
             variant="outline"
-            className="h-11 md:h-9"
+            className={adminButton}
             disabled={values.guests.length >= 20}
             onClick={() =>
               set("guests", [...values.guests, withKey(emptyGuest())], true)
@@ -720,7 +722,7 @@ export function InvitationForm({
               <Button
                 type="submit"
                 form={`${uid}form`}
-                className="h-11 min-w-40 md:h-9"
+                className={`${adminButton} min-w-40`}
                 disabled={pending}
               >
                 {pending ? f.saving : f.create}

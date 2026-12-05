@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { adminButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,7 +30,7 @@ import { qrSrc } from "./qr-src";
 const t = pl.admin.invitations;
 
 /** The one button look shared by every action on the invitation pages. */
-export const actionButton = "h-11 md:h-9";
+const actionButton = adminButton;
 
 export function BackButton() {
   return (

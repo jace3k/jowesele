@@ -1,5 +1,6 @@
 import { Baby, Plus, SearchX, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
+import { adminButton } from "@/components/admin/controls";
 import { AdminPage } from "@/components/admin/admin-page";
 import { InvitationFilters } from "@/components/admin/invitations/invitation-filters";
 import { InvitationRowActions } from "@/components/admin/invitations/invitation-row-actions";
@@ -151,7 +152,7 @@ export default async function Page({
   ).toString();
 
   const addButton = (
-    <Button asChild className="h-11 md:h-9">
+    <Button asChild className={adminButton}>
       <Link href="/admin/zaproszenia/nowe">
         <Plus aria-hidden />
         {t.add}

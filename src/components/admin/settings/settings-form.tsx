@@ -4,6 +4,11 @@ import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import {
+  adminButton,
+  adminControl,
+  adminIconButton,
+} from "@/components/admin/controls";
 import { useAutoSave } from "@/components/admin/use-autosave";
 import {
   regenerateTableQrToken,
@@ -32,7 +37,6 @@ import {
 import { fieldErrors } from "@/lib/validation/invitation-admin";
 
 const t = pl.admin.settings;
-const control = "h-11 text-base md:h-9 md:text-sm";
 
 type Toggle =
   | "photoUploadEnabled"
@@ -132,7 +136,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             <Label htmlFor="coupleNames">{t.coupleNames}</Label>
             <Input
               id="coupleNames"
-              className={control}
+              className={adminControl}
               value={v.coupleNames}
               aria-invalid={!!errors.coupleNames}
               onChange={(e) => set("coupleNames", e.target.value)}
@@ -144,7 +148,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             <Input
               id="weddingDate"
               type="date"
-              className={control}
+              className={adminControl}
               value={v.weddingDate}
               aria-invalid={!!errors.weddingDate}
               onChange={(e) => set("weddingDate", e.target.value)}
@@ -156,7 +160,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             <Input
               id="rsvpDeadline"
               type="datetime-local"
-              className={control}
+              className={adminControl}
               value={v.rsvpDeadline}
               aria-invalid={!!errors.rsvpDeadline}
               aria-describedby="rsvpDeadline-hint"
@@ -179,7 +183,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
                   <Label htmlFor={`contact-name-${i}`}>{t.contactName}</Label>
                   <Input
                     id={`contact-name-${i}`}
-                    className={control}
+                    className={adminControl}
                     value={c.name}
                     onChange={(e) => setContact(i, { name: e.target.value })}
                   />
@@ -191,7 +195,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
                     type="tel"
                     inputMode="tel"
                     autoComplete="off"
-                    className={control}
+                    className={adminControl}
                     value={c.phone}
                     aria-invalid={!!errors[`contacts.${i}.phone`]}
                     onChange={(e) => setContact(i, { phone: e.target.value })}
@@ -201,7 +205,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="size-11 md:size-9"
+                  className={adminIconButton}
                   aria-label={t.removeContact(i + 1)}
                   onClick={() =>
                     set(
@@ -224,7 +228,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-fit md:h-9"
+              className={`${adminButton} w-fit`}
               onClick={() =>
                 set(
                   "contacts",
@@ -272,7 +276,7 @@ export function TableQrSection() {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-fit md:h-9"
+        className={`${adminButton} w-fit`}
         onClick={() => setOpen(true)}
       >
         <RefreshCw aria-hidden />

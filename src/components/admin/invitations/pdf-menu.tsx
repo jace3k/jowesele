@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, FileDown } from "lucide-react";
+import { adminButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -48,7 +49,7 @@ export function InvitationsPdfMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="h-11 md:h-9"
+          className={adminButton}
           disabled={count === 0}
         >
           <FileDown aria-hidden />

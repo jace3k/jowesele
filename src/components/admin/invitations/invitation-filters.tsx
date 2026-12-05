@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { adminControl, adminIconButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +40,6 @@ const sortOptions: SortKey[] = [
 ];
 
 const ALL = "all";
-const control = "h-11 md:h-9";
 
 /**
  * Search + filters, kept in the URL so the server renders the filtered list
@@ -103,7 +103,7 @@ export function InvitationFilters({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t.searchPlaceholder}
-            className={`${control} pl-9 text-base md:text-sm`}
+            className={`${adminControl} pl-9`}
             autoComplete="off"
           />
         </div>
@@ -117,7 +117,7 @@ export function InvitationFilters({
         >
           <SelectTrigger
             aria-labelledby="inv-status-label"
-            className={`${control} w-full`}
+            className={`${adminControl} w-full`}
           >
             <SelectValue />
           </SelectTrigger>
@@ -139,7 +139,7 @@ export function InvitationFilters({
         >
           <SelectTrigger
             aria-labelledby="inv-event-label"
-            className={`${control} w-full`}
+            className={`${adminControl} w-full`}
           >
             <SelectValue />
           </SelectTrigger>
@@ -175,7 +175,7 @@ export function InvitationFilters({
         >
           <SelectTrigger
             aria-labelledby="inv-sort-label"
-            className={`${control} w-full`}
+            className={`${adminControl} w-full`}
           >
             <SelectValue />
           </SelectTrigger>
@@ -199,7 +199,7 @@ export function InvitationFilters({
         type="button"
         variant="outline"
         size="icon"
-        className="size-11 md:size-9"
+        className={adminIconButton}
         disabled={!filtered}
         aria-label={t.clearFilters}
         title={t.clearFilters}

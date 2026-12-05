@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { adminButton, adminControl } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,6 +37,7 @@ export function LoginForm() {
       <div className="space-y-2">
         <Label htmlFor="email">{pl.admin.email}</Label>
         <Input
+          className={adminControl}
           id="email"
           name="email"
           type="email"
@@ -46,6 +48,7 @@ export function LoginForm() {
       <div className="space-y-2">
         <Label htmlFor="password">{pl.admin.password}</Label>
         <Input
+          className={adminControl}
           id="password"
           name="password"
           type="password"
@@ -58,7 +61,11 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button
+        type="submit"
+        className={`${adminButton} w-full`}
+        disabled={pending}
+      >
         {pending ? pl.common.loading : pl.admin.login}
       </Button>
     </form>

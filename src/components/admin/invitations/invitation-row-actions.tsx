@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { adminIconButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -54,7 +55,7 @@ export function InvitationRowActions({
           <Button
             variant="outline"
             size="icon"
-            className="size-11 md:size-9"
+            className={adminIconButton}
             aria-label={t.rowActions(displayName)}
           >
             <MoreHorizontal aria-hidden />
