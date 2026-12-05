@@ -17,8 +17,15 @@ export default async function Page({ searchParams }: PageProps<"/">) {
       columns: { coupleNames: true, weddingDate: true },
     }),
     db.query.events.findMany({
-      columns: { startsAt: true },
-      orderBy: (e, { asc }) => asc(e.startsAt),
+      columns: {
+        id: true,
+        name: true,
+        startsAt: true,
+        venueName: true,
+        address: true,
+        mapUrl: true,
+      },
+      orderBy: (e, { asc }) => [asc(e.startsAt), asc(e.sortOrder)],
     }),
     getCurrentInvitation(),
     searchParams,
@@ -49,7 +56,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
               : null
         }
       />
-      <WeddingPlace />
+      <WeddingPlace events={events} />
       <footer className="pb-8 text-center">
         <Link
           href="/prywatnosc"

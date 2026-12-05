@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { pl } from "@/content/pl";
+import { formatDayMonth, formatTime, formatWeekday } from "@/lib/dates";
 import { InView } from "./in-view";
 import "./wedding-place.css";
 
@@ -182,7 +183,110 @@ function Sign() {
   );
 }
 
-export function WeddingPlace() {
+/** Neighbouring towns: a few tiny houses and a name tag, decoration only. */
+const TOWNS: { name: string; x: number; y: number }[] = [
+  { name: "Reda", x: 640, y: 150 },
+  { name: "Luzino", x: 330, y: 400 },
+  { name: "Rumia", x: 1290, y: 440 },
+  { name: "Gdynia", x: 1390, y: 130 },
+];
+const HOUSES: [number, number, string][] = [
+  [-46, 6, "#f3d9c4"],
+  [-12, -4, "#f6e6a8"],
+  [22, 8, "#f3d9c4"],
+  [52, -2, "#f6e6a8"],
+];
+
+function Towns() {
+  return (
+    <g>
+      {TOWNS.map((t) => (
+        <g key={t.name} transform={`translate(${t.x} ${t.y})`}>
+          <ellipse cx="3" cy="30" rx="78" ry="9" fill="#000" opacity="0.08" />
+          {HOUSES.map(([x, y, fill], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <rect x="-13" y="0" width="26" height="22" rx="2" fill={fill} />
+              <path d="M-17 2L0 -14L17 2Z" fill="#c9694f" />
+            </g>
+          ))}
+          <rect
+            x="-70"
+            y="40"
+            width="140"
+            height="38"
+            rx="19"
+            fill="#ffffff"
+            opacity="0.92"
+          />
+          <text
+            x="0"
+            y="66"
+            textAnchor="middle"
+            fill="#1d3b31"
+            fontSize="26"
+            fontWeight="600"
+            style={{ fontFamily: "var(--font-sans)" }}
+          >
+            {t.name}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export type PlaceEvent = {
+  id: string;
+  name: string;
+  startsAt: Date;
+  venueName: string;
+  address: string;
+  mapUrl: string | null;
+};
+
+const mapsHref = (e: PlaceEvent) =>
+  e.mapUrl ??
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${e.venueName}, ${e.address}`,
+  )}`;
+
+/** Every event with its time, venue and full address, under the map. */
+function EventList({ events }: { events: PlaceEvent[] }) {
+  if (events.length === 0) return null;
+  return (
+    <ul className="relative z-10 mx-auto -mt-10 grid max-w-5xl gap-4 px-4 pb-12 sm:-mt-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+      {events.map((e) => (
+        <li
+          key={e.id}
+          className="flex flex-col rounded-2xl border border-dwor-gold/50 bg-white/90 p-5 shadow-md backdrop-blur-sm"
+        >
+          <p className="text-sm font-semibold tracking-[0.18em] text-dwor-moss uppercase">
+            {formatWeekday(e.startsAt)}, {formatDayMonth(e.startsAt)} ·{" "}
+            <span className="tabular-nums">{formatTime(e.startsAt)}</span>
+          </p>
+          <h3 className="mt-1 font-display text-2xl leading-tight font-semibold italic">
+            {e.name}
+          </h3>
+          <p className="mt-3 text-base font-semibold">{e.venueName}</p>
+          <address className="text-base text-dwor-ink/80 not-italic">
+            {e.address}
+          </address>
+          <a
+            href={mapsHref(e)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-3 text-base font-semibold text-dwor-moss underline underline-offset-4 hover:text-dwor-ink"
+          >
+            {pl.home.place.showOnMap}
+            <span className="sr-only"> ({e.venueName})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function WeddingPlace({ events }: { events: PlaceEvent[] }) {
   return (
     <section
       aria-labelledby="gdzie"
@@ -204,6 +308,7 @@ export function WeddingPlace() {
           <Fields />
           <Water />
           <Forests />
+          <Towns />
           <path
             d={ROUTE}
             pathLength={1}
@@ -217,6 +322,7 @@ export function WeddingPlace() {
           <Bus />
         </svg>
       </InView>
+      <EventList events={events} />
     </section>
   );
 }

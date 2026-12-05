@@ -54,6 +54,7 @@ export const pl = {
     place: {
       title: "Gdzie? W Wejherowie",
       sign: "Wejherowo",
+      showOnMap: "Pokaż na mapie",
     },
     weddingToday: "To już dziś!",
     weddingPast: "Dziękujemy, że byliście z nami!",
