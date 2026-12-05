@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { pl } from "@/content/pl";
 import { GuestDietTiles, HouseholdNote } from "./guest-preferences";
 import { Reveal } from "./reveal";
@@ -29,6 +29,7 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
   const { open, events, guests, pending, message, save } = useRsvp();
   // Bumped on every "yes" to replay the spark animation.
   const [burst, setBurst] = useState(0);
+  const tilesRef = useRef<HTMLDivElement>(null);
 
   const many = guests.length > 1;
   const answers = guests.flatMap((g) => events.map((e) => g.answers[e.id]));
@@ -40,7 +41,19 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
 
   function choose(status: Status) {
     if (status === choice) return;
-    if (status === "attending") setBurst((b) => b + 1);
+    if (status === "attending") {
+      setBurst((b) => b + 1);
+      // Once the tiles have unfolded, bring them into view.
+      setTimeout(() => {
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        tilesRef.current?.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "center",
+        });
+      }, 450);
+    }
     const answered = answerAll(
       guests,
       events.map((e) => e.id),
@@ -122,14 +135,19 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
             {pl.invitation.declinedNote(many)}
           </p>
         </Reveal>
-        <Reveal show={choice === "attending"}>
-          <p>{pl.invitation.attendingThanks}</p>
-        </Reveal>
       </div>
 
       <Reveal show={open && choice === "attending"}>
-        <GuestDietTiles />
+        <div ref={tilesRef}>
+          <GuestDietTiles />
+        </div>
         <HouseholdNote />
+        <p
+          aria-live="polite"
+          className="mt-6 text-center text-base text-dwor-ink/80"
+        >
+          {pl.invitation.attendingThanks}
+        </p>
       </Reveal>
     </div>
   );

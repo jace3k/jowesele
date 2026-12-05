@@ -40,7 +40,7 @@ export type RsvpEvent = { id: string; name: string; when: string };
 export type PlusOne = { firstName: string; lastName: string; diet: Diet };
 
 /** Where a save was started, so its message shows next to that control. */
-type Source = "answer" | "diet" | "notes" | "plusOne";
+type Source = "answer" | "guest" | "notes" | "plusOne";
 type Message = { source: Source; kind: "ok" | "error"; text: string };
 
 type Patch = {

@@ -83,7 +83,7 @@ export const pl = {
       many
         ? "Szkoda, że nie będzie Was z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź."
         : "Szkoda, że nie będzie Cię z nami. Gdyby coś się zmieniło, wystarczy zmienić odpowiedź.",
-    dietHint: "Dotknij osoby, aby wybrać dietę",
+    tilesHint: "Dotknij osoby, aby ustawić dietę, wydarzenia i nocleg",
     dietTitle: (name: string) => `Dieta: ${name}`,
     diets: {
       standard: "Bez ograniczeń",
@@ -93,7 +93,25 @@ export const pl = {
       other: "Inna",
     },
     dietOtherHint: "Napisz nam o niej w uwagach",
-    changeDiet: (name: string) => `Zmień dietę: ${name}`,
+    changeGuest: (name: string) => `Zmień ustawienia: ${name}`,
+    wizard: {
+      steps: { diet: "Dieta", events: "Wydarzenia", hotel: "Nocleg" },
+      stepsLabel: "Kroki",
+      back: "Wstecz",
+      next: "Dalej",
+      done: "Gotowe",
+      allEvents: "Wszystkie wydarzenia",
+      noEvents: "Bez wydarzeń",
+      eventsLead: (name: string) => `Na co przyjdzie: ${name}?`,
+      eventsKeepOne:
+        "Aby odmówić całkowicie, wybierz „Nie będę” na zaproszeniu.",
+      hotelLead: "Czy potrzebujecie noclegu?",
+      hotelShared: "Odpowiedź dotyczy całego zaproszenia.",
+      hotelYes: "Tak, potrzebny nocleg",
+      hotelNo: "Nie, nocleg niepotrzebny",
+      hotelTileYes: "Nocleg: tak",
+      hotelTileNo: "Nocleg: nie",
+    },
     plusOne: {
       title: "Osoba towarzysząca",
       addHint: "Dodaj, jeśli przyjdziesz z kimś",
