@@ -126,6 +126,51 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * Admin panel theme: the guest "dworek" palette translated into a calm tool UI.
+ * A deep forest frame (the inset sidebar) around an ivory work surface, gold as
+ * the brand accent, forest for primary actions. Scoped with :has() on <html> so
+ * portalled popovers and menus pick it up too; guest pages are untouched.
+ */
+:root:has([data-admin-shell]) {
+  --background: oklch(0.994 0.005 85);
+  --foreground: #1d3b31;
+  --card: #ffffff;
+  --card-foreground: #1d3b31;
+  --popover: #ffffff;
+  --popover-foreground: #1d3b31;
+  --primary: #1a463d;
+  --primary-foreground: #f8f2e4;
+  --secondary: oklch(0.96 0.015 85);
+  --secondary-foreground: #1d3b31;
+  --muted: oklch(0.965 0.01 85);
+  --muted-foreground: oklch(0.47 0.025 160);
+  --accent: oklch(0.95 0.025 85);
+  --accent-foreground: #1d3b31;
+  --border: oklch(0.905 0.015 85);
+  --input: oklch(0.88 0.018 85);
+  --ring: #3d6b55;
+  --chart-1: #1a463d;
+  --chart-2: #d8b462;
+  --chart-3: #3d6b55;
+  --chart-4: #b4874a;
+  --chart-5: #8fb3a0;
+  --sidebar: #0d2420;
+  --sidebar-foreground: #f3ead6;
+  --sidebar-primary: #d8b462;
+  --sidebar-primary-foreground: #0d2420;
+  --sidebar-accent: #1a463d;
+  --sidebar-accent-foreground: #fbf6ea;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: #e9cf8a;
+  color-scheme: light;
+}
+
+/* Gold marker on the current admin section, so "active" is not colour-fill only. */
+[data-admin-shell] [data-sidebar="menu-button"][data-active] {
+  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

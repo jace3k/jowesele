@@ -55,6 +55,7 @@ export const pl = {
     },
     weddingToday: "To już dziś!",
     weddingPast: "Dziękujemy, że byliście z nami!",
+    codeChar: "Znak",
     codeHint: "6 znaków, litery i cyfry, wielkość liter nie ma znaczenia",
     codeInvalid:
       "Nie znaleźliśmy zaproszenia z tym kodem. Sprawdź, czy przepisano wszystkie 6 znaków.",
@@ -159,6 +160,22 @@ export const pl = {
       tables: "Stoły",
       settings: "Ustawienia",
     },
+    navGroups: {
+      overview: "Przegląd",
+      guests: "Goście",
+      content: "Treści dla gości",
+      fromGuests: "Od gości",
+      system: "System",
+    },
+    navLabel: "Nawigacja panelu",
+    breadcrumbLabel: "Ścieżka",
+    subtitle: "Panel administracyjny",
+    guestSite: "Strona gości",
+    account: "Konto",
+    toggleSidebar: "Pokaż lub ukryj menu",
+    skipToContent: "Przejdź do treści",
+    placeholderTitle: "Sekcja w przygotowaniu",
+    placeholderBody: "Ten widok pojawi się wkrótce.",
   },
 
   common: {

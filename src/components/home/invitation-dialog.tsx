@@ -1,24 +1,125 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef } from "react";
-import { useFormStatus } from "react-dom";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { openInvitation } from "@/app/(guest)/actions";
 import { pl } from "@/content/pl";
 
 const pill =
   "inline-flex min-h-12 items-center justify-center rounded-full px-7 text-base font-semibold shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-dwor-ink focus-visible:outline-none sm:text-lg";
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+const CODE_LENGTH = 6;
+
+const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/**
+ * Six single-character boxes. Input is uppercased and stripped to letters and
+ * digits; typing, pasting (code or full link) and autofill all spread across
+ * the boxes. A complete code is submitted straight away.
+ */
+function CodeBoxes({
+  disabled,
+  invalid,
+  describedBy,
+  onComplete,
+  resetKey,
+}: {
+  disabled: boolean;
+  invalid: boolean;
+  describedBy: string;
+  onComplete: (code: string) => void;
+  resetKey: unknown;
+}) {
+  const [chars, setChars] = useState<string[]>(Array(CODE_LENGTH).fill(""));
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // A rejected code clears the boxes so the guest can simply retype.
+  const [seenReset, setSeenReset] = useState(resetKey);
+  if (seenReset !== resetKey) {
+    setSeenReset(resetKey);
+    if (resetKey) setChars(Array(CODE_LENGTH).fill(""));
+  }
+  useEffect(() => {
+    if (resetKey) refs.current[0]?.focus();
+  }, [resetKey]);
+
+  function fill(from: number, raw: string) {
+    const typed = clean(raw).slice(0, CODE_LENGTH - from);
+    if (!typed) return;
+    const next = [...chars];
+    [...typed].forEach((c, i) => (next[from + i] = c));
+    setChars(next);
+    const last = from + typed.length;
+    if (next.every(Boolean)) {
+      refs.current[CODE_LENGTH - 1]?.blur();
+      onComplete(next.join(""));
+    } else {
+      refs.current[Math.min(last, CODE_LENGTH - 1)]?.focus();
+    }
+  }
+
+  function onKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !chars[i] && i > 0) {
+      e.preventDefault();
+      setChars(chars.map((c, j) => (j === i - 1 ? "" : c)));
+      refs.current[i - 1]?.focus();
+    } else if (e.key === "ArrowLeft" && i > 0) {
+      e.preventDefault();
+      refs.current[i - 1]?.focus();
+    } else if (e.key === "ArrowRight" && i < CODE_LENGTH - 1) {
+      e.preventDefault();
+      refs.current[i + 1]?.focus();
+    }
+  }
+
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="min-h-12 w-full rounded-full bg-dwor-ink px-6 text-base font-semibold text-white transition-colors hover:bg-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/50 focus-visible:outline-none disabled:opacity-70"
+    <div
+      className="flex gap-2"
+      role="group"
+      aria-label={pl.home.enterCodeLabel}
     >
-      {pending ? pl.common.loading : pl.home.enterCodeSubmit}
-    </button>
+      {chars.map((c, i) => (
+        <input
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          value={c}
+          disabled={disabled}
+          autoFocus={i === 0}
+          inputMode="text"
+          autoComplete={i === 0 ? "one-time-code" : "off"}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-label={`${pl.home.codeChar} ${i + 1} / ${CODE_LENGTH}`}
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={describedBy}
+          onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => onKeyDown(i, e)}
+          onPaste={(e) => {
+            e.preventDefault();
+            const text = e.clipboardData.getData("text");
+            fill(i, text.match(/\/g\/([^/?#\s]+)/)?.[1] ?? text);
+          }}
+          onChange={(e) => {
+            const v = clean(e.target.value);
+            if (!v) {
+              setChars(chars.map((x, j) => (j === i ? "" : x)));
+            } else {
+              fill(i, v);
+            }
+          }}
+          className="h-14 min-w-0 flex-1 rounded-xl border border-dwor-ink/30 bg-white text-center font-mono text-2xl font-semibold uppercase focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:opacity-60 aria-invalid:border-[#b42318]"
+        />
+      ))}
+    </div>
   );
 }
 
@@ -36,7 +137,7 @@ export function InvitationDialog({
   initialError: "invalid" | "limited" | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [state, action] = useActionState(
+  const [state, action, pending] = useActionState(
     openInvitation,
     initialError ? { error: initialError } : null,
   );
@@ -77,7 +178,10 @@ export function InvitationDialog({
         onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
         className="code-dialog m-auto w-[min(28rem,calc(100%-2rem))] rounded-3xl bg-white p-0 text-left text-dwor-ink shadow-2xl [text-shadow:none]"
       >
-        <form action={action} className="flex flex-col gap-3 p-6 sm:p-8">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="flex flex-col gap-3 p-6 sm:p-8"
+        >
           <div className="flex items-start justify-between gap-4">
             <h2
               id="code-dialog-title"
@@ -96,23 +200,27 @@ export function InvitationDialog({
           </div>
           <p className="text-base text-dwor-ink/80">{pl.home.codeDialogLead}</p>
 
-          <label htmlFor="code" className="mt-2 text-base font-medium">
-            {pl.home.enterCodeLabel}
-          </label>
-          <input
-            id="code"
-            name="code"
-            required
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "code-error" : "code-hint"}
-            className="h-12 rounded-xl border border-dwor-ink/30 bg-white px-4 font-mono text-lg tracking-wide focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none aria-invalid:border-[#b42318]"
+          <p className="mt-2 text-base font-medium">{pl.home.enterCodeLabel}</p>
+          <CodeBoxes
+            disabled={pending}
+            invalid={!!error && !pending}
+            describedBy={error ? "code-error" : "code-hint"}
+            resetKey={state}
+            onComplete={(code) => {
+              const fd = new FormData();
+              fd.set("code", code);
+              startTransition(() => action(fd));
+            }}
           />
-          {error ? (
+          {pending ? (
+            <p
+              id="code-hint"
+              role="status"
+              className="text-sm text-dwor-ink/75"
+            >
+              {pl.common.loading}
+            </p>
+          ) : error ? (
             <p id="code-error" role="alert" className="text-sm text-[#b42318]">
               {error}
             </p>
@@ -121,9 +229,6 @@ export function InvitationDialog({
               {pl.home.codeHint}
             </p>
           )}
-          <div className="mt-2">
-            <SubmitButton />
-          </div>
         </form>
       </dialog>
     </>
