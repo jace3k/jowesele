@@ -195,21 +195,22 @@ export function InvitationFilters({
         </Select>
       </div>
 
-      {filtered && (
-        <Button
-          type="button"
-          variant="ghost"
-          className={control}
-          onClick={() => {
-            setQ("");
-            lastPushed.current = "";
-            update({ q: null, status: null, event: null });
-          }}
-        >
-          <X aria-hidden />
-          {t.clearFilters}
-        </Button>
-      )}
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="size-11 md:size-9"
+        disabled={!filtered}
+        aria-label={t.clearFilters}
+        title={t.clearFilters}
+        onClick={() => {
+          setQ("");
+          lastPushed.current = "";
+          update({ q: null, status: null, event: null });
+        }}
+      >
+        <X aria-hidden />
+      </Button>
     </div>
   );
 }

@@ -164,7 +164,7 @@ export default async function Page({
       title={pl.admin.nav.invitations}
       description={t.description}
       actions={
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2">
           {all.length > 0 && (
             <InvitationsPdfMenu search={listSearch} count={rows.length} />
           )}
@@ -172,7 +172,7 @@ export default async function Page({
         </div>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         <Stat
           label={t.stats.invitations}
           value={totals.invitations}
@@ -194,6 +194,11 @@ export default async function Page({
           tone="text-rose-800"
         />
         <Stat label={t.stats.pending} value={totals.pending} />
+        <Stat
+          label={t.stats.hotel}
+          value={totals.hotelGuests}
+          hint={t.stats.hotelHint(totals.hotelInvitations)}
+        />
       </div>
 
       {all.length === 0 ? (

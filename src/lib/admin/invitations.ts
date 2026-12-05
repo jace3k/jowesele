@@ -242,6 +242,8 @@ export function invitationTotals(rows: InvitationListRow[]) {
     attending: sum((r) => r.attending),
     declined: sum((r) => r.declined),
     pending: sum((r) => r.pending),
+    hotelGuests: sum((r) => r.hotelGuests),
+    hotelInvitations: rows.filter((r) => r.needsHotel).length,
     responded: rows.filter((r) => r.rsvpSubmittedAt).length,
     opened: rows.filter((r) => r.openCount > 0).length,
   };

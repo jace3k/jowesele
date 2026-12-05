@@ -322,6 +322,9 @@ export const pl = {
         attending: "Będą",
         declined: "Nie będą",
         pending: "Bez odpowiedzi",
+        hotel: "Potrzebują noclegu",
+        hotelHint: (n: number) =>
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}`,
         responded: (n: number, total: number) =>
           `${n} z ${total} odpowiedziało`,
         opened: (n: number, total: number) => `${n} z ${total} otworzyło link`,
