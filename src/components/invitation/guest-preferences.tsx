@@ -217,7 +217,7 @@ function NightPicker({
       </legend>
       <div className="flex flex-wrap justify-center gap-1.5">
         {days.map((d) => {
-          const [, m, day] = d.split("-");
+          const day = d.split("-")[2];
           const on = selected.includes(d);
           return (
             <button
@@ -226,14 +226,20 @@ function NightPicker({
               aria-pressed={on}
               aria-label={nightLabel(d)}
               onClick={() => toggle(d)}
-              className="inv-diet-option grid h-[4rem] w-[3.9rem] shrink-0 grid-rows-[1rem_1.5rem] items-center justify-items-center gap-0 text-center"
-              style={{ minHeight: 0, padding: 0 }}
+              className="inv-diet-option h-[4.5rem] w-[3.6rem] shrink-0 text-center"
+              style={{
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 0,
+                minHeight: 0,
+                padding: "0.6rem 0",
+              }}
             >
-              <span className="text-xs leading-none text-dwor-ink/70">
+              <span className="text-sm leading-none text-dwor-ink/70">
                 {t.weekdaysShort[weekdayOf(d)]}
               </span>
-              <span className="text-lg leading-none font-medium whitespace-nowrap">
-                {Number(day)}.{m}
+              <span className="text-2xl leading-none font-medium">
+                {Number(day)}
               </span>
             </button>
           );
