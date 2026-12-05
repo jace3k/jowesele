@@ -12,7 +12,29 @@ import { openInvitation } from "@/app/(guest)/actions";
 import { pl } from "@/content/pl";
 
 const pill =
-  "inline-flex min-h-12 items-center justify-center rounded-full px-7 text-base font-semibold shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-dwor-ink focus-visible:outline-none sm:text-lg";
+  "hm-cta group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-full bg-linear-to-b from-dwor-gold-soft to-dwor-gold px-8 text-base font-semibold tracking-wide text-dwor-night shadow-lg ring-1 ring-white/60 transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-dwor-ink focus-visible:outline-none sm:text-lg";
+
+/** Small envelope that opens its flap on hover. */
+function Envelope() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path
+        d="M3.5 7.5 12 13.5l8.5-6"
+        className="origin-[12px_7px] transition-transform duration-300 group-hover:-scale-y-100"
+      />
+    </svg>
+  );
+}
 
 const CODE_LENGTH = 6;
 
@@ -169,7 +191,8 @@ export function InvitationDialog({
 
   if (hasSession) {
     return (
-      <Link href="/zaproszenie" className={`${pill} bg-white text-dwor-ink`}>
+      <Link href="/zaproszenie" className={pill}>
+        <Envelope />
         {pl.home.yourInvitation}
       </Link>
     );
@@ -192,8 +215,9 @@ export function InvitationDialog({
           setHiddenState(state);
           ref.current?.showModal();
         }}
-        className={`${pill} bg-white text-dwor-ink hover:bg-dwor-cream`}
+        className={pill}
       >
+        <Envelope />
         {pl.home.openInvitation}
       </button>
 
