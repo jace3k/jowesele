@@ -161,7 +161,7 @@ export function InvitationDialog({
   );
 
   // The error of a previous attempt is hidden when the dialog is reopened.
-  const [hiddenState, setHiddenState] = useState<typeof state>(undefined);
+  const [hiddenState, setHiddenState] = useState<typeof state>(null);
 
   useEffect(() => {
     if (initialError) ref.current?.showModal();
