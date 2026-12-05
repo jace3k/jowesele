@@ -11,9 +11,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "playwright test",
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
     "db:down": "docker compose -f docker-compose.dev.yml down",
     "db:generate": "drizzle-kit generate",
@@ -55,7 +52,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/archiver": "^8.0.0",
     "@types/busboy": "^1.5.5",
@@ -70,8 +66,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "vitest": "^5.1.2"
+    "typescript": "^5"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {

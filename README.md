@@ -22,7 +22,6 @@ UI language: **Polish**. Code and docs: English. Conventions and architecture ar
 | PWA         | `app/manifest.ts` + hand-written `public/sw.js`                        |
 | Hosting     | Single VPS, Docker Compose, Caddy (automatic HTTPS)                    |
 | Backups     | restic → Cloudflare R2, scheduled by supercronic                       |
-| Tests       | Vitest (unit), Playwright (smoke e2e)                                  |
 
 Why Better Auth rather than Auth.js? Auth.js v5 never left beta and is now maintained by the Better Auth team. Why bookworm-slim rather than Alpine? sharp and argon2 ship reliable glibc prebuilt binaries.
 
@@ -43,11 +42,10 @@ pnpm worker                       # second terminal: background jobs
 
 Emails and SMS are printed to the console (`EMAIL_DRIVER=console`, `SMS_DRIVER=console`), so nothing is ever sent from dev.
 
-Quality checks (run all three before committing):
+Quality checks (run both before committing):
 
 ```bash
-pnpm lint && pnpm typecheck && pnpm test
-pnpm test:e2e                     # Playwright smoke test (dev DB must be migrated + seeded)
+pnpm lint && pnpm typecheck
 ```
 
 Changing the schema: edit `src/db/schema/*`, run `pnpm db:generate --name <change>`, review the SQL in `src/db/migrations/`, then commit it.

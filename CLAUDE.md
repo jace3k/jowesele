@@ -10,6 +10,14 @@ A private wedding guest web app (~50–300 guests) running on a single Ubuntu VP
 
 The repo is currently a **skeleton**: infrastructure, schema, auth and core libraries work; most feature pages are placeholders (`PagePlaceholder`) and route handlers return 501 with a `TODO(<area>)` comment describing the intended behavior. Find pending work with `grep -rn "TODO(" src scripts public`.
 
+## Workflow rules
+
+- Work directly in this checkout on `main`: no worktrees, no feature branches. Commit every change straight to `main`.
+- The user keeps `pnpm dev` running and checks changes live; edit files in place so HMR picks them up.
+- No automated tests: don't write any (the test suites were removed on purpose).
+- No browser-driver checks (Playwright/screenshots) unless the user explicitly asks.
+- Keep answers short and concrete.
+
 ## Hard rules
 
 - **Polish UI, English code.** All user-facing strings are Polish and live in `src/content/pl.ts` (no i18n library). Identifiers, comments, commit messages and docs are English. Content the couple edits (schedule, FAQ, venues…) lives in the DB, not in `pl.ts`.
@@ -32,10 +40,7 @@ pnpm admin:create          # create/reset an admin (flags: --email --name; env A
 pnpm dev                   # Next.js dev server on :3000
 pnpm worker                # pg-boss worker (photo processing, notifications)
 
-pnpm lint && pnpm typecheck && pnpm test   # run all three before every commit
-pnpm test tests/unit/phone.test.ts         # a single test file
-pnpm test -t "normalizePhone"              # tests matching a name
-pnpm test:e2e                              # Playwright (needs a migrated + seeded dev DB)
+pnpm lint && pnpm typecheck                # run both before every commit
 pnpm format                                # Prettier (with Tailwind class sorting)
 
 pnpm db:generate --name <change>   # after editing src/db/schema/*: generate a migration and commit it
@@ -56,7 +61,7 @@ pnpm build                         # next build + esbuild bundles into dist/
 
 Runtimes 2 and 3 are **bundled with esbuild** by `scripts/build-node.mjs`, never run through tsx. esbuild resolves `@/`, aliases the `server-only` marker to a no-op, and produces exactly the `dist/*.mjs` files that run in Docker. `pnpm worker` and `pnpm db:seed` are `build-node.mjs --run <entry>`, which bundles to `dist/.run/` and loads `.env`. A new entrypoint goes into `entries` in that file.
 
-Code shared by all three runtimes (`src/db`, `src/lib/env.ts`, `src/jobs`, `src/lib/notifications`, `src/lib/storage.ts`…) must **not** import `next/*`. Next-only modules import `"server-only"`. Vitest also aliases `server-only` to a no-op.
+Code shared by all three runtimes (`src/db`, `src/lib/env.ts`, `src/jobs`, `src/lib/notifications`, `src/lib/storage.ts`…) must **not** import `next/*`. Next-only modules import `"server-only"`.
 
 ### Config
 
@@ -68,7 +73,7 @@ Drizzle ORM with the postgres.js driver (`src/db/index.ts`), schema split by are
 
 ### Auth: two separate systems
 
-- **Guests.** `src/lib/guest-session.ts` (Next cookie I/O) wraps `guest-session-core.ts` (pure HMAC signing, unit-tested). The cookie `wesele_guest` holds `{kind, sub, ver, iat}`:
+- **Guests.** `src/lib/guest-session.ts` (Next cookie I/O) wraps `guest-session-core.ts` (pure HMAC signing). The cookie `wesele_guest` holds `{kind, sub, ver, iat}`:
   - `kind: "invitation"`: `sub` is the invitation id and `ver` must equal `invitations.session_version`. Regenerating a token bumps the version, which revokes old cookies.
   - `kind: "table"`: the shared wedding-day table QR (`/w/[tableToken]`, secret `settings.table_qr_token`). It can upload photos, and can see the gallery only when `gallery_public_to_guests` is on.
 - **Admins.** Better Auth (`src/lib/auth/server.ts`): email + password, sign-up disabled, argon2id via `src/lib/auth/password.ts`, built-in rate limiting for sign-in, cookie prefix `wesele-admin`. Its tables are `admin_users`, `admin_sessions`, `admin_accounts` (password in `admin_accounts.password` with `provider_id='credential'`) and `admin_verifications`. Accounts are created only by `scripts/create-admin.ts`.
