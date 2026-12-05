@@ -45,3 +45,20 @@ export function daysUntil(isoDate: string, now: Date = new Date()): number {
 /** Formats a date-only value (YYYY-MM-DD), e.g. "4 września 2027". */
 export const formatIsoDay = (isoDate: string) =>
   formatDate(new Date(`${isoDate}T12:00:00Z`));
+
+const offsetFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: APP_TIME_ZONE,
+  timeZoneName: "longOffset",
+});
+
+/** Midnight in Europe/Warsaw at the start of `isoDate` (YYYY-MM-DD). */
+export function warsawMidnight(isoDate: string): Date {
+  const utc = Date.parse(`${isoDate}T00:00:00Z`);
+  const name = offsetFmt
+    .formatToParts(utc)
+    .find((p) => p.type === "timeZoneName")?.value;
+  const [, sign, hh = "0", mm = "0"] =
+    /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? "") ?? [];
+  const offsetMin = (sign === "-" ? -1 : 1) * (+hh * 60 + +mm);
+  return new Date(utc - offsetMin * 60_000);
+}

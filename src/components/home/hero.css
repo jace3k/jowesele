@@ -1,5 +1,6 @@
 /*
- * Landing hero: the manor painting fills the hero; the text sits on its sky.
+ * Landing hero: the manor painting fills the hero; the text sits on its
+ * shaded sky.
  * Two gentle motions: the text fades up and the picture fades in while
  * settling from a slight zoom. Both are off under prefers-reduced-motion.
  */
@@ -11,12 +12,12 @@
 }
 
 /*
- * Phones: only blends the picture's top edge into the plain sky above it.
- * Wider screens: the text overlaps treetops, so the wash reaches further down.
+ * Inside the picture: on phones blend its top edge into the plain sky above
+ * it; everywhere fade its bottom into the page.
  */
-.hm-wash {
+.hm-blend {
   background:
-    linear-gradient(to bottom, transparent 82%, var(--color-background)),
+    linear-gradient(to bottom, transparent 85%, var(--color-background)),
     linear-gradient(
       to bottom,
       rgb(var(--hm-sky)) 0%,
@@ -24,16 +25,28 @@
     );
 }
 @media (width >= 40rem) {
-  .hm-wash {
-    background:
-      linear-gradient(to bottom, transparent 85%, var(--color-background)),
-      linear-gradient(
-        to bottom,
-        rgb(var(--hm-sky)) 0%,
-        rgb(var(--hm-sky) / 0.75) 30%,
-        rgb(var(--hm-sky) / 0) 58%
-      );
+  .hm-blend {
+    background: linear-gradient(
+      to bottom,
+      transparent 85%,
+      var(--color-background)
+    );
   }
+}
+
+/* Soft green shade over the top of the hero: tones down the bright sky and
+   gives the white text enough contrast. */
+.hm-shade {
+  background: linear-gradient(
+    to bottom,
+    rgb(16 38 34 / 0.62) 0%,
+    rgb(16 38 34 / 0.48) 40%,
+    rgb(16 38 34 / 0) 72%
+  );
+}
+
+.hm-text-shadow {
+  text-shadow: 0 1px 12px rgb(8 24 20 / 0.45);
 }
 
 .hm-in {

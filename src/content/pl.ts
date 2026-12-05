@@ -39,6 +39,12 @@ export const pl = {
     coupleFallback: "Ola i Jacek",
     countdown: (days: number) =>
       days === 1 ? "Do ślubu został 1 dzień" : `Do ślubu zostało ${days} dni`,
+    countdownUnits: {
+      days: ["dzień", "dni", "dni"],
+      hours: ["godzina", "godziny", "godzin"],
+      minutes: ["minuta", "minuty", "minut"],
+      seconds: ["sekunda", "sekundy", "sekund"],
+    },
     weddingToday: "To już dziś!",
     weddingPast: "Dziękujemy, że byliście z nami!",
     codeHint: "22 znaki, wielkość liter ma znaczenie",
