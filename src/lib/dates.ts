@@ -18,7 +18,21 @@ const dateTimeFmt = new Intl.DateTimeFormat("pl-PL", {
   timeStyle: "short",
 });
 
+const weekdayFmt = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "long",
+});
+const dayMonthFmt = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: APP_TIME_ZONE,
+  day: "numeric",
+  month: "long",
+});
+
 export const formatDate = (d: Date) => dateFmt.format(d);
+/** e.g. "sobota" */
+export const formatWeekday = (d: Date) => weekdayFmt.format(d);
+/** e.g. "5 września" */
+export const formatDayMonth = (d: Date) => dayMonthFmt.format(d);
 export const formatTime = (d: Date) => timeFmt.format(d);
 export const formatDateTime = (d: Date) => dateTimeFmt.format(d);
 

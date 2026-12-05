@@ -1,37 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { saveRsvp } from "@/app/(guest)/actions";
 import { pl } from "@/content/pl";
-import { formatDateTime } from "@/lib/dates";
+import {
+  useRsvp,
+  type Diet,
+  type RsvpFormGuest,
+  type Status,
+  type Transport,
+} from "./rsvp-context";
 
-type Status = "attending" | "declined";
-type Diet = keyof typeof pl.rsvp.diets;
-type Transport = keyof typeof pl.rsvp.transports;
-
-export type RsvpFormGuest = {
-  id: string;
-  name: string;
-  isChild: boolean;
-  /** eventId → answer (null = not answered yet) */
-  answers: Record<string, Status | null>;
-  diet: Diet;
-  allergies: string;
-  needsHighChair: boolean;
-};
-
-type Logistics = {
-  needsAccommodation: boolean;
-  accommodationNights: string;
-  transport: Transport | null;
-  rideSeatsOffered: number | null;
-  notes: string;
-};
-
-const card =
-  "rounded-3xl border border-dwor-ink/10 bg-white p-5 shadow-sm sm:p-7";
+const card = "inv-sheet rounded-sm p-5 sm:p-7";
 const field =
-  "w-full rounded-xl border border-dwor-ink/30 bg-white px-4 text-base text-dwor-ink focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:opacity-70";
+  "w-full rounded-lg border border-dwor-ink/25 bg-white/70 px-4 text-base text-dwor-ink focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:opacity-70";
 const checkbox = "size-5 shrink-0 accent-dwor-ink";
 
 /** Two large radio "buttons" (Będę / Nie będę) for one person and event. */
@@ -66,36 +46,26 @@ function AnswerChoice({
 }
 
 /**
- * Invitation-page form: an answer per person per invited event, then (for
- * those attending) diet, allergies and a high chair for children, and the
- * household's accommodation and transport. Validated again on the server.
+ * The detailed answer below the invitation card: an answer per person per
+ * invited event, then (for those attending) diet, allergies and a high chair
+ * for children, and the household's accommodation and transport. Shares its
+ * state with the switch on the card; validated again on the server.
  */
-export function RsvpForm({
-  open,
-  guests: initialGuests,
-  events,
-  logistics: initialLogistics,
-  lastSaved: initialLastSaved,
-}: {
-  open: boolean;
-  guests: RsvpFormGuest[];
-  events: { id: string; name: string; when: string }[];
-  logistics: Logistics;
-  lastSaved: string | null;
-}) {
-  const [guests, setGuests] = useState(initialGuests);
-  const [logistics, setLogistics] = useState(initialLogistics);
-  const [lastSaved, setLastSaved] = useState(initialLastSaved);
-  const [message, setMessage] = useState<{
-    kind: "ok" | "error";
-    text: string;
-  } | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  const updateGuest = (id: string, patch: Partial<RsvpFormGuest>) =>
-    setGuests((gs) => gs.map((g) => (g.id === id ? { ...g, ...patch } : g)));
-  const updateLogistics = (patch: Partial<Logistics>) =>
-    setLogistics((l) => ({ ...l, ...patch }));
+export function RsvpDetails() {
+  const {
+    open,
+    events,
+    guests,
+    logistics,
+    lastSaved,
+    pending,
+    message: anyMessage,
+    updateGuest,
+    updateLogistics,
+    setMessage,
+    save,
+  } = useRsvp();
+  const message = anyMessage?.source === "details" ? anyMessage : null;
 
   const attends = (g: RsvpFormGuest) =>
     Object.values(g.answers).includes("attending");
@@ -107,64 +77,20 @@ export function RsvpForm({
       events.every((ev) => g.answers[ev.id] != null),
     );
     if (!complete) {
-      setMessage({ kind: "error", text: pl.rsvp.answerAll });
+      setMessage({ source: "details", kind: "error", text: pl.rsvp.answerAll });
       return;
     }
-    const payload = {
-      guests: guests.map((g) => ({
-        guestId: g.id,
-        events: events.map((ev) => ({
-          eventId: ev.id,
-          status: g.answers[ev.id]!,
-        })),
-        diet: g.diet,
-        allergies: g.allergies,
-        needsHighChair: g.isChild && g.needsHighChair,
-      })),
-      logistics: {
-        needsAccommodation: logistics.needsAccommodation,
-        accommodationNights: logistics.accommodationNights,
-        transport: logistics.transport,
-        rideSeatsOffered:
-          logistics.transport === "offer_ride"
-            ? logistics.rideSeatsOffered
-            : null,
-        notes: logistics.notes,
-      },
-    };
-    setMessage(null);
-    startTransition(async () => {
-      const res = await saveRsvp(payload);
-      if (res.ok) {
-        setLastSaved(formatDateTime(new Date(res.savedAt)));
-        setMessage({ kind: "ok", text: pl.rsvp.saved });
-        return;
-      }
-      const text =
-        res.error === "session"
-          ? pl.rsvp.sessionExpired
-          : res.error === "closed"
-            ? pl.rsvp.closed
-            : res.error === "limited"
-              ? pl.invitation.tooManyAttempts
-              : pl.common.errorGeneric;
-      setMessage({ kind: "error", text });
-    });
+    save("details");
   }
 
   return (
-    <form onSubmit={submit} className="mt-10" noValidate>
-      {!open && (
-        <p className="mb-6 rounded-2xl bg-dwor-ink/5 p-4 text-base">
-          {pl.rsvp.closed}
-        </p>
-      )}
+    <form onSubmit={submit} noValidate>
       <fieldset disabled={!open || pending} className="space-y-5">
         {guests.map((g) => (
           <section key={g.id} className={card} aria-labelledby={`g-${g.id}`}>
             <h2
               id={`g-${g.id}`}
-              className="font-display text-2xl font-semibold sm:text-3xl"
+              className="text-2xl font-medium italic sm:text-3xl"
             >
               {g.name}
             </h2>
@@ -258,7 +184,7 @@ export function RsvpForm({
           <section className={card} aria-labelledby="household">
             <h2
               id="household"
-              className="font-display text-2xl font-semibold sm:text-3xl"
+              className="text-2xl font-medium italic sm:text-3xl"
             >
               {pl.rsvp.household}
             </h2>

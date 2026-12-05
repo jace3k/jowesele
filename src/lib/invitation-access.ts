@@ -76,7 +76,15 @@ export const getCurrentInvitation = cache(async () => {
       },
       events: {
         with: {
-          event: { columns: { id: true, name: true, startsAt: true } },
+          event: {
+            columns: {
+              id: true,
+              name: true,
+              startsAt: true,
+              venueName: true,
+              address: true,
+            },
+          },
         },
       },
       logistics: {

@@ -71,8 +71,23 @@ export const pl = {
     tooManyAttempts: "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
-    invitedBody:
-      "Z radością zapraszamy na nasz ślub i wesele. Prosimy o odpowiedź poniżej.",
+    invitedBody: "z radością zapraszamy na nasz ślub i wesele",
+    /** The one-tap answer on the invitation card; plural for households. */
+    attendLabel: (many: boolean) =>
+      many ? "Potwierdzamy obecność" : "Potwierdzam obecność",
+    attendingLabel: (many: boolean) =>
+      many ? "Będziemy z Wami" : "Będę z Wami",
+    declineLink: (many: boolean) =>
+      many ? "Niestety nie możemy przybyć" : "Niestety nie mogę przybyć",
+    attendingThanks: "Dziękujemy! Do zobaczenia.",
+    declinedNote: (many: boolean) =>
+      many
+        ? "Szkoda, że nie będzie Was z nami. Gdyby coś się zmieniło, przesuń przełącznik."
+        : "Szkoda, że nie będzie Cię z nami. Gdyby coś się zmieniło, przesuń przełącznik.",
+    detailsLink: "Dieta, nocleg i dojazd",
+    detailsTitle: "Szczegóły odpowiedzi",
+    detailsLead:
+      "Odpowiedź dla każdej osoby, dieta, nocleg i dojazd. Uzupełnij w wolnej chwili.",
   },
 
   rsvp: {
