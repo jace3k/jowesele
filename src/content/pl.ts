@@ -45,6 +45,12 @@ export const pl = {
       minutes: ["minuta", "minuty", "minut"],
       seconds: ["sekunda", "sekundy", "sekund"],
     },
+    place: {
+      lead: "Gdzie?",
+      title: "Widzimy się w Wejherowie",
+      sub: "Pomorze, niedaleko Trójmiasta",
+      sign: "Wejherowo",
+    },
     weddingToday: "To już dziś!",
     weddingPast: "Dziękujemy, że byliście z nami!",
     codeHint: "22 znaki, wielkość liter ma znaczenie",

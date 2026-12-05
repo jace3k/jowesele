@@ -1,0 +1,92 @@
+/*
+ * "Where" section: a soft map of fields with a red route to the Wejherowo
+ * sign. Its base colour continues the hero's fade, and the map's edges fade
+ * in and out, so the page flows from the manor into the map and on.
+ *
+ * Motion (once, when scrolled into view; see InView): the route draws, the
+ * bus drives along it, the sign settles. `[data-armed]` holds the start state,
+ * `[data-inview]` transitions to the final one, which is also the default.
+ */
+
+.wm {
+  background: linear-gradient(
+    to bottom,
+    var(--wm-base) 0%,
+    var(--wm-base) 80%,
+    var(--color-background) 100%
+  );
+}
+
+.wm-map {
+  height: clamp(22rem, 62vw, 44rem);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+}
+
+.wm-route {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
+}
+
+.wm-bus {
+  visibility: hidden;
+}
+@supports (offset-path: path("M0 0")) {
+  .wm-bus {
+    visibility: visible;
+    offset-path: var(--wm-path);
+    offset-rotate: 0deg;
+    offset-distance: 76%;
+    transition: offset-distance 3s cubic-bezier(0.45, 0, 0.25, 1) 0.3s;
+  }
+}
+
+.wm-sign {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.8s ease-out 2.4s,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.4s;
+}
+
+[data-armed]:not([data-inview]) .wm-route {
+  stroke-dashoffset: 1;
+}
+[data-armed]:not([data-inview]) .wm-bus {
+  offset-distance: 0%;
+}
+[data-armed]:not([data-inview]) .wm-sign {
+  opacity: 0;
+  transform: translateY(-24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-route,
+  .wm-bus,
+  .wm-sign {
+    transition: none;
+  }
+  [data-armed]:not([data-inview]) .wm-route {
+    stroke-dashoffset: 0;
+  }
+  [data-armed]:not([data-inview]) .wm-bus {
+    offset-distance: 76%;
+  }
+  [data-armed]:not([data-inview]) .wm-sign {
+    opacity: 1;
+    transform: none;
+  }
+}

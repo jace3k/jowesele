@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/db";
 import { Hero } from "@/components/home/hero";
 import { InvitationEntry } from "@/components/home/invitation-entry";
+import { WeddingPlace } from "@/components/home/wedding-place";
 import { pl } from "@/content/pl";
 import { warsawIsoDay, warsawMidnight } from "@/lib/dates";
 import { env } from "@/lib/env";
@@ -43,6 +44,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         countdownTarget={countdownTarget}
         now={now}
       />
+      <WeddingPlace />
       <InvitationEntry
         hasSession={session?.kind === "invitation"}
         codeError={params.kod === "blad"}

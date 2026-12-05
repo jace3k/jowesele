@@ -17,7 +17,11 @@
  */
 .hm-blend {
   background:
-    linear-gradient(to bottom, transparent 85%, var(--color-background)),
+    linear-gradient(
+      to bottom,
+      transparent 85%,
+      #e3ecd0 /* MAP_BASE, the next section */
+    ),
     linear-gradient(
       to bottom,
       rgb(var(--hm-sky)) 0%,
@@ -29,7 +33,7 @@
     background: linear-gradient(
       to bottom,
       transparent 85%,
-      var(--color-background)
+      #e3ecd0 /* MAP_BASE, the next section */
     );
   }
 }
