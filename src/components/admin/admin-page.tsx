@@ -12,16 +12,20 @@ export function AdminPage({
   title,
   description,
   actions,
+  back,
   children,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** Rendered above the title (e.g. a back link). */
+  back?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+        {back && <div className="-mb-2 flex">{back}</div>}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 space-y-1">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">
