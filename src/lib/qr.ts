@@ -15,8 +15,20 @@ export function qrSvg(text: string): Promise<string> {
   } satisfies QRCodeToStringOptions);
 }
 
-export function qrPng(text: string, width = 1024): Promise<Buffer> {
-  return QRCode.toBuffer(text, { ...base, type: "png", width });
+export function qrPng(
+  text: string,
+  width = 1024,
+  style?: { dark: string; light: string; margin?: number },
+): Promise<Buffer> {
+  return QRCode.toBuffer(text, {
+    ...base,
+    type: "png",
+    width,
+    ...(style && {
+      margin: style.margin ?? base.margin,
+      color: { dark: style.dark, light: style.light },
+    }),
+  });
 }
 
 // TODO(qr-export): buildQrZip(invitations) with archiver → `{slug}-{shortId}.{svg,png}` + mapping.csv

@@ -177,7 +177,7 @@ function AccountMenu({ user }: { user: AdminUser }) {
 
 export function AdminSidebar({ user }: { user: AdminUser }) {
   const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, setOpenMobile, state } = useSidebar();
   const [scrollRef, scroll] = useScrollEdges<HTMLDivElement>();
   const mask = `linear-gradient(to bottom, transparent, black ${
     scroll.top ? FADE : "0px"
@@ -191,7 +191,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
       <SidebarContent
         ref={scrollRef}
         style={
-          scroll.top || scroll.bottom
+          (scroll.top || scroll.bottom) && (isMobile || state === "expanded")
             ? { maskImage: mask, WebkitMaskImage: mask }
             : undefined
         }
