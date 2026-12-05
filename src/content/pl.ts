@@ -46,9 +46,7 @@ export const pl = {
       seconds: ["sekunda", "sekundy", "sekund"],
     },
     place: {
-      lead: "Gdzie?",
-      title: "Widzimy się w Wejherowie",
-      sub: "Pomorze, niedaleko Trójmiasta",
+      title: "Gdzie? W Wejherowie",
       sign: "Wejherowo",
     },
     weddingToday: "To już dziś!",

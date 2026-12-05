@@ -24,15 +24,14 @@ const C = {
   lane: "#f7f3e3",
   route: "#d24f45",
   sign: "#2f7a4c",
-  post: "#8a6a4a",
   bus: "#ffffff",
   busLine: "#c7ccd4",
   glass: "#8fb3c9",
   wheel: "#3b4048",
 } as const;
 
-/** Route from off the right edge, dipping south, then up to the sign. */
-const ROUTE = "M1720 250C1460 320 1300 660 1040 660C900 660 800 600 800 486";
+/** Route from off the right edge, dipping south, then up under the sign. */
+const ROUTE = "M1720 250C1460 320 1300 660 1040 660C900 660 800 600 800 412";
 
 const f = (n: number) => Math.round(n * 10) / 10;
 
@@ -158,8 +157,6 @@ function Bus() {
 function Sign() {
   return (
     <g className="wm-sign">
-      <rect x="770" y="404" width="12" height="80" rx="3" fill={C.post} />
-      <rect x="818" y="404" width="12" height="80" rx="3" fill={C.post} />
       <rect
         x="600"
         y="318"
@@ -189,25 +186,13 @@ export function WeddingPlace() {
   return (
     <section
       aria-labelledby="gdzie"
-      className="wm relative overflow-hidden pt-12 text-dwor-ink sm:pt-16"
+      className="wm relative overflow-hidden"
       style={{ "--wm-base": MAP_BASE } as CSSProperties}
     >
-      <div className="relative z-10 px-6 text-center">
-        <p className="text-sm font-semibold tracking-[0.3em] text-dwor-moss uppercase sm:text-base">
-          {pl.home.place.lead}
-        </p>
-        <h2
-          id="gdzie"
-          className="mt-2 font-display text-4xl font-semibold text-balance italic sm:text-6xl"
-        >
-          {pl.home.place.title}
-        </h2>
-        <p className="mt-2 text-base text-dwor-ink/80 sm:text-lg">
-          {pl.home.place.sub}
-        </p>
-      </div>
-
-      <InView className="-mt-6 sm:-mt-12">
+      <h2 id="gdzie" className="sr-only">
+        {pl.home.place.title}
+      </h2>
+      <InView>
         <svg
           viewBox="0 0 1600 900"
           preserveAspectRatio="xMidYMid slice"
@@ -228,7 +213,6 @@ export function WeddingPlace() {
             strokeLinecap="round"
             className="wm-route"
           />
-          <circle cx="800" cy="486" r="10" fill={C.route} />
           <Sign />
           <Bus />
         </svg>
