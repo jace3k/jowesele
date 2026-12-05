@@ -76,6 +76,23 @@
   }
 }
 
+/* Code boxes while the code is being checked: a soft travelling wave. */
+@keyframes code-wave {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.05);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.05);
+  }
+}
+@keyframes code-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 @keyframes hm-in {
   from {
     opacity: 0;
@@ -95,5 +112,8 @@
   .hm-photo-in,
   .code-dialog[open] {
     animation: none;
+  }
+  .code-dialog input {
+    animation: none !important;
   }
 }

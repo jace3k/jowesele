@@ -45,8 +45,23 @@ function CodeBoxes({
     setSeenReset(resetKey);
     if (resetKey) setChars(Array(CODE_LENGTH).fill(""));
   }
+  const groupRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (resetKey) refs.current[0]?.focus();
+    if (!resetKey) return;
+    refs.current[0]?.focus();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      groupRef.current?.animate(
+        [
+          { transform: "translateX(0)" },
+          { transform: "translateX(-8px)" },
+          { transform: "translateX(7px)" },
+          { transform: "translateX(-5px)" },
+          { transform: "translateX(3px)" },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 400, easing: "ease-out" },
+      );
+    }
   }, [resetKey]);
 
   function fill(from: number, raw: string) {
@@ -80,6 +95,7 @@ function CodeBoxes({
 
   return (
     <div
+      ref={groupRef}
       className="flex gap-2"
       role="group"
       aria-label={pl.home.enterCodeLabel}
@@ -92,6 +108,8 @@ function CodeBoxes({
           }}
           value={c}
           disabled={disabled}
+          data-filled={c ? "" : undefined}
+          style={disabled ? { animationDelay: `${i * 90}ms` } : undefined}
           autoFocus={i === 0}
           inputMode="text"
           autoComplete={i === 0 ? "one-time-code" : "off"}
@@ -116,7 +134,7 @@ function CodeBoxes({
               fill(i, v);
             }
           }}
-          className="h-14 min-w-0 flex-1 rounded-xl border border-dwor-ink/30 bg-white text-center font-mono text-2xl font-semibold uppercase focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:opacity-60 aria-invalid:border-[#b42318]"
+          className="h-14 min-w-0 flex-1 rounded-xl border border-dwor-ink/30 bg-white text-center font-mono text-2xl font-semibold uppercase transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:border-dwor-moss focus-visible:ring-2 focus-visible:ring-dwor-moss/30 focus-visible:outline-none disabled:animate-[code-wave_0.9s_ease-in-out_infinite] disabled:border-dwor-moss disabled:opacity-100 aria-invalid:border-[#b42318] data-filled:scale-105 data-filled:border-dwor-moss data-filled:bg-dwor-cream data-filled:shadow-sm"
         />
       ))}
     </div>
@@ -216,12 +234,16 @@ export function InvitationDialog({
             <p
               id="code-hint"
               role="status"
-              className="text-sm text-dwor-ink/75"
+              className="animate-[code-fade_0.25s_ease-out] text-sm text-dwor-ink/75"
             >
               {pl.common.loading}
             </p>
           ) : error ? (
-            <p id="code-error" role="alert" className="text-sm text-[#b42318]">
+            <p
+              id="code-error"
+              role="alert"
+              className="animate-[code-fade_0.3s_ease-out] text-sm text-[#b42318]"
+            >
               {error}
             </p>
           ) : (

@@ -57,8 +57,7 @@ export const pl = {
     weddingPast: "Dziękujemy, że byliście z nami!",
     codeChar: "Znak",
     codeHint: "6 znaków, litery i cyfry, wielkość liter nie ma znaczenia",
-    codeInvalid:
-      "Nie znaleźliśmy zaproszenia z tym kodem. Sprawdź, czy przepisano wszystkie 6 znaków.",
+    codeInvalid: "Nie znaleźliśmy takiego kodu.",
     rsvpPending: "Prosimy o potwierdzenie obecności",
     rsvpDone: "Dziękujemy za potwierdzenie!",
   },
