@@ -177,12 +177,19 @@ function ChoiceRow({
   );
 }
 
-const weekdayIndex = (iso: string) =>
-  (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+const weekdayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+
+/** "Noc z niedzieli na poniedziałek" for the night starting on `iso`. */
+function nightLabel(iso: string) {
+  const t = pl.invitation.wizard;
+  const day = weekdayOf(iso);
+  return t.nightLabel(t.weekdaysFrom[day]!, t.weekdaysTo[(day + 1) % 7]!);
+}
 
 /**
- * A small week-grid calendar around the events: the guest taps the nights
- * they need. Event days are marked; days outside the window are blank.
+ * The nights around the events as one centred row of day cells (a day
+ * before the first event to a day after the last). Event days are marked;
+ * a chosen night is spelled out below ("Noc z niedzieli na poniedziałek").
  */
 function NightPicker({
   selected,
@@ -194,31 +201,22 @@ function NightPicker({
   const { events } = useRsvp();
   const t = pl.invitation.wizard;
   const eventDays = new Set(events.map((e) => e.day));
-  const window = nightsWindowFromDays([...eventDays]);
-  if (window.length === 0) return null;
-
-  const lead = weekdayIndex(window[0]!);
-  const cells: (string | null)[] = [...Array<null>(lead).fill(null), ...window];
-  while (cells.length % 7 !== 0) cells.push(null);
+  const days = nightsWindowFromDays([...eventDays]);
+  if (days.length === 0) return null;
 
   const toggle = (d: string) =>
     onChange(
       selected.includes(d) ? selected.filter((x) => x !== d) : [...selected, d],
     );
+  const chosen = days.filter((d) => selected.includes(d));
 
   return (
-    <fieldset className="mt-1 grid gap-2">
+    <fieldset className="mt-1 grid gap-2.5">
       <legend className="mb-1 w-full text-center text-base font-medium">
         {t.nightsLead}
       </legend>
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {t.weekdays.map((w) => (
-          <span key={w} className="text-xs text-dwor-ink/60">
-            {w}
-          </span>
-        ))}
-        {cells.map((d, i) => {
-          if (!d) return <span key={`blank-${i}`} />;
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {days.map((d) => {
           const [, m, day] = d.split("-");
           const on = selected.includes(d);
           const isEvent = eventDays.has(d);
@@ -227,29 +225,39 @@ function NightPicker({
               key={d}
               type="button"
               aria-pressed={on}
+              aria-label={nightLabel(d)}
               onClick={() => toggle(d)}
-              className="inv-diet-option flex-col justify-center gap-0 px-0 py-1"
-              style={{ minHeight: "3.25rem" }}
+              className="inv-diet-option grid h-[4.75rem] w-[3.6rem] shrink-0 grid-rows-[1rem_1.75rem_0.5rem] items-center justify-items-center gap-0 p-0 py-1.5 text-center"
+              style={{ minHeight: 0 }}
             >
-              <span className="text-lg leading-none font-medium">
-                {Number(day)}
+              <span className="text-xs leading-none text-dwor-ink/70">
+                {t.weekdaysShort[weekdayOf(d)]}
               </span>
-              <span className="text-[0.7rem] leading-tight text-dwor-ink/70">
-                .{m}
+              <span className="text-xl leading-none font-medium">
+                {Number(day)}.{m}
               </span>
-              {isEvent && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 size-1.5 rounded-full bg-dwor-moss"
-                  />
-                  <span className="sr-only">{t.nightsEventDay}</span>
-                </>
-              )}
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${isEvent ? "bg-dwor-moss" : ""}`}
+              />
             </button>
           );
         })}
       </div>
+      {chosen.length > 0 && (
+        <ul className="grid gap-0.5 text-center text-base font-medium">
+          {chosen.map((d) => (
+            <li key={d}>{nightLabel(d)}</li>
+          ))}
+        </ul>
+      )}
+      <p className="flex items-center justify-center gap-1.5 text-sm text-dwor-ink/70">
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full bg-dwor-moss"
+        />
+        {t.nightsEventDay}
+      </p>
       <p className="text-center text-sm text-dwor-ink/70 italic">
         {t.nightsHint}
       </p>

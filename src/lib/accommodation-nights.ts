@@ -23,8 +23,9 @@ export const serializeNights = (days: string[]) =>
   [...new Set(days)].sort().join(",");
 
 /**
- * Nights a guest may pick: from the night before the first event to the
- * night after the last one (Europe/Warsaw calendar days, inclusive).
+ * Nights a guest may pick: one day before the first event through one day
+ * after the last (Europe/Warsaw calendar days, inclusive). A night is named
+ * by the evening it starts.
  */
 export const nightsWindow = (eventStarts: Date[]) =>
   nightsWindowFromDays(eventStarts.map(warsawIsoDay));
@@ -33,7 +34,7 @@ export function nightsWindowFromDays(eventDays: string[]): string[] {
   if (eventDays.length === 0) return [];
   const days = [...eventDays].sort();
   const first = addDays(days[0]!, -1);
-  const last = days[days.length - 1]!;
+  const last = addDays(days[days.length - 1]!, 1);
   const out: string[] = [];
   for (let d = first; d <= last; d = addDays(d, 1)) out.push(d);
   return out;

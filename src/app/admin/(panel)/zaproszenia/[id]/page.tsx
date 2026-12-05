@@ -115,20 +115,6 @@ export default async function Page({
         />
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
-          <Card title={t.side.activity}>
-            <dl className="grid gap-2">
-              <Row label={t.side.opened}>{inv.openCount}</Row>
-              <Row label={t.side.lastOpened}>
-                {inv.lastOpenedAt ? formatDateTime(inv.lastOpenedAt) : t.never}
-              </Row>
-              <Row label={t.side.rsvpAt}>
-                {inv.rsvpSubmittedAt
-                  ? formatDateTime(inv.rsvpSubmittedAt)
-                  : t.side.noRsvp}
-              </Row>
-            </dl>
-          </Card>
-
           <Card title={t.side.answers}>
             <ul className="grid gap-3">
               {inv.guests.map((g, i) => (
@@ -169,6 +155,47 @@ export default async function Page({
             </ul>
           </Card>
 
+          {logistics && (
+            <Card title={t.side.logistics}>
+              <dl className="grid gap-2">
+                <Row label={t.side.accommodation}>
+                  {logistics.needsAccommodation
+                    ? (describeNights(logistics.accommodationNights) ??
+                      t.side.yes)
+                    : t.side.no}
+                </Row>
+                <Row label={t.side.transport}>
+                  {logistics.transport
+                    ? pl.rsvp.transports[logistics.transport] +
+                      (logistics.rideSeatsOffered
+                        ? ` (${logistics.rideSeatsOffered})`
+                        : "")
+                    : "–"}
+                </Row>
+              </dl>
+              {logistics.notes && (
+                <p className="rounded-md bg-muted p-2 text-sm whitespace-pre-line">
+                  <span className="sr-only">{t.side.notes}: </span>
+                  {logistics.notes}
+                </p>
+              )}
+            </Card>
+          )}
+
+          <Card title={t.side.activity}>
+            <dl className="grid gap-2">
+              <Row label={t.side.opened}>{inv.openCount}</Row>
+              <Row label={t.side.lastOpened}>
+                {inv.lastOpenedAt ? formatDateTime(inv.lastOpenedAt) : t.never}
+              </Row>
+              <Row label={t.side.rsvpAt}>
+                {inv.rsvpSubmittedAt
+                  ? formatDateTime(inv.rsvpSubmittedAt)
+                  : t.side.noRsvp}
+              </Row>
+            </dl>
+          </Card>
+
           <Card title={t.side.access}>
             <div className="text-center">
               <p className="text-xs text-muted-foreground">{t.side.code}</p>
@@ -190,32 +217,6 @@ export default async function Page({
             </p>
             <InvitationSideActions id={inv.id} token={inv.token} link={link} />
           </Card>
-
-          {logistics && (
-            <Card title={t.side.logistics}>
-              <dl className="grid gap-2">
-                <Row label={t.side.accommodation}>
-                  {logistics.needsAccommodation
-                    ? (describeNights(logistics.accommodationNights) ?? t.side.yes)
-                    : t.side.no}
-                </Row>
-                <Row label={t.side.transport}>
-                  {logistics.transport
-                    ? pl.rsvp.transports[logistics.transport] +
-                      (logistics.rideSeatsOffered
-                        ? ` (${logistics.rideSeatsOffered})`
-                        : "")
-                    : "–"}
-                </Row>
-              </dl>
-              {logistics.notes && (
-                <p className="rounded-md bg-muted p-2 text-sm whitespace-pre-line">
-                  <span className="sr-only">{t.side.notes}: </span>
-                  {logistics.notes}
-                </p>
-              )}
-            </Card>
-          )}
         </aside>
       </div>
     </AdminPage>
