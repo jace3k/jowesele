@@ -44,6 +44,10 @@ async function main() {
     rsvpDeadline: new Date(
       at(weddingDate, "23:59").getTime() - 42 * 24 * 3600 * 1000,
     ),
+    contactPhones: [
+      { name: "Ola", phone: "+48600100200" },
+      { name: "Jacek", phone: "+48600100300" },
+    ],
     tableQrToken: generateToken(),
   });
 

@@ -77,6 +77,8 @@ export const pl = {
     hotelLabel: "Nocleg",
     /** The printed card (PDF from the admin panel); plural forms for households. */
     print: {
+      /** Lead-in of the couple's phone numbers at the bottom of the card. */
+      contact: "Kontakt:",
       rsvpBy: (date: string) => `Prosimy o potwierdzenie obecności do ${date}`,
       rsvp: "Prosimy o potwierdzenie obecności",
       scan: (many: boolean) =>

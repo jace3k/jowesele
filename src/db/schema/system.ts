@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   uuid,
@@ -41,6 +42,11 @@ export const settings = pgTable(
     coupleNames: text("couple_names").notNull(),
     weddingDate: date("wedding_date", { mode: "string" }).notNull(),
     rsvpDeadline: tstz("rsvp_deadline"),
+    /** Contact numbers printed on the invitation card, e.g. one per partner. */
+    contactPhones: jsonb("contact_phones")
+      .$type<{ name: string; phone: string }[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(true),
     guestbookEnabled: boolean("guestbook_enabled").notNull().default(true),
     galleryPublicToGuests: boolean("gallery_public_to_guests")

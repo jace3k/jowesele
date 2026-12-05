@@ -15,6 +15,13 @@
       "when": 1796496375460,
       "tag": "0001_invitation_accommodation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796496511812,
+      "tag": "0002_settings_contact_phones",
+      "breakpoints": true
     }
   ]
 }

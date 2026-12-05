@@ -25,7 +25,12 @@ export async function invitationsPdfResponse(
   const [invitations, settings] = await Promise.all([
     loadPrintInvitations(ids),
     db.query.settings.findFirst({
-      columns: { coupleNames: true, weddingDate: true, rsvpDeadline: true },
+      columns: {
+        coupleNames: true,
+        weddingDate: true,
+        rsvpDeadline: true,
+        contactPhones: true,
+      },
     }),
   ]);
   if (invitations.length === 0) return new Response(null, { status: 404 });
@@ -36,6 +41,7 @@ export async function invitationsPdfResponse(
     couple: settings?.coupleNames ?? pl.home.coupleFallback,
     weddingDate: settings?.weddingDate ?? new Date().toISOString().slice(0, 10),
     rsvpDeadline: settings?.rsvpDeadline ?? null,
+    contactPhones: settings?.contactPhones ?? [],
   });
 
   return new Response(new Uint8Array(pdf), {

@@ -28,6 +28,7 @@ import {
   warsawIsoDay,
 } from "@/lib/dates";
 import { env } from "@/lib/env";
+import { formatPhone } from "@/lib/phone";
 import { invitationUrl, qrPng } from "@/lib/qr";
 
 /*
@@ -223,6 +224,12 @@ const s = StyleSheet.create({
     borderTopWidth: 0.6,
     borderTopColor: c.goldLine,
   },
+  contact: {
+    fontSize: 9.5,
+    color: c.inkSoft,
+    textAlign: "center",
+    marginTop: 8,
+  },
   footerLead: { fontSize: 7.5, letterSpacing: 1.8, color: c.inkSoft },
   footerNames: {
     fontSize: 12,
@@ -267,6 +274,7 @@ const s6 = StyleSheet.create({
     justifyContent: "center",
     alignItems: "baseline",
   },
+  contact: { fontSize: 7.2, marginTop: 3 },
   footerLead: { fontSize: 6.3, letterSpacing: 1.4, marginRight: 6 },
   footerNames: { fontSize: 9.5, fontStyle: "italic" },
 });
@@ -359,6 +367,8 @@ type Shared = {
   weddingDate: string;
   deadline: string | null;
   domain: string;
+  /** Contact numbers, already formatted for display. */
+  contacts: { name: string; phone: string }[];
 };
 
 type CardProps = { inv: PrintInvitation; qr: Buffer; shared: Shared };
@@ -425,6 +435,17 @@ function When({
   );
 }
 
+/** "Kontakt: Ola +48 600 100 200 · Jacek +48 …" (nothing when none are set). */
+function Contacts({ shared, compact }: { shared: Shared; compact?: boolean }) {
+  if (!shared.contacts.length) return null;
+  return (
+    <Text style={compact ? [s.contact, s6.contact] : s.contact}>
+      {t.print.contact}{" "}
+      {shared.contacts.map((x) => `${x.name} ${x.phone}`).join("  ·  ")}
+    </Text>
+  );
+}
+
 /** A5: one centred column. */
 function CardContent({ inv, qr, shared }: CardProps) {
   const many = inv.guestNames.length > 1;
@@ -452,6 +473,8 @@ function CardContent({ inv, qr, shared }: CardProps) {
           <Text style={s.code}>{inv.token}</Text>
         </View>
       </View>
+
+      <Contacts shared={shared} />
 
       <View style={s.footer} wrap={false}>
         <Text style={[s.caps, s.footerLead]}>{t.invitedLead}</Text>
@@ -489,6 +512,8 @@ function WideCardContent({ inv, qr, shared }: CardProps) {
           <Text style={s6.code}>{inv.token}</Text>
         </View>
       </View>
+
+      <Contacts shared={shared} compact />
 
       <View style={s6.footer} wrap={false}>
         <Text style={[s.caps, s.footerLead, s6.footerLead]}>
@@ -593,6 +618,7 @@ export async function renderInvitationsPdf(
     couple: string;
     weddingDate: string;
     rsvpDeadline: Date | null;
+    contactPhones: { name: string; phone: string }[];
   },
 ): Promise<Buffer> {
   registerFonts();
@@ -616,6 +642,11 @@ export async function renderInvitationsPdf(
       ? formatDate(options.rsvpDeadline).replace(/ /g, "\u00a0")
       : null,
     domain: env.DOMAIN,
+    contacts: options.contactPhones.map(({ name, phone }) => ({
+      name,
+      // Non-breaking spaces keep a number on one line.
+      phone: formatPhone(phone).replace(/ /g, "\u00a0"),
+    })),
   };
 
   return renderToBuffer(
