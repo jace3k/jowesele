@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Project:
     "dist/**",
     "src/db/migrations/**",
+    // Vendored agent skills (third-party scripts):
+    ".claude/**",
   ]),
 ]);
 
