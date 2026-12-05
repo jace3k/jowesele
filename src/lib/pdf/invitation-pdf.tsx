@@ -18,6 +18,7 @@ import {
 } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { pl } from "@/content/pl";
+import type { PrimaryHotel } from "@/lib/accommodation";
 import type { PrintInvitation } from "@/lib/admin/invitation-print";
 import {
   formatDate,
@@ -41,6 +42,11 @@ import { invitationUrl, qrPng } from "@/lib/qr";
  */
 
 export type PdfBackground = "wood" | "paper";
+/**
+ * a5: portrait 148×210 mm. a6: landscape 148×105 mm, the card for a C6 or
+ * 16×11 cm envelope; its layout runs in two columns.
+ */
+export type PdfSize = "a5" | "a6";
 
 const asset = (...p: string[]) => path.join(process.cwd(), "src/assets", ...p);
 
@@ -73,9 +79,9 @@ function registerFonts() {
   fontsRegistered = true;
 }
 
-// A5 in points.
+// Page sizes in points (A6 landscape is A5 cut in half).
 const W = 419.53;
-const H = 595.28;
+const pageHeight: Record<PdfSize, number> = { a5: 595.28, a6: 297.64 };
 
 let woodPromise: Promise<Buffer> | null = null;
 /** The boards tile at ~150 dpi under the same warm light and vignette as the page. */
@@ -126,7 +132,7 @@ const s = StyleSheet.create({
     backgroundColor: c.paper,
     position: "relative",
   },
-  fill: { position: "absolute", top: 0, left: 0, width: W, height: H },
+  fill: { position: "absolute", top: 0, left: 0, width: W, objectFit: "cover" },
   title: {
     fontFamily: western,
     fontWeight: 600,
@@ -136,7 +142,6 @@ const s = StyleSheet.create({
     letterSpacing: 1,
     lineHeight: 1.1,
   },
-  titleSmall: { fontSize: 20 },
   layer: { position: "absolute", left: 0, right: 0 },
   card: {
     position: "relative",
@@ -193,10 +198,10 @@ const s = StyleSheet.create({
     marginTop: 4,
     letterSpacing: 0.4,
   },
-  event: { marginTop: 7, lineHeight: 1.2 },
-  eventLine: { fontSize: 13 },
+  event: { marginTop: 8 },
+  eventLine: { fontSize: 13, lineHeight: 1.1 },
   eventTime: { fontWeight: 600 },
-  eventPlace: { fontSize: 10.5, color: c.inkSoft, marginTop: 1 },
+  eventPlace: { fontSize: 10.5, lineHeight: 1.1, color: c.inkSoft },
   rsvp: {
     flexDirection: "row",
     alignItems: "center",
@@ -226,6 +231,45 @@ const s = StyleSheet.create({
     marginTop: 2,
     lineHeight: 1.25,
   },
+});
+
+/** A6 landscape overrides: smaller type, the RSVP block as a right column. */
+const s6 = StyleSheet.create({
+  frameOuter: { top: 6, left: 6, right: 6, bottom: 6 },
+  frameInner: { top: 8.5, left: 8.5, right: 8.5, bottom: 8.5 },
+  salutation: { fontSize: 12, lineHeight: 1.15 },
+  caps: { fontSize: 6.8, letterSpacing: 1.4 },
+  date: { fontSize: 14, marginTop: 1 },
+  event: { marginTop: 4 },
+  eventLine: { fontSize: 9.5 },
+  eventPlace: { fontSize: 7.8 },
+  divider: {
+    width: 0.6,
+    marginHorizontal: 12,
+    marginVertical: 4,
+    backgroundColor: c.goldLine,
+  },
+  rsvpCol: {
+    width: 104,
+    alignItems: "center",
+    justifyContent: "center",
+    textAlign: "center",
+  },
+  qr: { width: 58, height: 58 },
+  rsvpLead: { fontSize: 8.3, fontWeight: 600, lineHeight: 1.15, marginTop: 4 },
+  rsvpBody: { fontSize: 7.2, color: c.inkSoft, lineHeight: 1.2, marginTop: 2 },
+  code: { fontSize: 11.5, fontWeight: 600, letterSpacing: 2.4, marginTop: 1 },
+  footer: {
+    marginTop: 4,
+    paddingTop: 4,
+    borderTopWidth: 0.6,
+    borderTopColor: c.goldLine,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "baseline",
+  },
+  footerLead: { fontSize: 6.3, letterSpacing: 1.4, marginRight: 6 },
+  footerNames: { fontSize: 9.5, fontStyle: "italic" },
 });
 
 /** Thin gold rule with a small diamond (the web card's .inv-rule). */
@@ -269,14 +313,22 @@ function splitNames(names: string): [string, string] | null {
     : null;
 }
 
-function CoupleText({ couple, color }: { couple: string; color: string }) {
+function CoupleText({
+  couple,
+  color,
+  size = 34,
+}: {
+  couple: string;
+  color: string;
+  size?: number;
+}) {
   const pair = splitNames(couple);
   return (
-    <Text style={[s.title, { color }]}>
+    <Text style={[s.title, { color, fontSize: size }]}>
       {pair ? (
         <>
           {pair[0]}
-          <Text style={s.titleSmall}>{"  i  "}</Text>
+          <Text style={{ fontSize: size * 0.6 }}>{"  i  "}</Text>
           {pair[1]}
         </>
       ) : (
@@ -287,16 +339,17 @@ function CoupleText({ couple, color }: { couple: string; color: string }) {
 }
 
 /** Gold letters on the boards: a cast shadow and a dark bevel under a gold face. */
-function GoldTitle({ couple }: { couple: string }) {
+function GoldTitle({ couple, size = 34 }: { couple: string; size?: number }) {
+  const k = size / 34;
   return (
     <View style={{ position: "relative" }}>
-      <View style={[s.layer, { top: 3, opacity: 0.45 }]}>
-        <CoupleText couple={couple} color="#0f0a05" />
+      <View style={[s.layer, { top: 3 * k, opacity: 0.45 }]}>
+        <CoupleText couple={couple} color="#0f0a05" size={size} />
       </View>
-      <View style={[s.layer, { top: 1.2 }]}>
-        <CoupleText couple={couple} color="#4a3104" />
+      <View style={[s.layer, { top: 1.2 * k }]}>
+        <CoupleText couple={couple} color="#4a3104" size={size} />
       </View>
-      <CoupleText couple={couple} color="#e3b650" />
+      <CoupleText couple={couple} color="#e3b650" size={size} />
     </View>
   );
 }
@@ -307,39 +360,42 @@ type Shared = {
   weddingDate: string;
   deadline: string | null;
   domain: string;
+  /** Shown under the events for households that need accommodation. */
+  hotel: PrimaryHotel | null;
 };
 
-function CardContent({
+type CardProps = { inv: PrintInvitation; qr: Buffer; shared: Shared };
+
+const t = pl.invitation;
+const guestLine = (inv: PrintInvitation) =>
+  inv.guestNames.length ? inv.guestNames.join(", ") : inv.displayName;
+
+/** Weekday, date and the invitation's events (times relative to the first day). */
+function When({
   inv,
-  qr,
   shared,
+  compact = false,
 }: {
   inv: PrintInvitation;
-  qr: Buffer;
   shared: Shared;
+  compact?: boolean;
 }) {
-  const many = inv.guestNames.length > 1;
   const first = inv.events[0];
   const day = first?.startsAt ?? new Date(`${shared.weddingDate}T12:00:00Z`);
   const mainDay = warsawIsoDay(day);
-  const t = pl.invitation;
+  const st = compact ? s6 : null;
 
   return (
-    <View style={{ flexGrow: 1 }}>
-      <Text style={s.salutation}>{inv.salutation}</Text>
-      <Text style={[s.caps, { marginTop: 3 }]}>{t.invitedBody}</Text>
-
-      <Rule />
-
-      <Text style={s.caps}>{formatWeekday(day)}</Text>
-      <Text style={s.date}>
+    <>
+      <Text style={[s.caps, st?.caps ?? {}]}>{formatWeekday(day)}</Text>
+      <Text style={[s.date, st?.date ?? {}]}>
         {first ? formatDate(first.startsAt) : formatIsoDay(shared.weddingDate)}
       </Text>
 
-      <View style={{ marginTop: 4 }}>
+      <View style={{ marginTop: compact ? 1 : 4 }}>
         {inv.events.map((e) => (
-          <View key={e.id} style={s.event} wrap={false}>
-            <Text style={s.eventLine}>
+          <View key={e.id} style={[s.event, st?.event ?? {}]} wrap={false}>
+            <Text style={[s.eventLine, st?.eventLine ?? {}]}>
               <Text style={s.eventTime}>
                 {warsawIsoDay(e.startsAt) === mainDay
                   ? formatTime(e.startsAt)
@@ -348,12 +404,40 @@ function CardContent({
               <Text style={{ color: "#9aa69f" }}>{"  ·  "}</Text>
               <Text style={{ fontStyle: "italic" }}>{e.name}</Text>
             </Text>
-            <Text style={s.eventPlace}>
+            <Text style={[s.eventPlace, st?.eventPlace ?? {}]}>
               {e.venueName}, {e.address}
             </Text>
           </View>
         ))}
+        {inv.needsAccommodation && shared.hotel && (
+          <View style={[s.event, st?.event ?? {}]} wrap={false}>
+            <Text style={[s.eventLine, st?.eventLine ?? {}]}>
+              <Text style={s.eventTime}>{t.hotelLabel}</Text>
+              <Text style={{ color: "#9aa69f" }}>{"  ·  "}</Text>
+              <Text style={{ fontStyle: "italic" }}>{shared.hotel.name}</Text>
+            </Text>
+            {shared.hotel.address && (
+              <Text style={[s.eventPlace, st?.eventPlace ?? {}]}>
+                {shared.hotel.address}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
+    </>
+  );
+}
+
+/** A5: one centred column. */
+function CardContent({ inv, qr, shared }: CardProps) {
+  const many = inv.guestNames.length > 1;
+  return (
+    <View style={{ flexGrow: 1 }}>
+      <Text style={s.salutation}>{inv.salutation}</Text>
+      <Text style={[s.caps, { marginTop: 3 }]}>{t.invitedBody}</Text>
+
+      <Rule />
+      <When inv={inv} shared={shared} />
 
       <View style={{ flexGrow: 1 }} />
       <Rule width={70} margin={8} />
@@ -374,47 +458,110 @@ function CardContent({
 
       <View style={s.footer} wrap={false}>
         <Text style={[s.caps, s.footerLead]}>{t.invitedLead}</Text>
-        <Text style={s.footerNames}>
-          {inv.guestNames.length ? inv.guestNames.join(", ") : inv.displayName}
-        </Text>
+        <Text style={s.footerNames}>{guestLine(inv)}</Text>
       </View>
     </View>
   );
 }
 
-function Frame() {
+/** A6 landscape: date and events on the left, the RSVP column on the right. */
+function WideCardContent({ inv, qr, shared }: CardProps) {
+  const many = inv.guestNames.length > 1;
+  return (
+    <View style={{ flexGrow: 1 }}>
+      <Text style={[s.salutation, s6.salutation]}>{inv.salutation}</Text>
+      <Text style={[s.caps, s6.caps, { marginTop: 1 }]}>{t.invitedBody}</Text>
+      <Rule width={80} margin={4} />
+      <View style={{ flexGrow: 1, flexDirection: "row" }}>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <When inv={inv} shared={shared} compact />
+        </View>
+
+        <View style={s6.divider} />
+
+        <View style={s6.rsvpCol} wrap={false}>
+          {/* eslint-disable-next-line jsx-a11y/alt-text */}
+          <Image src={{ data: qr, format: "png" }} style={s6.qr} />
+          <Text style={s6.rsvpLead}>
+            {shared.deadline ? t.print.rsvpBy(shared.deadline) : t.print.rsvp}
+          </Text>
+          <Text style={s6.rsvpBody}>{t.print.scanShort(many)}</Text>
+          <Text style={[s6.rsvpBody, { marginTop: 1 }]}>
+            {t.print.orCode(many, shared.domain)}
+          </Text>
+          <Text style={s6.code}>{inv.token}</Text>
+        </View>
+      </View>
+
+      <View style={s6.footer} wrap={false}>
+        <Text style={[s.caps, s.footerLead, s6.footerLead]}>
+          {t.invitedLead}
+        </Text>
+        <Text style={s6.footerNames}>{guestLine(inv)}</Text>
+      </View>
+    </View>
+  );
+}
+
+function Frame({ size }: { size: PdfSize }) {
+  const small = size === "a6";
   return (
     <>
-      <View style={s.frameOuter} />
-      <View style={s.frameInner} />
+      <View style={[s.frameOuter, small ? s6.frameOuter : {}]} />
+      <View style={[s.frameInner, small ? s6.frameInner : {}]} />
     </>
   );
 }
 
-function WoodPage({
-  inv,
-  qr,
-  wood,
-  shared,
-}: {
-  inv: PrintInvitation;
-  qr: Buffer;
-  wood: Buffer;
-  shared: Shared;
-}) {
+/** Per-size page geometry (points). */
+const layout = {
+  a5: {
+    title: 34,
+    woodPad: { paddingHorizontal: 26, paddingBottom: 24 },
+    titlePad: { paddingTop: 26, paddingBottom: 14 },
+    card: {},
+    paperCard: { margin: 14, paddingTop: 30, paddingHorizontal: 34 },
+    paperRule: 8,
+  },
+  a6: {
+    title: 20,
+    woodPad: { paddingHorizontal: 14, paddingBottom: 12 },
+    titlePad: { paddingTop: 11, paddingBottom: 6 },
+    card: { paddingTop: 15, paddingBottom: 13, paddingHorizontal: 22 },
+    paperCard: {
+      margin: 8,
+      paddingTop: 15,
+      paddingBottom: 13,
+      paddingHorizontal: 24,
+    },
+    paperRule: 2,
+  },
+} as const;
+
+type PageProps = CardProps & { size: PdfSize };
+
+const Content = ({ size, ...props }: PageProps) =>
+  size === "a6" ? <WideCardContent {...props} /> : <CardContent {...props} />;
+
+function WoodPage({ wood, ...props }: PageProps & { wood: Buffer }) {
+  const l = layout[props.size];
   return (
-    <Page size="A5" style={s.page}>
+    <Page size={[W, pageHeight[props.size]]} style={s.page}>
       {/* eslint-disable-next-line jsx-a11y/alt-text */}
-      <Image src={{ data: wood, format: "jpg" }} style={s.fill} fixed />
-      <View style={{ flexGrow: 1, paddingHorizontal: 26, paddingBottom: 24 }}>
-        <View style={{ paddingTop: 26, paddingBottom: 14 }}>
-          <GoldTitle couple={shared.couple} />
+      <Image
+        src={{ data: wood, format: "jpg" }}
+        style={[s.fill, { height: pageHeight[props.size] }]}
+        fixed
+      />
+      <View style={{ flexGrow: 1, ...l.woodPad }}>
+        <View style={l.titlePad}>
+          <GoldTitle couple={props.shared.couple} size={l.title} />
         </View>
         <View style={{ flexGrow: 1, position: "relative" }}>
           <View style={s.underSheet} />
-          <View style={s.card}>
-            <Frame />
-            <CardContent inv={inv} qr={qr} shared={shared} />
+          <View style={[s.card, l.card]}>
+            <Frame size={props.size} />
+            <Content {...props} />
           </View>
         </View>
       </View>
@@ -422,37 +569,34 @@ function WoodPage({
   );
 }
 
-function PaperPage({
-  inv,
-  qr,
-  shared,
-}: {
-  inv: PrintInvitation;
-  qr: Buffer;
-  shared: Shared;
-}) {
+function PaperPage(props: PageProps) {
+  const l = layout[props.size];
   return (
-    <Page size="A5" style={s.page}>
-      <View
-        style={[s.card, { margin: 14, paddingTop: 30, paddingHorizontal: 34 }]}
-      >
-        <Frame />
-        <CoupleText couple={shared.couple} color={c.goldDeep} />
-        <Rule width={90} margin={8} />
-        <CardContent inv={inv} qr={qr} shared={shared} />
+    <Page size={[W, pageHeight[props.size]]} style={s.page}>
+      <View style={[s.card, l.paperCard]}>
+        <Frame size={props.size} />
+        <CoupleText
+          couple={props.shared.couple}
+          color={c.goldDeep}
+          size={l.title}
+        />
+        <Rule width={90} margin={l.paperRule} />
+        <Content {...props} />
       </View>
     </Page>
   );
 }
 
-/** One A5 page per invitation, in the given order. */
+/** One page (A5 or A6) per invitation, in the given order. */
 export async function renderInvitationsPdf(
   invitations: PrintInvitation[],
   options: {
     background: PdfBackground;
+    size: PdfSize;
     couple: string;
     weddingDate: string;
     rsvpDeadline: Date | null;
+    hotel: PrimaryHotel | null;
   },
 ): Promise<Buffer> {
   registerFonts();
@@ -476,6 +620,7 @@ export async function renderInvitationsPdf(
       ? formatDate(options.rsvpDeadline).replace(/ /g, "\u00a0")
       : null,
     domain: env.DOMAIN,
+    hotel: options.hotel,
   };
 
   return renderToBuffer(
@@ -492,9 +637,16 @@ export async function renderInvitationsPdf(
             qr={qrs[i]!}
             wood={wood}
             shared={shared}
+            size={options.size}
           />
         ) : (
-          <PaperPage key={inv.id} inv={inv} qr={qrs[i]!} shared={shared} />
+          <PaperPage
+            key={inv.id}
+            inv={inv}
+            qr={qrs[i]!}
+            shared={shared}
+            size={options.size}
+          />
         ),
       )}
     </Document>,

@@ -1,35 +1,44 @@
 import "server-only";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
+import { getPrimaryHotel } from "@/lib/accommodation";
 import {
   renderInvitationsPdf,
   type PdfBackground,
+  type PdfSize,
 } from "@/lib/pdf/invitation-pdf";
 import { loadPrintInvitations } from "./invitation-print";
 
-/** `?bg=paper` selects the light background; anything else is the wood one. */
-export const pdfBackground = (params: URLSearchParams): PdfBackground =>
-  params.get("bg") === "paper" ? "paper" : "wood";
+export type PdfOptions = { background: PdfBackground; size: PdfSize };
+
+/** `?bg=paper|wood&size=a5|a6`; unknown values fall back to wood and A5. */
+export const pdfOptions = (params: URLSearchParams): PdfOptions => ({
+  background: params.get("bg") === "paper" ? "paper" : "wood",
+  size: params.get("size") === "a6" ? "a6" : "a5",
+});
 
 /** The printable PDF for these invitations (in order), as a download. Caller checks admin. */
 export async function invitationsPdfResponse(
   ids: string[],
-  background: PdfBackground,
+  { background, size }: PdfOptions,
   fileName: string,
 ): Promise<Response> {
-  const [invitations, settings] = await Promise.all([
+  const [invitations, settings, hotel] = await Promise.all([
     loadPrintInvitations(ids),
     db.query.settings.findFirst({
       columns: { coupleNames: true, weddingDate: true, rsvpDeadline: true },
     }),
+    getPrimaryHotel(),
   ]);
   if (invitations.length === 0) return new Response(null, { status: 404 });
 
   const pdf = await renderInvitationsPdf(invitations, {
     background,
+    size,
     couple: settings?.coupleNames ?? pl.home.coupleFallback,
     weddingDate: settings?.weddingDate ?? new Date().toISOString().slice(0, 10),
     rsvpDeadline: settings?.rsvpDeadline ?? null,
+    hotel,
   });
 
   return new Response(new Uint8Array(pdf), {

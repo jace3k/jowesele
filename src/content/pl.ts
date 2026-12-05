@@ -73,6 +73,8 @@ export const pl = {
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
     invitedBody: "z radością zapraszamy na nasz ślub i wesele",
+    /** Label of the hotel line under the events (when the household needs one). */
+    hotelLabel: "Nocleg",
     /** The printed card (PDF from the admin panel); plural forms for households. */
     print: {
       rsvpBy: (date: string) => `Prosimy o potwierdzenie obecności do ${date}`,
@@ -81,6 +83,9 @@ export const pl = {
         many
           ? "Zeskanujcie kod aparatem telefonu. Znajdziecie tam też plan dnia, dojazd i noclegi."
           : "Zeskanuj kod aparatem telefonu. Znajdziesz tam też plan dnia, dojazd i noclegi.",
+      /** The small (A6) card's shorter line. */
+      scanShort: (many: boolean) =>
+        many ? "Zeskanujcie kod telefonem." : "Zeskanuj kod telefonem.",
       orCode: (many: boolean, domain: string) =>
         many
           ? `Albo wejdźcie na ${domain} i wpiszcie kod:`
@@ -337,11 +342,16 @@ export const pl = {
         menu: "PDF do druku",
         menuLabel: "Zaproszenia do druku (PDF)",
         hint: (n: number) =>
-          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} z listy poniżej, po jednym na stronie A5`,
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} z listy poniżej, jedno na stronę`,
+        sizes: {
+          a5: "A5 · 14,8 × 21 cm",
+          a6: "A6 · 14,8 × 10,5 cm, do koperty 16 × 11 cm",
+        },
         wood: "Z tłem z desek",
         paper: "Jasne tło (do drukarki domowej)",
-        singleWood: "PDF z tłem z desek",
-        singlePaper: "PDF na jasnym tle",
+        single: "Zaproszenie PDF",
+        item: (size: "a5" | "a6", bg: "wood" | "paper") =>
+          `${size.toUpperCase()}, ${bg === "wood" ? "tło z desek" : "jasne tło"}`,
       },
       qrTitle: "Kod QR zaproszenia",
       qrAlt: (name: string) => `Kod QR zaproszenia: ${name}`,

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -14,13 +15,18 @@ import { pl } from "@/content/pl";
 
 const t = pl.admin.invitations.pdf;
 
-/** Printable-PDF URL for one invitation; `bg` picks the background. */
-export const invitationPdfSrc = (id: string, bg: "wood" | "paper") =>
-  `/admin/zaproszenia/${id}/pdf?bg=${bg}`;
+export type PdfBg = "wood" | "paper";
+export type PdfSize = "a5" | "a6";
+export const PDF_SIZES: PdfSize[] = ["a5", "a6"];
+export const PDF_BGS: PdfBg[] = ["wood", "paper"];
+
+/** Printable-PDF URL for one invitation. */
+export const invitationPdfSrc = (id: string, size: PdfSize, bg: PdfBg) =>
+  `/admin/zaproszenia/${id}/pdf?size=${size}&bg=${bg}`;
 
 /**
  * Bulk printable PDF of the invitations the list currently shows (same
- * filters and order, passed as `search`), one A5 page each.
+ * filters and order, passed as `search`), one page each, A5 or A6.
  */
 export function InvitationsPdfMenu({
   search,
@@ -30,9 +36,10 @@ export function InvitationsPdfMenu({
   search: string;
   count: number;
 }) {
-  const href = (bg: "wood" | "paper") =>
+  const href = (size: PdfSize, bg: PdfBg) =>
     `/admin/zaproszenia/pdf?${new URLSearchParams([
       ...new URLSearchParams(search),
+      ["size", size],
       ["bg", bg],
     ])}`;
 
@@ -49,43 +56,54 @@ export function InvitationsPdfMenu({
           <ChevronDown aria-hidden className="opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-w-72">
+      <DropdownMenuContent align="end" className="max-w-80">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
           <span>{t.menuLabel}</span>
           <span className="text-xs font-normal text-muted-foreground">
             {t.hint(count)}
           </span>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {(["wood", "paper"] as const).map((bg) => (
-          <DropdownMenuItem key={bg} asChild className="min-h-11 md:min-h-8">
-            <a href={href(bg)} download>
-              <FileDown aria-hidden />
-              {t[bg]}
-            </a>
-          </DropdownMenuItem>
+        {PDF_SIZES.map((size) => (
+          <DropdownMenuGroup key={size}>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+              {t.sizes[size]}
+            </DropdownMenuLabel>
+            {PDF_BGS.map((bg) => (
+              <DropdownMenuItem
+                key={bg}
+                asChild
+                className="min-h-11 md:min-h-8"
+              >
+                <a href={href(size, bg)} download>
+                  <FileDown aria-hidden />
+                  {t[bg]}
+                </a>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-/** Single-invitation PDF downloads (edit page). */
+/** Single-invitation PDF downloads (edit page): one row per size. */
 export function InvitationPdfButtons({ id }: { id: string }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button asChild variant="outline" className="h-11 md:h-9">
-        <a href={invitationPdfSrc(id, "wood")} download>
-          <FileDown aria-hidden />
-          {t.singleWood}
-        </a>
-      </Button>
-      <Button asChild variant="outline" className="h-11 md:h-9">
-        <a href={invitationPdfSrc(id, "paper")} download>
-          <FileDown aria-hidden />
-          {t.singlePaper}
-        </a>
-      </Button>
+    <div className="flex flex-col gap-2">
+      {PDF_SIZES.map((size) => (
+        <div key={size} className="flex flex-wrap gap-2">
+          {PDF_BGS.map((bg) => (
+            <Button key={bg} asChild variant="outline" className="h-11 md:h-9">
+              <a href={invitationPdfSrc(id, size, bg)} download>
+                <FileDown aria-hidden />
+                {t.item(size, bg)}
+              </a>
+            </Button>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

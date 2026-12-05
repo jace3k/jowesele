@@ -17,12 +17,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { pl } from "@/content/pl";
 import { copyText } from "./copy-button";
 import { DeleteDialog, QrDialog, RegenerateDialog } from "./invitation-dialogs";
-import { invitationPdfSrc } from "./pdf-menu";
+import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
 
 const t = pl.admin.invitations;
 
@@ -87,14 +90,27 @@ export function InvitationRowActions({
             <QrCode aria-hidden />
             {t.showQr}
           </DropdownMenuItem>
-          {(["wood", "paper"] as const).map((bg) => (
-            <DropdownMenuItem key={bg} asChild className="min-h-11 md:min-h-8">
-              <a href={invitationPdfSrc(id, bg)} download>
-                <FileDown aria-hidden />
-                {bg === "wood" ? t.pdf.singleWood : t.pdf.singlePaper}
-              </a>
-            </DropdownMenuItem>
-          ))}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="min-h-11 gap-2 md:min-h-8">
+              <FileDown aria-hidden className="size-4 text-muted-foreground" />
+              {t.pdf.single}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="min-w-48">
+              {PDF_SIZES.flatMap((size) =>
+                PDF_BGS.map((bg) => (
+                  <DropdownMenuItem
+                    key={`${size}-${bg}`}
+                    asChild
+                    className="min-h-11 md:min-h-8"
+                  >
+                    <a href={invitationPdfSrc(id, size, bg)} download>
+                      {t.pdf.item(size, bg)}
+                    </a>
+                  </DropdownMenuItem>
+                )),
+              )}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="min-h-11 md:min-h-8"

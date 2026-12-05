@@ -9,6 +9,7 @@ import {
   RsvpProvider,
   type RsvpFormGuest,
 } from "@/components/invitation/rsvp-context";
+import { HotelLine } from "@/components/invitation/hotel-line";
 import { RsvpAnswer } from "@/components/invitation/rsvp-answer";
 import "@/components/invitation/invitation.css";
 import { pl } from "@/content/pl";
@@ -21,6 +22,7 @@ import {
   formatWeekday,
   warsawIsoDay,
 } from "@/lib/dates";
+import { getPrimaryHotel } from "@/lib/accommodation";
 import { getCurrentInvitation } from "@/lib/invitation-access";
 import { isRsvpOpen } from "@/lib/rsvp-deadline";
 
@@ -47,11 +49,12 @@ function splitNames(names: string): [string, string] | null {
  * under it.
  */
 export default async function Page() {
-  const [invitation, settings] = await Promise.all([
+  const [invitation, settings, hotel] = await Promise.all([
     getCurrentInvitation(),
     db.query.settings.findFirst({
       columns: { rsvpDeadline: true, coupleNames: true },
     }),
+    getPrimaryHotel(),
   ]);
   if (!invitation) redirect("/");
 
@@ -197,6 +200,7 @@ export default async function Page() {
                       </p>
                     </li>
                   ))}
+                  {hotel && <HotelLine hotel={hotel} />}
                 </ul>
 
                 <RsvpAnswer
