@@ -134,7 +134,7 @@ export function InvitationForm({
   toolbar,
 }: {
   invitationId?: string;
-  /** Extra actions shown in the page footer, left of the save button. */
+  /** Extra actions shown in the page header, left of the save button. */
   toolbar?: ReactNode;
   initial: InvitationFormValues;
   events: { id: string; name: string; when: string }[];
@@ -143,10 +143,10 @@ export function InvitationForm({
 }) {
   const router = useRouter();
   const uid = useId();
-  // The footer lives in AdminPage's full-width slot, outside this form's column.
-  const footerSlot = useSyncExternalStore(
+  // Save/delete render in the page header's actions slot, outside this form.
+  const actionsSlot = useSyncExternalStore(
     () => () => {},
-    () => document.getElementById("admin-page-footer"),
+    () => document.getElementById("admin-page-actions"),
     () => null,
   );
   const [values, setValues] = useState(() => ({
@@ -646,10 +646,9 @@ export function InvitationForm({
         </div>
       </Section>
 
-      {footerSlot &&
+      {actionsSlot &&
         createPortal(
-          <div className="flex flex-wrap items-center gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:px-8">
-            {toolbar}
+          <>
             <p
               role="status"
               className={cn(
@@ -667,16 +666,17 @@ export function InvitationForm({
               {status === "notFound" && f.notFound}
               {status === "failed" && pl.common.errorGeneric}
             </p>
+            {toolbar}
             <Button
               type="submit"
               form={`${uid}form`}
-              className="ml-auto h-11 min-w-40 md:h-9"
+              className="h-11 min-w-40 md:h-9"
               disabled={pending}
             >
               {pending ? f.saving : invitationId ? f.save : f.create}
             </Button>
-          </div>,
-          footerSlot,
+          </>,
+          actionsSlot,
         )}
     </form>
   );

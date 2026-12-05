@@ -35,15 +35,14 @@ export function AdminPage({
               <p className="max-w-prose text-muted-foreground">{description}</p>
             )}
           </div>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            {/* Pages portal their form actions (e.g. save) into this slot. */}
+            <div id="admin-page-actions" className="contents" />
+          </div>
         </div>
         {children}
       </div>
-      {/* Full-width sticky footer; pages portal their action bar into it. */}
-      <div
-        id="admin-page-footer"
-        className="sticky bottom-0 z-10 empty:hidden"
-      />
     </div>
   );
 }
