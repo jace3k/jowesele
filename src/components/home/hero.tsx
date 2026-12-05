@@ -1,7 +1,8 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
+import dworekHero from "@/assets/dworek-hero.webp";
 import { pl } from "@/content/pl";
 import { daysUntil, formatIsoDay } from "@/lib/dates";
-import { ManorIllustration } from "./manor-illustration";
 import "./hero.css";
 
 /** Inline entrance delay (seconds) consumed by hero.css. */
@@ -32,6 +33,21 @@ export function Hero({
 
   return (
     <section className="hm-hero relative isolate flex min-h-svh flex-col overflow-hidden text-dwor-ink">
+      {/* On phones the picture starts lower so the whole manor fits the width;
+          the sky colour fills the space above it. */}
+      <div className="absolute inset-x-0 top-[22svh] bottom-0 -z-10 sm:top-0">
+        <Image
+          src={dworekHero}
+          alt=""
+          fill
+          preload
+          placeholder="blur"
+          sizes="(max-width: 640px) 260vw, 100vw"
+          className="hm-photo-in object-cover object-bottom"
+        />
+        <div className="hm-wash absolute inset-0" />
+      </div>
+
       <div className="relative z-10 px-6 pt-[clamp(4.5rem,10svh,6.5rem)] text-center">
         <p
           className="hm-in text-sm font-semibold tracking-[0.3em] text-dwor-moss uppercase sm:text-base"
@@ -69,10 +85,6 @@ export function Hero({
         >
           {countdownText(daysUntil(weddingDate))}
         </p>
-      </div>
-
-      <div className="relative -mt-8 flex flex-1 flex-col justify-end">
-        <ManorIllustration className="hm-scene hm-scene-in block w-full" />
       </div>
     </section>
   );

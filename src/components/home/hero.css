@@ -1,32 +1,47 @@
 /*
- * Landing hero: a light sky behind the manor illustration and three gentle
- * motions: the text fades up, the scene fades in, the clouds drift. All are
- * off under prefers-reduced-motion (the resting state is the final state).
+ * Landing hero: the manor painting fills the hero; the text sits on its sky.
+ * Two gentle motions: the text fades up and the picture fades in while
+ * settling from a slight zoom. Both are off under prefers-reduced-motion.
  */
 
+/* Sky colour sampled from the top of the picture, for seamless blending. */
 .hm-hero {
-  background: linear-gradient(to bottom, #dceef4 0%, #eef6f1 45%, #f6f6ea 100%);
+  --hm-sky: 200 227 243;
+  background: rgb(var(--hm-sky));
 }
 
-/* Scene height: fills the screen under the text without cropping the manor. */
-.hm-scene {
-  height: max(22rem, min(56.25vw, calc(100svh - 17rem)));
+/*
+ * Phones: only blends the picture's top edge into the plain sky above it.
+ * Wider screens: the text overlaps treetops, so the wash reaches further down.
+ */
+.hm-wash {
+  background:
+    linear-gradient(to bottom, transparent 82%, var(--color-background)),
+    linear-gradient(
+      to bottom,
+      rgb(var(--hm-sky)) 0%,
+      rgb(var(--hm-sky) / 0) 18%
+    );
+}
+@media (width >= 40rem) {
+  .hm-wash {
+    background:
+      linear-gradient(to bottom, transparent 85%, var(--color-background)),
+      linear-gradient(
+        to bottom,
+        rgb(var(--hm-sky)) 0%,
+        rgb(var(--hm-sky) / 0.75) 30%,
+        rgb(var(--hm-sky) / 0) 58%
+      );
+  }
 }
 
 .hm-in {
   animation: hm-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
 }
 
-.hm-scene-in {
-  animation: hm-scene-in 1.6s ease-out 0.2s both;
-}
-
-.hm-cloud {
-  animation: hm-drift 26s ease-in-out infinite alternate;
-}
-.hm-cloud-slow {
-  animation-duration: 34s;
-  animation-direction: alternate-reverse;
+.hm-photo-in {
+  animation: hm-photo-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes hm-in {
@@ -36,23 +51,16 @@
   }
 }
 
-@keyframes hm-scene-in {
+@keyframes hm-photo-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-@keyframes hm-drift {
-  to {
-    transform: translateX(60px);
+    transform: scale(1.04);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hm-in,
-  .hm-scene-in,
-  .hm-cloud {
+  .hm-photo-in {
     animation: none;
   }
 }
