@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { pl } from "@/content/pl";
-import { invitationScript, invitationSerif } from "./fonts";
+import { invitationSerif, invitationWestern } from "./fonts";
 import { Reveal } from "./reveal";
 import { useRsvp, type Diet } from "./rsvp-context";
 
@@ -100,9 +100,9 @@ export function GuestDietTiles() {
       >
         <DialogContent
           showCloseButton={false}
-          className={`${invitationSerif.variable} ${invitationScript.variable} inv-dialog inv-sheet`}
+          className={`${invitationSerif.variable} ${invitationWestern.variable} inv-dialog inv-sheet`}
         >
-          <DialogTitle className="inv-script text-center text-[2.1rem] leading-tight font-normal">
+          <DialogTitle className="inv-western text-center text-[1.6rem] leading-tight font-normal">
             {editing && pl.invitation.dietTitle(editing.name)}
           </DialogTitle>
           <DialogDescription className="sr-only">

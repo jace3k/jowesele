@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 import {
-  invitationScript,
   invitationSerif,
+  invitationWestern,
 } from "@/components/invitation/fonts";
 import {
   RsvpProvider,
@@ -31,16 +31,17 @@ const requestTime = () => new Date();
 /** Inline entrance delay (seconds) consumed by invitation.css. */
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
-/** "Ola i Jacek" → "O & J" for the card's monogram. */
-const monogram = (names: string) =>
-  names
-    .split(/\s+i\s+|\s*&\s*/)
-    .map((n) => n.trim()[0])
-    .filter(Boolean)
-    .join(" & ");
+/** Splits "Ola i Jacek" into both names; null if the format differs. */
+function splitNames(names: string): [string, string] | null {
+  const parts = names.trim().split(/\s+i\s+/);
+  return parts.length === 2 && parts[0] && parts[1]
+    ? [parts[0], parts[1]]
+    : null;
+}
 
 /**
- * The household's invitation card: date, times and places first, then a
+ * The household's invitation: the couple's names in gold letters on old
+ * boards, then a card with date, times and places first, then a
  * yes/no answer; after "yes" the guests' diets and a household note unfold
  * under it.
  */
@@ -56,6 +57,7 @@ export default async function Page() {
   const deadline = settings?.rsvpDeadline ?? null;
   const open = isRsvpOpen(deadline, requestTime());
   const coupleNames = settings?.coupleNames ?? pl.home.coupleFallback;
+  const couple = splitNames(coupleNames);
   const names = invitation.guests.map((g) =>
     [g.firstName, g.lastName].filter(Boolean).join(" "),
   );
@@ -81,7 +83,7 @@ export default async function Page() {
 
   return (
     <div
-      className={`${invitationSerif.variable} ${invitationScript.variable} inv-root text-dwor-ink`}
+      className={`${invitationSerif.variable} ${invitationWestern.variable} inv-root text-dwor-ink`}
     >
       <RsvpProvider
         open={open}
@@ -104,31 +106,36 @@ export default async function Page() {
             : null
         }
       >
-        <div className="mx-auto w-full max-w-lg px-4 pt-6 pb-16 sm:px-5 sm:pt-12">
+        <div className="mx-auto w-full max-w-lg px-4 pt-[4.5rem] pb-16 sm:px-5 sm:pt-16">
+          <h1
+            id="inv-couple"
+            className="inv-gold mb-6 text-center text-[clamp(2.1rem,10.5vw,4rem)] leading-[1.05] text-balance uppercase sm:mb-8"
+          >
+            {couple ? (
+              <>
+                {couple[0]}
+                <span className="mx-[0.25em] text-[0.6em]">i</span>
+                {couple[1]}
+              </>
+            ) : (
+              coupleNames
+            )}
+          </h1>
+
           <div className="inv-stack">
             <article
               className="inv-card inv-sheet"
               aria-labelledby="inv-couple"
             >
               <div className="inv-card-in" style={delay(0.35)}>
-                <div className="inv-monogram" aria-hidden="true">
-                  {monogram(coupleNames)}
-                </div>
-                <p className="mt-4 text-lg text-balance italic sm:text-xl">
+                <p className="text-lg text-balance italic sm:text-xl">
                   {invitation.salutation}
                 </p>
                 <p className="mt-1 text-[0.8rem] font-medium tracking-[0.22em] text-dwor-moss uppercase sm:text-sm">
                   {pl.invitation.invitedBody}
                 </p>
 
-                <h1
-                  id="inv-couple"
-                  className="inv-script mt-3 text-[clamp(2.9rem,13vw,4.25rem)] leading-[1.05]"
-                >
-                  {coupleNames}
-                </h1>
-
-                <div className="inv-rule mx-auto my-3.5" aria-hidden="true">
+                <div className="inv-rule mx-auto my-4" aria-hidden="true">
                   <span />
                 </div>
 
@@ -137,7 +144,7 @@ export default async function Page() {
                     <span className="block text-[0.8rem] font-medium tracking-[0.22em] text-dwor-moss uppercase sm:text-sm">
                       {formatWeekday(first.startsAt)}
                     </span>
-                    <span className="mt-1 block text-[1.85rem] font-medium sm:text-4xl">
+                    <span className="inv-western mt-1.5 block text-[1.6rem] sm:text-3xl">
                       {formatDate(first.startsAt)}
                     </span>
                   </p>
