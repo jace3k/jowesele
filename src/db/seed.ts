@@ -47,21 +47,32 @@ async function main() {
     tableQrToken: generateToken(),
   });
 
-  const [wedding, poprawiny] = await db
+  const [ceremony, reception, poprawiny] = await db
     .insert(events)
     .values([
       {
-        slug: "slub-i-wesele",
-        name: "Ślub i wesele",
+        slug: "slub",
+        name: "Ceremonia ślubna",
         startsAt: at(weddingDate, "15:00"),
-        endsAt: at(nextDay(weddingDate), "04:00"),
+        endsAt: at(weddingDate, "16:00"),
         venueName: "Kościół św. Anny",
         address: "ul. Krakowskie Przedmieście 68, 00-322 Warszawa",
         lat: 52.2464,
         lng: 21.0145,
-        description:
-          "Ceremonia o 15:00, potem przejazd na wesele do Dworu pod Lipami (ul. Lipowa 12, Piaseczno).",
+        description: "Prosimy o przybycie 15 minut wcześniej.",
         sortOrder: 1,
+      },
+      {
+        slug: "wesele",
+        name: "Przyjęcie weselne",
+        startsAt: at(weddingDate, "17:00"),
+        endsAt: at(nextDay(weddingDate), "04:00"),
+        venueName: "Dwór pod Lipami",
+        address: "ul. Lipowa 12, 05-500 Piaseczno",
+        lat: 52.0811,
+        lng: 21.0237,
+        description: "Parking dla gości na terenie dworu.",
+        sortOrder: 2,
       },
       {
         slug: "poprawiny",
@@ -73,45 +84,46 @@ async function main() {
         lat: 52.0811,
         lng: 21.0237,
         description: "Grill i luźna atmosfera. Strój dowolny.",
-        sortOrder: 2,
+        sortOrder: 3,
       },
     ])
     .returning();
-  if (!wedding || !poprawiny) throw new Error("event seed failed");
+  if (!ceremony || !reception || !poprawiny)
+    throw new Error("event seed failed");
 
   await db.insert(scheduleItems).values([
     {
-      eventId: wedding.id,
+      eventId: ceremony.id,
       time: "15:00",
       title: "Ceremonia ślubna",
       sortOrder: 1,
     },
     {
-      eventId: wedding.id,
+      eventId: ceremony.id,
       time: "16:00",
       title: "Życzenia przed kościołem",
       sortOrder: 2,
     },
     {
-      eventId: wedding.id,
+      eventId: reception.id,
       time: "17:00",
       title: "Powitanie chlebem i solą",
       sortOrder: 1,
     },
-    { eventId: wedding.id, time: "17:30", title: "Obiad", sortOrder: 2 },
+    { eventId: reception.id, time: "17:30", title: "Obiad", sortOrder: 2 },
     {
-      eventId: wedding.id,
+      eventId: reception.id,
       time: "19:00",
       title: "Pierwszy taniec",
       sortOrder: 3,
     },
     {
-      eventId: wedding.id,
+      eventId: reception.id,
       time: "21:00",
       title: "Tort weselny",
       sortOrder: 4,
     },
-    { eventId: wedding.id, time: "00:00", title: "Oczepiny", sortOrder: 5 },
+    { eventId: reception.id, time: "00:00", title: "Oczepiny", sortOrder: 5 },
     {
       eventId: poprawiny.id,
       time: "14:00",
@@ -208,7 +220,7 @@ async function main() {
       })),
     );
 
-    const invited = [wedding, ...(h.poprawiny ? [poprawiny] : [])];
+    const invited = [ceremony, reception, ...(h.poprawiny ? [poprawiny] : [])];
     await db
       .insert(invitationEvents)
       .values(invited.map((e) => ({ invitationId: inv.id, eventId: e.id })));

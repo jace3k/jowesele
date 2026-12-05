@@ -65,6 +65,15 @@ export const plusOneSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().max(80).default(""),
   diet: dietSchema,
+  /** The companion's own answer per event; omitted = same as the guests. */
+  events: z
+    .array(
+      z.object({
+        eventId: z.uuid(),
+        status: z.enum(["attending", "declined"]),
+      }),
+    )
+    .optional(),
 });
 
 export const rsvpSubmissionSchema = z.object({

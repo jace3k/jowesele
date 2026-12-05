@@ -325,31 +325,36 @@
   padding: 1rem 0.75rem 0.85rem;
   border: 1px solid rgb(29 59 49 / 0.2);
   border-radius: 0.9rem;
-  background: rgb(255 255 255 / 0.6);
-  box-shadow: 0 1px 2px rgb(70 55 30 / 0.06);
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 2px 0 rgb(29 59 49 / 0.12),
+    0 3px 8px -4px rgb(70 55 30 / 0.3);
   cursor: pointer;
   transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    translate 0.25s ease;
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s ease;
 }
 .inv-tile:hover {
-  border-color: rgb(29 59 49 / 0.45);
-  box-shadow: 0 6px 14px -8px rgb(70 55 30 / 0.35);
-  translate: 0 -1px;
+  border-color: var(--color-dwor-forest);
+  background: #fff;
+  box-shadow:
+    0 3px 0 rgb(29 59 49 / 0.18),
+    0 10px 18px -8px rgb(70 55 30 / 0.45);
+  translate: 0 -2px;
+}
+.inv-tile:active {
+  translate: 0 1px;
+  box-shadow: 0 1px 0 rgb(29 59 49 / 0.12);
+}
+.inv-tile:hover .inv-status-icon:not([data-off]) {
+  background: rgb(26 70 61 / 0.16);
 }
 .inv-tile:focus-visible,
 .inv-diet-option:focus-visible {
   outline: 2px solid var(--color-dwor-moss);
   outline-offset: 2px;
-}
-.inv-tile-edit {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  width: 0.95rem;
-  height: 0.95rem;
-  color: rgb(29 59 49 / 0.5);
 }
 .inv-tile-icon {
   display: grid;
@@ -531,22 +536,22 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   margin-top: 0.4rem;
 }
 .inv-status-icon {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.1rem;
+  width: 1.9rem;
   aspect-ratio: 1;
   border-radius: 50%;
   background: rgb(26 70 61 / 0.09);
   color: var(--color-dwor-forest);
 }
 .inv-status-icon > svg:first-child {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
   stroke-width: 1.75;
   animation: inv-icon-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }

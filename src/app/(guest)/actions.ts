@@ -105,6 +105,19 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
   if (plusOne && !invitation.allowPlusOne) {
     return { ok: false, error: "invalid" };
   }
+  // The companion's own answers, if sent, must cover exactly the invited events.
+  const plusOneStatus = new Map<string, "attending" | "declined">();
+  if (plusOne?.events) {
+    const ids = plusOne.events.map((e) => e.eventId);
+    if (
+      ids.length !== eventIds.size ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => !eventIds.has(id))
+    ) {
+      return { ok: false, error: "invalid" };
+    }
+    for (const e of plusOne.events) plusOneStatus.set(e.eventId, e.status);
+  }
 
   const now = new Date();
   const { logistics } = data;
@@ -160,7 +173,9 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
         plusOneId = row!.id;
       }
       for (const e of invitation.events) {
-        const status = attendedEventIds.has(e.id) ? "attending" : "declined";
+        const status =
+          plusOneStatus.get(e.id) ??
+          (attendedEventIds.has(e.id) ? "attending" : "declined");
         await tx
           .insert(rsvpResponses)
           .values({ guestId: plusOneId, eventId: e.id, status })

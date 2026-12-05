@@ -95,7 +95,12 @@ export const pl = {
     dietOtherHint: "Napisz nam o niej w uwagach",
     changeGuest: (name: string) => `Zmień ustawienia: ${name}`,
     wizard: {
-      steps: { diet: "Dieta", events: "Wydarzenia", hotel: "Nocleg" },
+      steps: {
+        name: "Osoba",
+        diet: "Dieta",
+        events: "Wydarzenia",
+        hotel: "Nocleg",
+      },
       stepsLabel: "Kroki",
       back: "Wstecz",
       next: "Dalej",

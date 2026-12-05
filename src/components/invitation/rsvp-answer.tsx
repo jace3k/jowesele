@@ -26,7 +26,7 @@ const answerAll = (
  * whenever anyone attends anything.
  */
 export function RsvpAnswer({ deadline }: { deadline: string | null }) {
-  const { open, events, guests, pending, message, save } = useRsvp();
+  const { open, events, guests, plusOne, pending, message, save } = useRsvp();
   // Bumped on every "yes" to replay the spark animation.
   const [burst, setBurst] = useState(0);
   const tilesRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,13 @@ export function RsvpAnswer({ deadline }: { deadline: string | null }) {
       "answer",
       status === "declined"
         ? { guests: answered, plusOne: null }
-        : { guests: answered },
+        : {
+            guests: answered,
+            plusOne: plusOne && {
+              ...plusOne,
+              answers: Object.fromEntries(events.map((e) => [e.id, status])),
+            },
+          },
     );
   }
 

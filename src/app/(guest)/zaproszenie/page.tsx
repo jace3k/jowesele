@@ -98,6 +98,17 @@ export default async function Page() {
                 firstName: companion.firstName,
                 lastName: companion.lastName,
                 diet: companion.preferences?.diet ?? "standard",
+                answers: Object.fromEntries(
+                  invitation.events.map((e) => {
+                    const status = companion.rsvps.find(
+                      (r) => r.eventId === e.id,
+                    )?.status;
+                    return [
+                      e.id,
+                      status === "pending" ? null : (status ?? null),
+                    ];
+                  }),
+                ),
               }
             : null
         }

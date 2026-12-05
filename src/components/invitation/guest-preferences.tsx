@@ -12,14 +12,15 @@ import {
   Drumstick,
   House,
   Hotel,
-  Pencil,
+  User,
   Sprout,
+  Sun,
   UserPlus,
   Utensils,
   WheatOff,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +30,12 @@ import {
 import { pl } from "@/content/pl";
 import { invitationSerif, invitationWestern } from "./fonts";
 import { Reveal } from "./reveal";
-import { useRsvp, type Diet, type RsvpFormGuest } from "./rsvp-context";
+import {
+  useRsvp,
+  type Diet,
+  type RsvpFormGuest,
+  type Status,
+} from "./rsvp-context";
 
 const DIET_ICONS: Record<Diet, LucideIcon> = {
   standard: Drumstick,
@@ -95,15 +101,16 @@ function DietOptions({
   );
 }
 
-type Step = "diet" | "events" | "hotel";
+type Step = "name" | "diet" | "events" | "hotel";
 const STEPS: { id: Step; Icon: LucideIcon }[] = [
+  { id: "name", Icon: User },
   { id: "diet", Icon: Utensils },
   { id: "events", Icon: CalendarCheck },
   { id: "hotel", Icon: BedDouble },
 ];
 
-/** One icon per event, in order (the couple configures two). */
-const EVENT_ICONS: LucideIcon[] = [Church, PartyPopper, CalendarCheck];
+/** One icon per event, in order: ceremony, party, poprawiny. */
+const EVENT_ICONS: LucideIcon[] = [Church, PartyPopper, Sun];
 
 /** A tile icon that is struck through (and dimmed) when its option is off. */
 function StatusIcon({
@@ -165,57 +172,69 @@ function ChoiceRow({
   );
 }
 
+/** What the wizard edits: one person's diet and event answers. */
+type Subject = {
+  title: string;
+  diet: Diet;
+  answers: Record<string, Status | null>;
+  /** Return false when the change was refused (the wizard shows `nameStep`). */
+  onDiet: (diet: Diet) => boolean | void;
+  onAnswers: (answers: Record<string, Status | null>) => boolean | void;
+  /** The last attended event can't be switched off (that would be "no"). */
+  protectLast: boolean;
+  /** Where hotel changes and errors are reported. */
+  source: "guest" | "plusOne";
+  /** An extra first step (the companion's name). */
+  nameStep?: ReactNode;
+};
+
 /**
- * One guest's settings as a three-step wizard (diet, events, hotel). The
- * steps are tabs, so the guest can jump between them freely; every choice is
- * saved right away.
+ * One person's settings as a wizard (diet, events, hotel; the companion
+ * also gets a first "name" step). The steps are tabs, so the guest can jump
+ * between them freely; every choice is saved right away.
  */
-function GuestWizard({
-  guestId,
+function SubjectWizard({
+  subject,
   onClose,
 }: {
-  guestId: string;
+  subject: Subject;
   onClose: () => void;
 }) {
   const { events, guests, logistics, message, save } = useRsvp();
-  const [step, setStep] = useState<Step>("diet");
+  const steps = STEPS.filter((s) => s.id !== "name" || subject.nameStep);
+  const [step, setStep] = useState<Step>(steps[0]!.id);
   const [lastHint, setLastHint] = useState(false);
-  const guest = guests.find((g) => g.id === guestId);
-  if (!guest) return null;
-  const index = STEPS.findIndex((s) => s.id === step);
+  const index = steps.findIndex((s) => s.id === step);
   const t = pl.invitation.wizard;
+  const { answers, diet, source } = subject;
 
-  function patchGuest(patch: Partial<RsvpFormGuest>) {
-    save("guest", {
-      guests: guests.map((g) => (g.id === guestId ? { ...g, ...patch } : g)),
-    });
-  }
-
-  const attending = events.filter((e) => guest.answers[e.id] === "attending");
-  // The last attended event can't be switched off here: that is "no".
-  const othersAttend = guests.some(
-    (g) =>
-      g.id !== guestId && events.some((e) => g.answers[e.id] === "attending"),
-  );
+  const attending = events.filter((e) => answers[e.id] === "attending");
 
   function toggleEvent(eventId: string) {
-    const on = guest!.answers[eventId] === "attending";
-    if (on && attending.length === 1 && !othersAttend) {
+    const on = answers[eventId] === "attending";
+    if (on && attending.length === 1 && subject.protectLast) {
       setLastHint(true);
       return;
     }
     setLastHint(false);
-    patchGuest({
-      answers: { ...guest!.answers, [eventId]: on ? "declined" : "attending" },
+    const ok = subject.onAnswers({
+      ...answers,
+      [eventId]: on ? "declined" : "attending",
     });
+    if (ok === false) setStep("name");
   }
 
-  const error = message?.source === "guest" && message.kind === "error";
+  function setHotel(needsAccommodation: boolean) {
+    if (needsAccommodation === logistics.needsAccommodation) return;
+    save(source, { logistics: { ...logistics, needsAccommodation } });
+  }
+
+  const error = message?.source === source && message.kind === "error";
 
   return (
     <>
       <DialogTitle className="inv-western text-center text-[1.6rem] leading-tight font-normal">
-        {guest.name}
+        {subject.title}
       </DialogTitle>
       <DialogDescription className="sr-only">
         {pl.invitation.tilesHint}
@@ -224,9 +243,9 @@ function GuestWizard({
       <div
         role="tablist"
         aria-label={t.stepsLabel}
-        className="grid grid-cols-3 gap-1.5"
+        className={`grid gap-1.5 ${steps.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}
       >
-        {STEPS.map(({ id, Icon }) => (
+        {steps.map(({ id, Icon }) => (
           <button
             key={id}
             type="button"
@@ -249,10 +268,15 @@ function GuestWizard({
         aria-labelledby={`wiz-tab-${step}`}
         className="grid min-h-[17rem] content-start gap-2"
       >
+        {step === "name" && subject.nameStep}
+
         {step === "diet" && (
           <DietOptions
-            value={guest.diet}
-            onSelect={(diet) => diet !== guest.diet && patchGuest({ diet })}
+            value={diet}
+            onSelect={(d) => {
+              if (d === diet) return;
+              if (subject.onDiet(d) === false) setStep("name");
+            }}
             compact
           />
         )}
@@ -260,13 +284,13 @@ function GuestWizard({
         {step === "events" && (
           <>
             <p className="text-center text-base text-dwor-ink/75 italic">
-              {t.eventsLead(guest.name)}
+              {t.eventsLead(subject.title)}
             </p>
-            {events.map((e) => (
+            {events.map((e, i) => (
               <ChoiceRow
                 key={e.id}
-                selected={guest.answers[e.id] === "attending"}
-                Icon={CalendarCheck}
+                selected={answers[e.id] === "attending"}
+                Icon={EVENT_ICONS[i] ?? CalendarCheck}
                 label={e.name}
                 sub={e.when}
                 onClick={() => toggleEvent(e.id)}
@@ -295,23 +319,13 @@ function GuestWizard({
               selected={logistics.needsAccommodation}
               Icon={Hotel}
               label={t.hotelYes}
-              onClick={() =>
-                !logistics.needsAccommodation &&
-                save("guest", {
-                  logistics: { ...logistics, needsAccommodation: true },
-                })
-              }
+              onClick={() => setHotel(true)}
             />
             <ChoiceRow
               selected={!logistics.needsAccommodation}
               Icon={House}
               label={t.hotelNo}
-              onClick={() =>
-                logistics.needsAccommodation &&
-                save("guest", {
-                  logistics: { ...logistics, needsAccommodation: false },
-                })
-              }
+              onClick={() => setHotel(false)}
             />
           </>
         )}
@@ -326,17 +340,17 @@ function GuestWizard({
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => setStep(STEPS[index - 1]!.id)}
+          onClick={() => setStep(steps[index - 1]!.id)}
           className={`inv-wiz-nav ${index === 0 ? "invisible" : ""}`}
           disabled={index === 0}
         >
           <ChevronLeft aria-hidden="true" />
           {t.back}
         </button>
-        {index < STEPS.length - 1 ? (
+        {index < steps.length - 1 ? (
           <button
             type="button"
-            onClick={() => setStep(STEPS[index + 1]!.id)}
+            onClick={() => setStep(steps[index + 1]!.id)}
             className="inv-wiz-nav"
           >
             {t.next}
@@ -352,193 +366,98 @@ function GuestWizard({
   );
 }
 
-/**
- * After "yes": one tile per guest summarising diet, events and hotel;
- * tapping a tile opens the wizard to change any of them. When the invitation
- * allows a companion, one more tile adds (or edits) them.
- */
-export function GuestDietTiles() {
-  const { events, guests, logistics, plusOne, allowPlusOne, message } =
-    useRsvp();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [plusOneOpen, setPlusOneOpen] = useState(false);
-  const tiles = guests.length + (allowPlusOne ? 1 : 0);
-  const t = pl.invitation.wizard;
+function GuestWizard({
+  guestId,
+  onClose,
+}: {
+  guestId: string;
+  onClose: () => void;
+}) {
+  const { events, guests, save } = useRsvp();
+  const guest = guests.find((g) => g.id === guestId);
+  if (!guest) return null;
 
-  const error =
-    message && message.source === "plusOne" && message.kind === "error"
-      ? message
-      : null;
-  const plusOneName = plusOne
-    ? [plusOne.firstName, plusOne.lastName].filter(Boolean).join(" ")
-    : "";
-  const PlusOneIcon = plusOne ? DIET_ICONS[plusOne.diet] : UserPlus;
+  function patch(p: Partial<RsvpFormGuest>) {
+    save("guest", {
+      guests: guests.map((g) => (g.id === guestId ? { ...g, ...p } : g)),
+    });
+  }
+  const othersAttend = guests.some(
+    (g) =>
+      g.id !== guestId && events.some((e) => g.answers[e.id] === "attending"),
+  );
 
   return (
-    <div className="mt-5">
-      <p className="text-sm text-dwor-ink/70 italic">
-        {pl.invitation.tilesHint}
-      </p>
-      <ul
-        className={`mt-2.5 grid gap-2.5 ${tiles > 1 ? "grid-cols-2" : "mx-auto max-w-[16rem] grid-cols-1"}`}
-      >
-        {guests.map((g) => {
-          const DietIcon = DIET_ICONS[g.diet];
-          return (
-            <li key={g.id}>
-              <button
-                type="button"
-                onClick={() => setEditingId(g.id)}
-                aria-label={pl.invitation.changeGuest(g.name)}
-                className="inv-tile"
-              >
-                <Pencil className="inv-tile-edit" aria-hidden="true" />
-                <span className="text-lg leading-tight font-medium text-balance">
-                  {g.name}
-                </span>
-                <span className="inv-tile-icons">
-                  <StatusIcon
-                    key={g.diet}
-                    Icon={DietIcon}
-                    label={pl.invitation.diets[g.diet]}
-                  />
-                  {events.map((e, i) => (
-                    <StatusIcon
-                      key={e.id}
-                      Icon={EVENT_ICONS[i] ?? CalendarCheck}
-                      off={g.answers[e.id] !== "attending"}
-                      label={`${e.name}: ${g.answers[e.id] === "attending" ? t.yes : t.no}`}
-                    />
-                  ))}
-                  <StatusIcon
-                    Icon={BedDouble}
-                    off={!logistics.needsAccommodation}
-                    label={
-                      logistics.needsAccommodation
-                        ? t.hotelTileYes
-                        : t.hotelTileNo
-                    }
-                  />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-        {allowPlusOne && (
-          <li>
-            <button
-              type="button"
-              onClick={() => setPlusOneOpen(true)}
-              className="inv-tile"
-              data-add={plusOne ? undefined : true}
-            >
-              {plusOne && (
-                <Pencil className="inv-tile-edit" aria-hidden="true" />
-              )}
-              <span className="inv-tile-icon" aria-hidden="true">
-                <PlusOneIcon key={plusOne?.diet ?? "add"} />
-              </span>
-              {plusOne ? (
-                <>
-                  <span className="text-lg leading-tight font-medium text-balance">
-                    {plusOneName}
-                  </span>
-                  <span className="text-sm text-dwor-ink/70">
-                    {pl.invitation.diets[plusOne.diet]}
-                  </span>
-                  <span className="text-xs tracking-[0.15em] text-dwor-moss uppercase">
-                    {pl.invitation.plusOne.badge}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-lg leading-tight font-medium text-balance">
-                    {pl.invitation.plusOne.title}
-                  </span>
-                  <span className="text-sm text-balance text-dwor-ink/70">
-                    {pl.invitation.plusOne.addHint}
-                  </span>
-                </>
-              )}
-            </button>
-          </li>
-        )}
-      </ul>
-      {error && (
-        <p role="alert" className="mt-2 text-base font-medium text-[#8a1c12]">
-          {error.text}
-        </p>
-      )}
-
-      <Dialog
-        open={editingId !== null}
-        onOpenChange={(o) => !o && setEditingId(null)}
-      >
-        <DialogContent showCloseButton={false} className={dialogClass}>
-          {editingId && (
-            <GuestWizard
-              key={editingId}
-              guestId={editingId}
-              onClose={() => setEditingId(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {allowPlusOne && (
-        <Dialog open={plusOneOpen} onOpenChange={setPlusOneOpen}>
-          <DialogContent showCloseButton={false} className={dialogClass}>
-            {plusOneOpen && (
-              <PlusOneForm
-                many={guests.length > 1}
-                onDone={() => setPlusOneOpen(false)}
-              />
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
-    </div>
+    <SubjectWizard
+      onClose={onClose}
+      subject={{
+        title: guest.name,
+        diet: guest.diet,
+        answers: guest.answers,
+        onDiet: (diet) => patch({ diet }),
+        onAnswers: (answers) => patch({ answers }),
+        protectLast: !othersAttend,
+        source: "guest",
+      }}
+    />
   );
 }
 
 /**
- * The companion's name and diet. Saving creates or updates them; the
- * second button removes them ("coming without a companion").
+ * The companion: a name step first, then the same steps as a guest. Nothing
+ * is saved until a first name is given; after that every change saves.
  */
-function PlusOneForm({ many, onDone }: { many: boolean; onDone: () => void }) {
-  const { plusOne, save } = useRsvp();
+function PlusOneWizard({ onClose }: { onClose: () => void }) {
+  const { events, guests, plusOne, save } = useRsvp();
+  const t = pl.invitation.plusOne;
+  const many = guests.length > 1;
   const [firstName, setFirstName] = useState(plusOne?.firstName ?? "");
   const [lastName, setLastName] = useState(plusOne?.lastName ?? "");
   const [diet, setDiet] = useState<Diet>(plusOne?.diet ?? "standard");
+  // A new companion starts with the events the guests attend.
+  const [answers, setAnswers] = useState<Record<string, Status | null>>(
+    () =>
+      plusOne?.answers ??
+      Object.fromEntries(
+        events.map((e) => [
+          e.id,
+          guests.some((g) => g.answers[e.id] === "attending")
+            ? "attending"
+            : "declined",
+        ]),
+      ),
+  );
   const [error, setError] = useState(false);
-  const t = pl.invitation.plusOne;
 
-  return (
+  function commit(next: {
+    diet: Diet;
+    answers: Record<string, Status | null>;
+  }) {
+    if (!firstName.trim()) {
+      setError(true);
+      return false;
+    }
+    save("plusOne", {
+      plusOne: {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        ...next,
+      },
+    });
+  }
+
+  const nameStep = (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (!firstName.trim()) {
-          setError(true);
-          return;
-        }
-        save("plusOne", {
-          plusOne: {
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
-            diet,
-          },
-        });
-        onDone();
+        if (commit({ diet, answers }) !== false) onClose();
       }}
-      className="grid gap-4"
+      className="grid gap-3"
     >
-      <DialogTitle className="inv-western text-center text-[1.6rem] leading-tight font-normal">
-        {t.title}
-      </DialogTitle>
-      <DialogDescription className="-mt-2 text-center text-base text-dwor-ink/75 italic">
+      <p className="text-center text-base text-dwor-ink/75 italic">
         {t.lead(many)}
-      </DialogDescription>
+      </p>
       <div>
         <label htmlFor="p1-first" className="text-base font-medium">
           {t.firstName}
@@ -579,32 +498,213 @@ function PlusOneForm({ many, onDone }: { many: boolean; onDone: () => void }) {
           className={field}
         />
       </div>
-      <div>
-        <p className="mb-1.5 text-base font-medium">{pl.rsvp.diet}</p>
-        <DietOptions value={diet} onSelect={setDiet} compact />
-      </div>
       <div className="grid gap-1 text-center">
         <button type="submit" className="inv-save">
           {t.save}
         </button>
-        {plusOne ? (
+        {plusOne && (
           <button
             type="button"
             onClick={() => {
               save("plusOne", { plusOne: null });
-              onDone();
+              onClose();
             }}
             className={closeLink}
           >
             {t.remove(many)}
           </button>
-        ) : (
-          <button type="button" onClick={onDone} className={closeLink}>
-            {pl.common.close}
-          </button>
         )}
       </div>
     </form>
+  );
+
+  return (
+    <SubjectWizard
+      onClose={onClose}
+      subject={{
+        title: t.title,
+        diet,
+        answers,
+        onDiet: (d) => {
+          setDiet(d);
+          return commit({ diet: d, answers });
+        },
+        onAnswers: (a) => {
+          setAnswers(a);
+          return commit({ diet, answers: a });
+        },
+        protectLast: false,
+        source: "plusOne",
+        nameStep,
+      }}
+    />
+  );
+}
+
+/**
+ * After "yes": one tile per guest summarising diet, events and hotel;
+ * tapping a tile opens the wizard to change any of them. When the invitation
+ * allows a companion, one more tile adds (or edits) them.
+ */
+export function GuestDietTiles() {
+  const { events, guests, logistics, plusOne, allowPlusOne, message } =
+    useRsvp();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [plusOneOpen, setPlusOneOpen] = useState(false);
+  const tiles = guests.length + (allowPlusOne ? 1 : 0);
+  const t = pl.invitation.wizard;
+
+  const error =
+    message && message.source === "plusOne" && message.kind === "error"
+      ? message
+      : null;
+  const plusOneName = plusOne
+    ? [plusOne.firstName, plusOne.lastName].filter(Boolean).join(" ")
+    : "";
+
+  return (
+    <div className="mt-5">
+      <p className="text-sm text-dwor-ink/70 italic">
+        {pl.invitation.tilesHint}
+      </p>
+      <ul
+        className={`mt-2.5 grid gap-2.5 ${tiles > 1 ? "grid-cols-2" : "mx-auto max-w-[16rem] grid-cols-1"}`}
+      >
+        {guests.map((g) => {
+          const DietIcon = DIET_ICONS[g.diet];
+          return (
+            <li key={g.id}>
+              <button
+                type="button"
+                onClick={() => setEditingId(g.id)}
+                aria-label={pl.invitation.changeGuest(g.name)}
+                className="inv-tile"
+              >
+                <span className="text-lg leading-tight font-medium text-balance">
+                  {g.name}
+                </span>
+                <span className="inv-tile-icons">
+                  <StatusIcon
+                    key={g.diet}
+                    Icon={DietIcon}
+                    label={pl.invitation.diets[g.diet]}
+                  />
+                  {events.map((e, i) => (
+                    <StatusIcon
+                      key={e.id}
+                      Icon={EVENT_ICONS[i] ?? CalendarCheck}
+                      off={g.answers[e.id] !== "attending"}
+                      label={`${e.name}: ${g.answers[e.id] === "attending" ? t.yes : t.no}`}
+                    />
+                  ))}
+                  <StatusIcon
+                    Icon={BedDouble}
+                    off={!logistics.needsAccommodation}
+                    label={
+                      logistics.needsAccommodation
+                        ? t.hotelTileYes
+                        : t.hotelTileNo
+                    }
+                  />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        {allowPlusOne && (
+          <li>
+            <button
+              type="button"
+              onClick={() => setPlusOneOpen(true)}
+              aria-label={
+                plusOne
+                  ? pl.invitation.changeGuest(plusOneName)
+                  : pl.invitation.plusOne.title
+              }
+              className="inv-tile"
+              data-add={plusOne ? undefined : true}
+            >
+              {plusOne ? (
+                <>
+                  <span className="text-lg leading-tight font-medium text-balance">
+                    {plusOneName}
+                  </span>
+                  <span className="inv-tile-icons">
+                    <StatusIcon
+                      key={plusOne.diet}
+                      Icon={DIET_ICONS[plusOne.diet]}
+                      label={pl.invitation.diets[plusOne.diet]}
+                    />
+                    {events.map((e, i) => (
+                      <StatusIcon
+                        key={e.id}
+                        Icon={EVENT_ICONS[i] ?? CalendarCheck}
+                        off={plusOne.answers[e.id] !== "attending"}
+                        label={`${e.name}: ${plusOne.answers[e.id] === "attending" ? t.yes : t.no}`}
+                      />
+                    ))}
+                    <StatusIcon
+                      Icon={BedDouble}
+                      off={!logistics.needsAccommodation}
+                      label={
+                        logistics.needsAccommodation
+                          ? t.hotelTileYes
+                          : t.hotelTileNo
+                      }
+                    />
+                  </span>
+                  <span className="text-xs tracking-[0.15em] text-dwor-moss uppercase">
+                    {pl.invitation.plusOne.badge}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="inv-tile-icon" aria-hidden="true">
+                    <UserPlus />
+                  </span>
+                  <span className="text-lg leading-tight font-medium text-balance">
+                    {pl.invitation.plusOne.title}
+                  </span>
+                  <span className="text-sm text-balance text-dwor-ink/70">
+                    {pl.invitation.plusOne.addHint}
+                  </span>
+                </>
+              )}
+            </button>
+          </li>
+        )}
+      </ul>
+      {error && (
+        <p role="alert" className="mt-2 text-base font-medium text-[#8a1c12]">
+          {error.text}
+        </p>
+      )}
+
+      <Dialog
+        open={editingId !== null}
+        onOpenChange={(o) => !o && setEditingId(null)}
+      >
+        <DialogContent showCloseButton={false} className={dialogClass}>
+          {editingId && (
+            <GuestWizard
+              key={editingId}
+              guestId={editingId}
+              onClose={() => setEditingId(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {allowPlusOne && (
+        <Dialog open={plusOneOpen} onOpenChange={setPlusOneOpen}>
+          <DialogContent showCloseButton={false} className={dialogClass}>
+            {plusOneOpen && (
+              <PlusOneWizard onClose={() => setPlusOneOpen(false)} />
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
   );
 }
 

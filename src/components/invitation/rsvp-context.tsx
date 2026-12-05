@@ -37,7 +37,13 @@ export type Logistics = {
 export type RsvpEvent = { id: string; name: string; when: string };
 
 /** The companion a guest may bring; null = coming without one. */
-export type PlusOne = { firstName: string; lastName: string; diet: Diet };
+export type PlusOne = {
+  firstName: string;
+  lastName: string;
+  diet: Diet;
+  /** eventId → answer (null = not answered yet) */
+  answers: Record<string, Status | null>;
+};
 
 /** Where a save was started, so its message shows next to that control. */
 type Source = "answer" | "guest" | "notes" | "plusOne";
@@ -122,7 +128,15 @@ export function RsvpProvider({
         allergies: g.allergies,
         needsHighChair: g.isChild && g.needsHighChair,
       })),
-      plusOne: next.plusOne,
+      plusOne: next.plusOne && {
+        firstName: next.plusOne.firstName,
+        lastName: next.plusOne.lastName,
+        diet: next.plusOne.diet,
+        events: events.map((ev) => ({
+          eventId: ev.id,
+          status: next.plusOne!.answers[ev.id] ?? "declined",
+        })),
+      },
       logistics: {
         needsAccommodation: l.needsAccommodation,
         accommodationNights: l.accommodationNights,
