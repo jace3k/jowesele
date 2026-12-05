@@ -381,6 +381,26 @@
   padding: 1.5rem 1.1rem 0.75rem;
   border-radius: 6px;
   background-color: var(--inv-paper);
+  /* Slim, paper-toned scrollbar instead of the default one. */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(29 59 49 / 0.35) transparent;
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior: contain;
+}
+.inv-dialog.inv-sheet::-webkit-scrollbar {
+  width: 8px;
+}
+.inv-dialog.inv-sheet::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 6px;
+}
+.inv-dialog.inv-sheet::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgb(29 59 49 / 0.35) padding-box;
+}
+.inv-dialog.inv-sheet::-webkit-scrollbar-thumb:hover {
+  background: rgb(29 59 49 / 0.55) padding-box;
 }
 .inv-diet-option {
   display: flex;
