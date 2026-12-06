@@ -126,7 +126,7 @@ function Field({
     [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") ||
     undefined;
   return (
-    <div className={cn("grid content-start gap-1.5", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children({
         id,
@@ -167,7 +167,9 @@ function Section({
         </div>
         {action}
       </header>
-      <div className="grid gap-5 p-4 md:p-5">{children}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 p-4 md:p-5">
+        {children}
+      </div>
     </section>
   );
 }
@@ -433,6 +435,25 @@ export function InvitationForm({
           </div>
         </div>
 
+        <Field
+          id={fid("notes")}
+          label={f.notes}
+          hint={f.notesHint}
+          error={err("notesAdmin")}
+        >
+          {(a) => (
+            <Textarea
+              {...a}
+              className="min-h-20 text-base md:text-sm"
+              value={values.notesAdmin}
+              onChange={(e) => set("notesAdmin", e.target.value)}
+              maxLength={2000}
+            />
+          )}
+        </Field>
+      </Section>
+
+      <Section title={f.stay} hint={f.stayHint}>
         <fieldset className="grid gap-2">
           <legend className="text-sm font-medium">{f.events}</legend>
           <p className="text-xs text-muted-foreground">{f.eventsHint}</p>
@@ -491,7 +512,10 @@ export function InvitationForm({
             >
               <SelectTrigger
                 {...a}
-                className={cn(adminControl, "w-full md:w-96")}
+                className={cn(
+                  adminControl,
+                  "w-full min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate md:w-96",
+                )}
               >
                 <SelectValue />
               </SelectTrigger>
@@ -574,23 +598,6 @@ export function InvitationForm({
             </fieldset>
           )}
         </div>
-
-        <Field
-          id={fid("notes")}
-          label={f.notes}
-          hint={f.notesHint}
-          error={err("notesAdmin")}
-        >
-          {(a) => (
-            <Textarea
-              {...a}
-              className="min-h-20 text-base md:text-sm"
-              value={values.notesAdmin}
-              onChange={(e) => set("notesAdmin", e.target.value)}
-              maxLength={2000}
-            />
-          )}
-        </Field>
       </Section>
 
       <Section
@@ -680,7 +687,7 @@ export function InvitationForm({
                   {err(p) && (
                     <p className="text-sm text-destructive">{err(p)}</p>
                   )}
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Field
                       id={gid("first")}
                       label={f.firstName}

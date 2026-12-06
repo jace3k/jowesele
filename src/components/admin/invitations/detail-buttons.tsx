@@ -43,10 +43,8 @@ export function BackButton() {
   );
 }
 
-const sideButton = `${actionButton} w-full justify-center`;
-
-/** Side-panel actions of the edit page: copy, downloads, regenerate. */
-export function InvitationSideActions({
+/** Access actions of the edit page: copy, downloads, regenerate. */
+export function InvitationAccessActions({
   id,
   token,
   link,
@@ -58,11 +56,11 @@ export function InvitationSideActions({
   const [regenerateOpen, setRegenerateOpen] = useState(false);
 
   return (
-    <>
-      <CopyButton value={link} className={sideButton} />
+    <div className="flex flex-wrap gap-2">
+      <CopyButton value={link} className={actionButton} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className={sideButton}>
+          <Button variant="outline" className={actionButton}>
             <QrCode aria-hidden />
             {t.qrMenu}
             <ChevronDown aria-hidden className="opacity-60" />
@@ -85,7 +83,7 @@ export function InvitationSideActions({
       </DropdownMenu>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className={sideButton}>
+          <Button variant="outline" className={actionButton}>
             <FileDown aria-hidden />
             {t.pdf.single}
             <ChevronDown aria-hidden className="opacity-60" />
@@ -117,7 +115,7 @@ export function InvitationSideActions({
       <Button
         type="button"
         variant="outline"
-        className={sideButton}
+        className={actionButton}
         onClick={() => setRegenerateOpen(true)}
       >
         <RefreshCw aria-hidden />
@@ -128,11 +126,11 @@ export function InvitationSideActions({
         onOpenChange={setRegenerateOpen}
         id={id}
       />
-    </>
+    </div>
   );
 }
 
-/** Footer action of the edit page: delete the invitation. */
+/** Header action of the edit page: delete the invitation. */
 export function DeleteInvitationButton({
   id,
   displayName,

@@ -1,18 +1,19 @@
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { z } from "zod";
 import { AdminPage } from "@/components/admin/admin-page";
 import {
   BackButton,
   DeleteInvitationButton,
-  InvitationSideActions,
+  InvitationAccessActions,
 } from "@/components/admin/invitations/detail-buttons";
-import { qrSrc } from "@/components/admin/invitations/qr-src";
+import { InvitationAnswers } from "@/components/admin/invitations/invitation-answers";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import {
-  GuestStatusBadge,
-  InvitationStatusBadge,
-} from "@/components/admin/invitations/status-badge";
+  InvitationTabs,
+  type InvitationTab,
+} from "@/components/admin/invitations/invitation-tabs";
+import { qrSrc } from "@/components/admin/invitations/qr-src";
+import { InvitationStatusBadge } from "@/components/admin/invitations/status-badge";
 import { pl } from "@/content/pl";
 import {
   getInvitationDetail,
@@ -21,7 +22,7 @@ import {
   listHotels,
   type InvitationStatus,
 } from "@/lib/admin/invitations";
-import { describeNights, parseNights } from "@/lib/accommodation-nights";
+import { parseNights } from "@/lib/accommodation-nights";
 import { formatDateTime, warsawIsoDay } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { formatPhone } from "@/lib/phone";
@@ -30,40 +31,26 @@ const t = pl.admin.invitations;
 
 export const metadata = { title: t.editTitle };
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border bg-card shadow-xs">
-      <h2 className="border-b px-4 py-3 text-sm font-semibold">{title}</h2>
-      <div className="grid gap-3 p-4">{children}</div>
-    </section>
-  );
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right">{children}</dd>
-    </div>
-  );
-}
-
 export default async function Page({
   params,
+  searchParams,
 }: PageProps<"/admin/zaproszenia/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [inv, events, hotels] = await Promise.all([
+  const [inv, events, hotels, sp] = await Promise.all([
     getInvitationDetail(id),
     listEvents(),
     listHotels(),
+    searchParams,
   ]);
   if (!inv) notFound();
 
+  const initialTab: InvitationTab =
+    sp.tab === "odpowiedzi" ? "odpowiedzi" : "zaproszenie";
   const link = `${env.APP_URL}/g/${inv.token}`;
-  const eventName = new Map(events.map((e) => [e.id, e.name]));
-  const statuses = inv.guests.map((g) => guestStatus(g.rsvps));
-  const attending = statuses.filter((s) => s === "attending").length;
+  const attending = inv.guests.filter(
+    (g) => guestStatus(g.rsvps) === "attending",
+  ).length;
   const status: InvitationStatus = inv.rsvpSubmittedAt
     ? attending > 0
       ? "attending"
@@ -71,7 +58,45 @@ export default async function Page({
     : inv.openCount > 0
       ? "opened"
       : "notOpened";
-  const logistics = inv.logistics;
+
+  const access = (
+    <section className="rounded-xl border bg-card shadow-xs">
+      <header className="border-b px-4 py-3 md:px-5">
+        <h2 className="text-base font-semibold">{t.access.title}</h2>
+        <p className="text-sm text-muted-foreground">{t.access.hint}</p>
+      </header>
+      <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center md:p-5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated route, not a static asset */}
+        <img
+          src={qrSrc(inv.id, inv.token)}
+          alt={t.qrAlt(inv.displayName)}
+          width={160}
+          height={160}
+          className="aspect-square w-40 shrink-0 self-center rounded-lg border bg-white sm:self-auto"
+        />
+        <div className="grid min-w-0 flex-1 gap-4">
+          <dl className="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
+            <div className="grid gap-1">
+              <dt className="text-xs text-muted-foreground">{t.access.code}</dt>
+              <dd className="font-mono text-2xl tracking-[0.25em]">
+                {inv.token}
+              </dd>
+            </div>
+            <div className="grid min-w-0 gap-1">
+              <dt className="text-xs text-muted-foreground">{t.access.link}</dt>
+              <dd
+                className="truncate font-mono text-sm text-muted-foreground md:pt-2"
+                title={link}
+              >
+                {link}
+              </dd>
+            </div>
+          </dl>
+          <InvitationAccessActions id={inv.id} token={inv.token} link={link} />
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <AdminPage
@@ -79,152 +104,62 @@ export default async function Page({
       description={<InvitationStatusBadge status={status} />}
       back={<BackButton />}
     >
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <InvitationForm
-          invitationId={inv.id}
-          answered={logistics !== null && logistics !== undefined}
-          hotels={hotels}
-          toolbar={
-            <DeleteInvitationButton id={inv.id} displayName={inv.displayName} />
-          }
-          events={events.map((e) => ({
-            id: e.id,
-            name: e.name,
-            when: formatDateTime(e.startsAt),
-            day: warsawIsoDay(e.startsAt),
-          }))}
-          initial={{
-            displayName: inv.displayName,
-            salutation: inv.salutation,
-            maxGuests: String(inv.maxGuests),
-            allowPlusOne: inv.allowPlusOne,
-            notesAdmin: inv.notesAdmin ?? "",
-            eventIds: inv.events.map((e) => e.eventId),
-            accommodationId: inv.accommodationId ?? "",
-            defaultNeedsAccommodation: inv.defaultNeedsAccommodation,
-            defaultAccommodationNights: parseNights(
-              inv.defaultAccommodationNights,
-            ),
-            guests: inv.guests.map((g) => ({
-              id: g.id,
-              firstName: g.firstName,
-              lastName: g.lastName,
-              isChild: g.isChild,
-              childAge: g.childAge === null ? "" : String(g.childAge),
-              email: g.email ?? "",
-              phone: g.phoneE164 ? formatPhone(g.phoneE164) : "",
-              isPlusOne: g.isPlusOne,
-              emailOptIn: g.emailOptIn,
-              smsOptIn: g.smsOptIn,
-            })),
-          }}
-        />
-
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
-          <Card title={t.side.answers}>
-            <ul className="grid gap-3">
-              {inv.guests.map((g, i) => (
-                <li key={g.id} className="grid gap-1 text-sm">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">
-                      {[g.firstName, g.lastName].filter(Boolean).join(" ")}
-                    </span>
-                    <GuestStatusBadge status={statuses[i] ?? "pending"} />
-                  </div>
-                  {g.rsvps.length > 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      {g.rsvps
-                        .map(
-                          (r) =>
-                            `${eventName.get(r.eventId) ?? "?"}: ${t.guestStatus[r.status]}`,
-                        )
-                        .join(" · ")}
-                    </p>
-                  )}
-                  {g.preferences &&
-                    (g.preferences.diet !== "standard" ||
-                      g.preferences.allergies ||
-                      g.preferences.needsHighChair) && (
-                      <p className="text-xs text-muted-foreground">
-                        {[
-                          g.preferences.diet !== "standard" &&
-                            pl.rsvp.diets[g.preferences.diet],
-                          g.preferences.allergies,
-                          g.preferences.needsHighChair && pl.rsvp.highChair,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    )}
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          {logistics && (
-            <Card title={t.side.logistics}>
-              <dl className="grid gap-2">
-                <Row label={t.side.accommodation}>
-                  {logistics.needsAccommodation
-                    ? (describeNights(logistics.accommodationNights) ??
-                      t.side.yes)
-                    : t.side.no}
-                </Row>
-                <Row label={t.side.transport}>
-                  {logistics.transport
-                    ? pl.rsvp.transports[logistics.transport] +
-                      (logistics.rideSeatsOffered
-                        ? ` (${logistics.rideSeatsOffered})`
-                        : "")
-                    : "–"}
-                </Row>
-              </dl>
-              {logistics.notes && (
-                <p className="rounded-md bg-muted p-2 text-sm whitespace-pre-line">
-                  <span className="sr-only">{t.side.notes}: </span>
-                  {logistics.notes}
-                </p>
-              )}
-            </Card>
-          )}
-
-          <Card title={t.side.activity}>
-            <dl className="grid gap-2">
-              <Row label={t.side.opened}>{inv.openCount}</Row>
-              <Row label={t.side.lastOpened}>
-                {inv.lastOpenedAt ? formatDateTime(inv.lastOpenedAt) : t.never}
-              </Row>
-              <Row label={t.side.rsvpAt}>
-                {inv.rsvpSubmittedAt
-                  ? formatDateTime(inv.rsvpSubmittedAt)
-                  : t.side.noRsvp}
-              </Row>
-            </dl>
-          </Card>
-
-          <Card title={t.side.access}>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground">{t.side.code}</p>
-              <p className="font-mono text-3xl tracking-[0.3em]">{inv.token}</p>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated route, not a static asset */}
-            <img
-              src={qrSrc(inv.id, inv.token)}
-              alt={t.qrAlt(inv.displayName)}
-              width={200}
-              height={200}
-              className="mx-auto aspect-square w-48 rounded-lg border bg-white"
+      <InvitationTabs
+        initialTab={initialTab}
+        answersBadge={
+          inv.rsvpSubmittedAt
+            ? t.attendingOf(attending, inv.guests.length)
+            : undefined
+        }
+        settings={
+          <div className="flex flex-col gap-6">
+            <InvitationForm
+              invitationId={inv.id}
+              answered={inv.logistics !== null && inv.logistics !== undefined}
+              hotels={hotels}
+              toolbar={
+                <DeleteInvitationButton
+                  id={inv.id}
+                  displayName={inv.displayName}
+                />
+              }
+              events={events.map((e) => ({
+                id: e.id,
+                name: e.name,
+                when: formatDateTime(e.startsAt),
+                day: warsawIsoDay(e.startsAt),
+              }))}
+              initial={{
+                displayName: inv.displayName,
+                salutation: inv.salutation,
+                maxGuests: String(inv.maxGuests),
+                allowPlusOne: inv.allowPlusOne,
+                notesAdmin: inv.notesAdmin ?? "",
+                eventIds: inv.events.map((e) => e.eventId),
+                accommodationId: inv.accommodationId ?? "",
+                defaultNeedsAccommodation: inv.defaultNeedsAccommodation,
+                defaultAccommodationNights: parseNights(
+                  inv.defaultAccommodationNights,
+                ),
+                guests: inv.guests.map((g) => ({
+                  id: g.id,
+                  firstName: g.firstName,
+                  lastName: g.lastName,
+                  isChild: g.isChild,
+                  childAge: g.childAge === null ? "" : String(g.childAge),
+                  email: g.email ?? "",
+                  phone: g.phoneE164 ? formatPhone(g.phoneE164) : "",
+                  isPlusOne: g.isPlusOne,
+                  emailOptIn: g.emailOptIn,
+                  smsOptIn: g.smsOptIn,
+                })),
+              }}
             />
-            <p
-              className="truncate font-mono text-xs text-muted-foreground"
-              title={link}
-            >
-              {link}
-            </p>
-            <InvitationSideActions id={inv.id} token={inv.token} link={link} />
-          </Card>
-        </aside>
-      </div>
+            {access}
+          </div>
+        }
+        answers={<InvitationAnswers inv={inv} events={events} />}
+      />
     </AdminPage>
   );
 }
