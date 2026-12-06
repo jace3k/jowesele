@@ -161,16 +161,11 @@ function Section({
   hint?: string;
   children: ReactNode;
   action?: ReactNode;
-  /** Nested panels are rounded cards on a muted frame, split by thin gaps. */
+  /** Nested panels are rounded cards flush with the frame edges, split by thin gaps. */
   flush?: boolean;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-xl border bg-card shadow-xs",
-        flush && "overflow-hidden",
-      )}
-    >
+    <section className={cn("rounded-xl border bg-card shadow-xs")}>
       <header className="flex flex-wrap items-end justify-between gap-2 border-b px-4 py-3 md:px-5">
         <div>
           <h2 className="text-base font-semibold">{title}</h2>
@@ -181,7 +176,7 @@ function Section({
       <div
         className={cn(
           "grid grid-cols-[minmax(0,1fr)]",
-          flush ? "gap-1 bg-muted/50 p-1" : "gap-5 p-4 md:p-5",
+          flush ? "gap-1 rounded-b-xl bg-muted/50" : "gap-5 p-4 md:p-5",
         )}
       >
         {children}
@@ -207,7 +202,7 @@ function PrefBlock({
   settings?: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 rounded-lg border bg-card px-4 py-4 shadow-xs md:px-5">
+    <div className="-mx-px grid gap-4 rounded-xl border bg-card px-4 py-4 shadow-xs last:-mb-px md:px-5">
       <div className="flex items-start gap-3">
         <Switch
           id={id}
