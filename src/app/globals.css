@@ -157,10 +157,12 @@
 }
 
 /*
- * Admin panel theme. Neutral, no brand hue: warm stone greys in light mode,
- * pure (zero-chroma) greys in dark mode. Colour is reserved for status.
+ * Admin panel theme. One brand colour (forest green, #1a463d = brand-800) for
+ * primary actions, focus and charts; surfaces are neutral: warm stone greys in
+ * light mode, pure (zero-chroma) greys in dark mode.
  *
- *   1. Primitives  --neutral-*     the warm stone ramp (hue ~70, low chroma)
+ *   1. Primitives  --brand-*       the green ramp (hue 170)
+ *                  --neutral-*     the warm stone ramp (hue ~70, low chroma)
  *   2. Semantic    --background…   roles shadcn/ui components consume
  *   3. Status      --success/--warning/--destructive (+ -soft/-border)
  *
@@ -172,6 +174,16 @@
  */
 :root:has([data-admin-shell]) {
   /* 1. Primitives */
+  --brand-100: oklch(0.95 0.018 170);
+  --brand-200: oklch(0.91 0.03 170);
+  --brand-300: oklch(0.84 0.05 170);
+  --brand-400: oklch(0.7 0.075 170);
+  --brand-500: oklch(0.55 0.08 170);
+  --brand-600: oklch(0.46 0.075 172);
+  --brand-700: oklch(0.4 0.068 173);
+  --brand-800: #1a463d;
+  --brand-950: #0d2420;
+
   --neutral-50: oklch(0.985 0.004 75);
   --neutral-100: oklch(0.96 0.006 75);
   --neutral-200: oklch(0.92 0.008 75);
@@ -191,8 +203,8 @@
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: var(--neutral-900);
-  --primary-foreground: var(--neutral-50);
+  --primary: var(--brand-800);
+  --primary-foreground: oklch(0.985 0.006 170);
   --secondary: var(--neutral-200);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.925 0.008 75);
@@ -201,22 +213,22 @@
   --accent-foreground: var(--neutral-900);
   --border: oklch(0.88 0.009 75);
   --input: oklch(0.78 0.011 70);
-  --ring: var(--neutral-500);
+  --ring: var(--brand-500);
 
-  --chart-1: var(--neutral-900);
-  --chart-2: var(--neutral-600);
-  --chart-3: var(--neutral-500);
-  --chart-4: var(--neutral-400);
-  --chart-5: var(--neutral-300);
+  --chart-1: var(--brand-800);
+  --chart-2: var(--brand-500);
+  --chart-3: var(--brand-400);
+  --chart-4: var(--brand-300);
+  --chart-5: var(--brand-200);
 
   --sidebar: var(--neutral-950);
   --sidebar-foreground: oklch(0.93 0.008 75);
-  --sidebar-primary: var(--neutral-200);
-  --sidebar-primary-foreground: var(--neutral-950);
+  --sidebar-primary: var(--brand-300);
+  --sidebar-primary-foreground: var(--brand-950);
   --sidebar-accent: oklch(0.3 0.01 55);
   --sidebar-accent-foreground: var(--neutral-50);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: var(--neutral-300);
+  --sidebar-ring: var(--brand-300);
 
   /* 3. Status (text colours all clear WCAG AA on their -soft background) */
   --success: oklch(0.45 0.1 150);
@@ -232,16 +244,16 @@
 
   /*
    * Dark palette: pure greys (no tint), surfaces inverted so cards are lighter
-   * than the canvas (elevation reads as "closer to the light"); primary flips
-   * to near-white. Status text clears WCAG AA on its -soft background here too.
+   * than the canvas (elevation reads as "closer to the light"); the brand green
+   * lifts to brand-300 so filled buttons keep contrast. Status text clears WCAG AA on its -soft background here too.
    */
   @variant dark {
     --background: oklch(0.17 0 0);
     --foreground: oklch(0.93 0 0);
     --card: oklch(0.215 0 0);
     --popover: oklch(0.235 0 0);
-    --primary: oklch(0.93 0 0);
-    --primary-foreground: oklch(0.17 0 0);
+    --primary: var(--brand-300);
+    --primary-foreground: var(--brand-950);
     --secondary: oklch(0.28 0 0);
     --muted: oklch(0.27 0 0);
     --muted-foreground: oklch(0.72 0 0);
@@ -249,21 +261,21 @@
     --accent-foreground: oklch(0.96 0 0);
     --border: oklch(0.31 0 0);
     --input: oklch(0.42 0 0);
-    --ring: oklch(0.6 0 0);
+    --ring: var(--brand-400);
 
-    --chart-1: oklch(0.9 0 0);
-    --chart-2: oklch(0.76 0 0);
-    --chart-3: oklch(0.62 0 0);
-    --chart-4: oklch(0.5 0 0);
-    --chart-5: oklch(0.4 0 0);
+    --chart-1: var(--brand-300);
+    --chart-2: var(--brand-400);
+    --chart-3: var(--brand-500);
+    --chart-4: var(--brand-600);
+    --chart-5: var(--brand-700);
 
     --sidebar: oklch(0.13 0 0);
     --sidebar-foreground: oklch(0.92 0 0);
-    --sidebar-primary: oklch(0.92 0 0);
-    --sidebar-primary-foreground: oklch(0.13 0 0);
+    --sidebar-primary: var(--brand-300);
+    --sidebar-primary-foreground: var(--brand-950);
     --sidebar-accent: oklch(0.27 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-ring: oklch(0.6 0 0);
+    --sidebar-ring: var(--brand-400);
 
     --success: oklch(0.8 0.13 150);
     --success-soft: oklch(0.27 0.04 150);
