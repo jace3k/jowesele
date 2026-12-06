@@ -157,78 +157,68 @@
 }
 
 /*
- * Admin panel theme. One brand colour (forest green, #1a463d = brand-800) for
- * primary actions, focus and charts; surfaces are neutral: warm stone greys in
- * light mode, pure (zero-chroma) greys in dark mode.
+ * Admin panel theme: "Palmiarnia" (palm house). One teal-emerald glass green
+ * held in hairline iron frames: square corners, panels framed by visible
+ * borders instead of shadows, glass-tinted cool neutrals (hue ~185).
  *
- *   1. Primitives  --brand-*       the green ramp (hue 170)
- *                  --neutral-*     the warm stone ramp (hue ~70, low chroma)
+ *   1. Primitives  --glass-*       the teal-emerald ramp (hue 178)
  *   2. Semantic    --background…   roles shadcn/ui components consume
  *   3. Status      --success/--warning/--destructive (+ -soft/-border)
  *
- * Surface hierarchy (lightest = most important):
- *   card/popover (white) > background (canvas) > muted/secondary/accent (wells)
- * The canvas is deliberately several steps darker than cards so cards lift off.
- * Scoped with :has() on <html> so portalled popovers and menus pick it up too;
- * guest pages are untouched.
+ * Surface hierarchy: card/popover > background (canvas) > muted/secondary/accent.
+ * Colour is reserved for action, selection and state. Scoped with :has() on
+ * <html> so portalled popovers and menus pick it up too; guest pages are
+ * untouched. Direction contract: .impeccable/surfaces/.
  */
 :root:has([data-admin-shell]) {
   /* 1. Primitives */
-  --brand-100: oklch(0.95 0.018 170);
-  --brand-200: oklch(0.91 0.03 170);
-  --brand-300: oklch(0.84 0.05 170);
-  --brand-400: oklch(0.7 0.075 170);
-  --brand-500: oklch(0.55 0.08 170);
-  --brand-600: oklch(0.46 0.075 172);
-  --brand-700: oklch(0.4 0.068 173);
-  --brand-800: #1a463d;
-  --brand-950: #0d2420;
+  --glass-100: oklch(0.95 0.025 178);
+  --glass-200: oklch(0.9 0.045 178);
+  --glass-300: oklch(0.8 0.09 178);
+  --glass-400: oklch(0.68 0.1 178);
+  --glass-500: oklch(0.58 0.1 178);
+  --glass-600: oklch(0.47 0.095 178);
+  --glass-700: oklch(0.38 0.075 178);
+  --glass-800: oklch(0.3 0.055 180);
+  --glass-950: oklch(0.2 0.04 182);
 
-  --neutral-50: oklch(0.985 0.004 75);
-  --neutral-100: oklch(0.96 0.006 75);
-  --neutral-200: oklch(0.92 0.008 75);
-  --neutral-300: oklch(0.86 0.01 72);
-  --neutral-400: oklch(0.72 0.012 70);
-  --neutral-500: oklch(0.56 0.012 65);
-  --neutral-600: oklch(0.46 0.011 60);
-  --neutral-700: oklch(0.37 0.01 58);
-  --neutral-800: oklch(0.28 0.009 55);
-  --neutral-900: oklch(0.22 0.008 55);
-  --neutral-950: oklch(0.2 0.008 55);
+  /* Square glass panes: every radius token resolves to 0. */
+  --radius: 0rem;
 
   /* 2. Semantic roles */
-  --background: oklch(0.95 0.007 75);
-  --foreground: var(--neutral-900);
+  --background: oklch(0.955 0.008 185);
+  --foreground: oklch(0.21 0.02 185);
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: var(--brand-800);
-  --primary-foreground: oklch(0.985 0.006 170);
-  --secondary: var(--neutral-200);
+  --primary: var(--glass-600);
+  --primary-foreground: oklch(0.985 0.005 178);
+  --secondary: oklch(0.925 0.012 185);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.925 0.008 75);
-  --muted-foreground: oklch(0.48 0.011 60);
-  --accent: var(--neutral-100);
-  --accent-foreground: var(--neutral-900);
-  --border: oklch(0.88 0.009 75);
-  --input: oklch(0.78 0.011 70);
-  --ring: var(--brand-500);
+  --muted: oklch(0.93 0.01 185);
+  --muted-foreground: oklch(0.48 0.02 185);
+  --accent: var(--glass-100);
+  --accent-foreground: var(--glass-800);
+  /* Iron frames: borders are meant to be seen. */
+  --border: oklch(0.85 0.014 185);
+  --input: oklch(0.62 0.018 185);
+  --ring: var(--glass-500);
 
-  --chart-1: var(--brand-800);
-  --chart-2: var(--brand-500);
-  --chart-3: var(--brand-400);
-  --chart-4: var(--brand-300);
-  --chart-5: var(--brand-200);
+  --chart-1: var(--glass-600);
+  --chart-2: var(--glass-400);
+  --chart-3: var(--glass-300);
+  --chart-4: var(--glass-200);
+  --chart-5: var(--glass-800);
 
-  --sidebar: var(--neutral-950);
-  --sidebar-foreground: oklch(0.93 0.008 75);
-  --sidebar-primary: var(--brand-300);
-  --sidebar-primary-foreground: var(--brand-950);
-  --sidebar-accent: oklch(0.3 0.01 55);
-  --sidebar-accent-foreground: var(--neutral-50);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: var(--brand-300);
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--glass-600);
+  --sidebar-primary-foreground: oklch(0.985 0.005 178);
+  --sidebar-accent: var(--glass-100);
+  --sidebar-accent-foreground: var(--glass-800);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--glass-500);
 
   /* 3. Status (text colours all clear WCAG AA on their -soft background) */
   --success: oklch(0.45 0.1 150);
@@ -241,41 +231,45 @@
   --destructive-soft: oklch(0.96 0.025 20);
   --destructive-border: oklch(0.85 0.07 22);
   color-scheme: light;
+  accent-color: var(--primary);
+  caret-color: var(--primary);
+  scrollbar-color: var(--input) transparent;
 
   /*
-   * Dark palette: pure greys (no tint), surfaces inverted so cards are lighter
-   * than the canvas (elevation reads as "closer to the light"); the brand green
-   * lifts to brand-300 so filled buttons keep contrast. Status text clears WCAG AA on its -soft background here too.
+   * Dark palette: the glasshouse at night. Cool near-black glass, panes a step
+   * lighter than the canvas, frames still visible, the green lifted to
+   * glass-300 so filled buttons keep contrast.
    */
   @variant dark {
-    --background: oklch(0.17 0 0);
-    --foreground: oklch(0.93 0 0);
-    --card: oklch(0.215 0 0);
-    --popover: oklch(0.235 0 0);
-    --primary: var(--brand-300);
-    --primary-foreground: var(--brand-950);
-    --secondary: oklch(0.28 0 0);
-    --muted: oklch(0.27 0 0);
-    --muted-foreground: oklch(0.72 0 0);
-    --accent: oklch(0.3 0 0);
-    --accent-foreground: oklch(0.96 0 0);
-    --border: oklch(0.31 0 0);
-    --input: oklch(0.42 0 0);
-    --ring: var(--brand-400);
+    --background: oklch(0.17 0.01 185);
+    --foreground: oklch(0.93 0.008 185);
+    --card: oklch(0.215 0.012 185);
+    --popover: oklch(0.235 0.013 185);
+    --primary: var(--glass-300);
+    --primary-foreground: var(--glass-950);
+    --secondary: oklch(0.28 0.012 185);
+    --muted: oklch(0.27 0.012 185);
+    --muted-foreground: oklch(0.72 0.015 185);
+    --accent: oklch(0.3 0.04 178);
+    --accent-foreground: oklch(0.92 0.03 178);
+    --border: oklch(0.34 0.014 185);
+    --input: oklch(0.53 0.016 185);
+    --ring: var(--glass-400);
 
-    --chart-1: var(--brand-300);
-    --chart-2: var(--brand-400);
-    --chart-3: var(--brand-500);
-    --chart-4: var(--brand-600);
-    --chart-5: var(--brand-700);
+    --chart-1: var(--glass-300);
+    --chart-2: var(--glass-400);
+    --chart-3: var(--glass-500);
+    --chart-4: var(--glass-600);
+    --chart-5: var(--glass-200);
 
-    --sidebar: oklch(0.13 0 0);
-    --sidebar-foreground: oklch(0.92 0 0);
-    --sidebar-primary: var(--brand-300);
-    --sidebar-primary-foreground: var(--brand-950);
-    --sidebar-accent: oklch(0.27 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-ring: var(--brand-400);
+    --sidebar: oklch(0.15 0.01 185);
+    --sidebar-foreground: oklch(0.92 0.01 185);
+    --sidebar-primary: var(--glass-300);
+    --sidebar-primary-foreground: var(--glass-950);
+    --sidebar-accent: oklch(0.28 0.04 178);
+    --sidebar-accent-foreground: oklch(0.95 0.02 178);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--glass-400);
 
     --success: oklch(0.8 0.13 150);
     --success-soft: oklch(0.27 0.04 150);
@@ -290,9 +284,14 @@
   }
 }
 
-/* Light marker on the current admin section, so "active" is not colour-fill only. */
+:root:has([data-admin-shell]) ::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* The current admin section is framed like a pane, so "active" is not colour-fill only. */
 [data-admin-shell] [data-sidebar="menu-button"][data-active] {
-  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+  box-shadow: inset 0 0 0 1px var(--sidebar-primary);
 }
 
 @layer base {
