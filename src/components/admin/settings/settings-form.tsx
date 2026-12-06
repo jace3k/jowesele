@@ -132,7 +132,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
     >
       <Section title={t.couple}>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-1.5 md:col-span-2">
+          <div className="grid content-start gap-1.5 md:col-span-2">
             <Label htmlFor="coupleNames">{t.coupleNames}</Label>
             <Input
               id="coupleNames"
@@ -143,7 +143,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             />
             <Err id="coupleNames-error" msg={errors.coupleNames} />
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid content-start gap-1.5">
             <Label htmlFor="weddingDate">{t.weddingDate}</Label>
             <Input
               id="weddingDate"
@@ -155,7 +155,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             />
             <Err id="weddingDate-error" msg={errors.weddingDate} />
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid content-start gap-1.5">
             <Label htmlFor="rsvpDeadline">{t.rsvpDeadline}</Label>
             <Input
               id="rsvpDeadline"
@@ -177,7 +177,7 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
       <Section title={t.contacts} hint={t.contactsHint}>
         <div className="grid gap-3">
           {v.contacts.map((c, i) => (
-            <div key={i} className="grid gap-1.5">
+            <div key={i} className="grid content-start gap-1.5">
               <div className="flex flex-wrap items-end gap-2">
                 <div className="grid min-w-32 flex-1 gap-1.5">
                   <Label htmlFor={`contact-name-${i}`}>{t.contactName}</Label>

@@ -202,7 +202,7 @@ export default async function Page({
       </div>
 
       {all.length === 0 ? (
-        <Frame spacing="lg">
+        <Frame spacing="lg" dense>
           <FramePanel className="flex flex-col items-center gap-3 py-16 text-center">
             <IconTile variant="soft" size="lg" className="text-primary">
               <Users aria-hidden />
@@ -227,7 +227,7 @@ export default async function Page({
           </p>
 
           {rows.length === 0 ? (
-            <Frame spacing="lg">
+            <Frame spacing="lg" dense>
               <FramePanel className="flex flex-col items-center gap-3 py-12 text-center">
                 <IconTile variant="soft" size="lg" className="text-primary">
                   <SearchX aria-hidden />
@@ -241,7 +241,7 @@ export default async function Page({
           ) : (
             <>
               {/* Desktop: sortable table */}
-              <Frame spacing="xs" className="hidden md:flex">
+              <Frame spacing="xs" dense className="hidden md:flex">
                 <FramePanel className="p-0">
                   <Table>
                     <TableHeader>

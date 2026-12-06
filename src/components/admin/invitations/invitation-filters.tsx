@@ -90,7 +90,7 @@ export function InvitationFilters({
       aria-busy={pending}
       className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
     >
-      <div className="grid gap-1.5 sm:col-span-2 lg:col-span-1">
+      <div className="grid content-start gap-1.5 sm:col-span-2 lg:col-span-1">
         <Label htmlFor="inv-search">{t.search}</Label>
         <div className="relative">
           <Search
@@ -109,7 +109,7 @@ export function InvitationFilters({
         </div>
       </div>
 
-      <div className="grid gap-1.5">
+      <div className="grid content-start gap-1.5">
         <Label id="inv-status-label">{t.statusLabel}</Label>
         <Select
           value={query.status}
@@ -131,7 +131,7 @@ export function InvitationFilters({
         </Select>
       </div>
 
-      <div className="grid gap-1.5">
+      <div className="grid content-start gap-1.5">
         <Label id="inv-event-label">{t.eventLabel}</Label>
         <Select
           value={query.event ?? ALL}
@@ -161,7 +161,7 @@ export function InvitationFilters({
       </div>
 
       {/* Column headers sort on desktop; phones get this select instead. */}
-      <div className="grid gap-1.5 md:hidden">
+      <div className="grid content-start gap-1.5 md:hidden">
         <Label id="inv-sort-label">{t.sortLabel}</Label>
         <Select
           value={`${query.sort}:${query.dir}`}

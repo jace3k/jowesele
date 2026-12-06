@@ -57,7 +57,7 @@ export function AdminPlaceholder({
 }) {
   return (
     <AdminPage title={title}>
-      <Frame spacing="lg">
+      <Frame spacing="lg" dense>
         <FramePanel className="flex flex-col items-center gap-3 py-16 text-center">
           <IconTile variant="soft" size="lg" className="text-primary">
             <Construction aria-hidden />
