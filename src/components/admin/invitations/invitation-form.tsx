@@ -161,7 +161,7 @@ function Section({
   hint?: string;
   children: ReactNode;
   action?: ReactNode;
-  /** Nested panels run edge to edge, split by thin gaps of the muted frame. */
+  /** Nested panels are rounded cards on a muted frame, split by thin gaps. */
   flush?: boolean;
 }) {
   return (
@@ -181,7 +181,7 @@ function Section({
       <div
         className={cn(
           "grid grid-cols-[minmax(0,1fr)]",
-          flush ? "gap-1 bg-muted/50" : "gap-5 p-4 md:p-5",
+          flush ? "gap-1 bg-muted/50 p-1" : "gap-5 p-4 md:p-5",
         )}
       >
         {children}
@@ -207,7 +207,7 @@ function PrefBlock({
   settings?: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 bg-card px-4 py-4 md:px-5">
+    <div className="grid gap-4 rounded-lg border bg-card px-4 py-4 shadow-xs md:px-5">
       <div className="flex items-start gap-3">
         <Switch
           id={id}
