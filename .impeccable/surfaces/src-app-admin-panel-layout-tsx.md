@@ -11,13 +11,13 @@ Scope: every screen under /admin (Operate mode). The couple manage invitations, 
 
 ## Direction contract
 
-THESIS: Palmiarnia, the palm-house: one teal-emerald glass green held in hairline iron frames. Refuses the stock grey shadcn dashboard with a lone accent and soft rounded cards.
+THESIS: Palmiarnia, the palm-house: one teal-emerald glass green on cool glass-tinted neutrals. Refuses the stock grey shadcn dashboard with a lone accent.
 
-OWN-WORLD: Glass-tinted cool neutrals (hue ~185), one primary teal-emerald (#006c5b light, #79d1be dark), square corners everywhere, panels framed by visible hairline borders rather than shadows. Success stays a separate green; errors red, warnings amber.
+OWN-WORLD: Glass-tinted cool neutrals (hue ~185), one primary teal-emerald (#006c5b light, #79d1be dark), soft rounded panes (0.75rem) with light hairline borders. Success stays a separate green; errors red, warnings amber.
 
 STORY: The couple open the panel, read where things stand at a glance and act; colour appears only where it means action, selection or state.
 
-FIRST VIEWPORT: Light framed sidebar (dark in dark mode) with the active section filled in glass tint and framed in teal; header on the canvas; content panels as square glass panes with hairline frames; teal primary buttons.
+FIRST VIEWPORT: Light framed sidebar (dark in dark mode) with the active section filled in glass tint, medium weight; header on the canvas; content panels as rounded glass panes; teal primary buttons.
 
 FORM: Palmiarnia (glasshouse), position 4 of the grounded list, chosen by the user from the steered re-roll. seed:f8753640a33225f4
 
