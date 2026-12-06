@@ -30,7 +30,7 @@ export function AdminHeader({ theme }: { theme: AdminTheme }) {
       <SidebarTrigger className="size-11 md:size-8" />
       <Separator
         orientation="vertical"
-        className="mr-1 data-[orientation=vertical]:h-5"
+        className="mr-1 data-vertical:h-5 data-vertical:self-center"
       />
       <Breadcrumb aria-label={pl.admin.breadcrumbLabel} className="min-w-0">
         <BreadcrumbList className="flex-nowrap">
