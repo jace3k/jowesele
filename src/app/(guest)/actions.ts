@@ -137,8 +137,12 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
             set: { status: e.status, updatedAt: now },
           });
       }
+      const existing = invitation.guests.find((x) => x.id === g.guestId);
       const prefs = {
-        diet: g.diet,
+        // A disabled preference is never written: the stored value stays.
+        diet: invitation.showDiet
+          ? g.diet
+          : (existing?.preferences?.diet ?? "standard"),
         allergies: g.allergies ?? null,
         needsHighChair: g.needsHighChair,
       };
@@ -177,6 +181,9 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
           .returning({ id: guestsTable.id });
         plusOneId = row!.id;
       }
+      const plusOneDiet = invitation.showDiet
+        ? plusOne.diet
+        : (existingPlusOne?.preferences?.diet ?? "standard");
       for (const e of invitation.events) {
         const status =
           plusOneStatus.get(e.id) ??
@@ -191,20 +198,27 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
       }
       await tx
         .insert(guestPreferences)
-        .values({ guestId: plusOneId, diet: plusOne.diet })
+        .values({ guestId: plusOneId, diet: plusOneDiet })
         .onConflictDoUpdate({
           target: guestPreferences.guestId,
-          set: { diet: plusOne.diet, updatedAt: now },
+          set: { diet: plusOneDiet, updatedAt: now },
         });
     }
 
     const allowedNights = nightsWindow(
       invitation.events.map((e) => e.startsAt),
     );
+    const stored = invitation.logistics;
     const logisticsRow = {
-      needsAccommodation: logistics.needsAccommodation,
-      accommodationNights:
-        logistics.needsAccommodation && allowedNights.length > 0
+      // Disabled hotel question: keep what is stored (or the couple's preset).
+      needsAccommodation: invitation.showAccommodation
+        ? logistics.needsAccommodation
+        : (stored?.needsAccommodation ?? invitation.defaultNeedsAccommodation),
+      accommodationNights: !invitation.showAccommodation
+        ? (stored?.accommodationNights ??
+          invitation.defaultAccommodationNights ??
+          null)
+        : logistics.needsAccommodation && allowedNights.length > 0
           ? serializeNights(
               parseNights(logistics.accommodationNights).filter((d) =>
                 allowedNights.includes(d),
@@ -216,7 +230,9 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
         logistics.transport === "offer_ride"
           ? (logistics.rideSeatsOffered ?? null)
           : null,
-      notes: logistics.notes ?? null,
+      notes: invitation.showNotes
+        ? (logistics.notes ?? null)
+        : (stored?.notes ?? null),
     };
     await tx
       .insert(invitationLogistics)

@@ -28,6 +28,9 @@ export default async function Page() {
           salutation: "",
           maxGuests: "2",
           allowPlusOne: false,
+          showDiet: true,
+          showAccommodation: true,
+          showNotes: true,
           notesAdmin: "",
           // New invitations default to every event; untick e.g. poprawiny.
           eventIds: events.map((e) => e.id),

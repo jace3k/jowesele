@@ -476,6 +476,16 @@ export const pl = {
         noEvents: "Najpierw dodaj wydarzenia w sekcji Wydarzenia.",
         notes: "Notatki pary młodej",
         notesHint: "Widoczne tylko w panelu.",
+        prefs: "Preferencje gości",
+        prefsHint:
+          "O co pytacie to zaproszenie. Wyłączona preferencja jest dla gości całkowicie niewidoczna.",
+        prefDiet: "Dieta",
+        prefDietHint: "Wybór diety dla każdej osoby.",
+        prefAccommodation: "Nocleg (odpowiedź gości)",
+        prefAccommodationHint:
+          "Pytanie, czy goście potrzebują noclegu, i na które noce.",
+        prefNotes: "Uwagi do zaproszenia",
+        prefNotesHint: "Pole na wiadomość od gości do pary młodej.",
         hotel: "Nocleg na zaproszeniu",
         hotelHint:
           "Wybrany hotel (nazwa i adres) pojawi się na wydrukowanym zaproszeniu i na stronie zaproszenia.",

@@ -40,6 +40,13 @@ export const invitations = pgTable("invitations", {
     .notNull()
     .default(false),
   defaultAccommodationNights: text("default_accommodation_nights"),
+  /**
+   * Which preferences the household is asked about. A disabled one is hidden
+   * from the guests and ignored when they save.
+   */
+  showDiet: boolean("show_diet").notNull().default(true),
+  showAccommodation: boolean("show_accommodation").notNull().default(true),
+  showNotes: boolean("show_notes").notNull().default(true),
   notesAdmin: text("notes_admin"),
   rsvpSubmittedAt: tstz("rsvp_submitted_at"),
   lastOpenedAt: tstz("last_opened_at"),

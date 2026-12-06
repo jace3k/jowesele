@@ -90,6 +90,11 @@ export default async function Page() {
       className={`${invitationSerif.variable} ${invitationWestern.variable} inv-root text-dwor-ink`}
     >
       <RsvpProvider
+        prefs={{
+          diet: invitation.showDiet,
+          accommodation: invitation.showAccommodation,
+          notes: invitation.showNotes,
+        }}
         open={open}
         allowPlusOne={invitation.allowPlusOne}
         plusOne={

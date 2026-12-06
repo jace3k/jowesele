@@ -17,6 +17,10 @@ export type InvitationFormValues = {
   salutation: string;
   maxGuests: string;
   allowPlusOne: boolean;
+  /** Preferences the guests are asked about. */
+  showDiet: boolean;
+  showAccommodation: boolean;
+  showNotes: boolean;
   notesAdmin: string;
   eventIds: string[];
   /** "" = no hotel on the invitation. */

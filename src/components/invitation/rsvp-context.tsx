@@ -61,7 +61,15 @@ type Patch = {
   plusOne?: PlusOne | null;
 };
 
+/** Which preferences the couple enabled for this invitation. */
+export type EnabledPrefs = {
+  diet: boolean;
+  accommodation: boolean;
+  notes: boolean;
+};
+
 type RsvpContextValue = {
+  prefs: EnabledPrefs;
   open: boolean;
   allowPlusOne: boolean;
   events: RsvpEvent[];
@@ -90,6 +98,7 @@ export function useRsvp() {
  * through unchanged).
  */
 export function RsvpProvider({
+  prefs,
   open,
   allowPlusOne,
   events,
@@ -99,6 +108,7 @@ export function RsvpProvider({
   lastSaved: initialLastSaved,
   children,
 }: {
+  prefs: EnabledPrefs;
   open: boolean;
   allowPlusOne: boolean;
   events: RsvpEvent[];
@@ -177,6 +187,7 @@ export function RsvpProvider({
   return (
     <RsvpContext
       value={{
+        prefs,
         open,
         allowPlusOne,
         events,

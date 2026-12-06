@@ -80,6 +80,9 @@ function toPayload(values: FormValues, withIds = true) {
     salutation: values.salutation,
     maxGuests: values.maxGuests,
     allowPlusOne: values.allowPlusOne,
+    showDiet: values.showDiet,
+    showAccommodation: values.showAccommodation,
+    showNotes: values.showNotes,
     notesAdmin: values.notesAdmin,
     eventIds: values.eventIds,
     accommodationId: values.accommodationId,
@@ -451,6 +454,41 @@ export function InvitationForm({
             />
           )}
         </Field>
+      </Section>
+
+      <Section title={f.prefs} hint={f.prefsHint}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ["showDiet", f.prefDiet, f.prefDietHint],
+              [
+                "showAccommodation",
+                f.prefAccommodation,
+                f.prefAccommodationHint,
+              ],
+              ["showNotes", f.prefNotes, f.prefNotesHint],
+            ] as const
+          ).map(([key, label, hint]) => (
+            <div key={key} className="flex items-start gap-3">
+              <Switch
+                id={fid(key)}
+                checked={values[key]}
+                onCheckedChange={(v) => set(key, v, true)}
+                aria-describedby={fid(`${key}-hint`)}
+                className="mt-0.5"
+              />
+              <div className="grid gap-0.5">
+                <Label htmlFor={fid(key)}>{label}</Label>
+                <p
+                  id={fid(`${key}-hint`)}
+                  className="text-xs text-muted-foreground"
+                >
+                  {hint}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <Section title={f.stay} hint={f.stayHint}>

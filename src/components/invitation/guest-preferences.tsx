@@ -284,8 +284,13 @@ function SubjectWizard({
   subject: Subject;
   onClose: () => void;
 }) {
-  const { events, guests, logistics, message, save } = useRsvp();
-  const steps = STEPS.filter((s) => s.id !== "name" || subject.nameStep);
+  const { events, guests, logistics, message, prefs, save } = useRsvp();
+  const steps = STEPS.filter(
+    (s) =>
+      (s.id !== "name" || subject.nameStep) &&
+      (s.id !== "diet" || prefs.diet) &&
+      (s.id !== "hotel" || prefs.accommodation),
+  );
   const [step, setStep] = useState<Step>(steps[0]!.id);
   const [lastHint, setLastHint] = useState(false);
   const index = steps.findIndex((s) => s.id === step);
@@ -327,7 +332,8 @@ function SubjectWizard({
       <div
         role="tablist"
         aria-label={t.stepsLabel}
-        className={`grid gap-1.5 ${steps.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}
+        className="grid gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}
       >
         {steps.map(({ id, Icon }) => (
           <button
@@ -644,7 +650,7 @@ function PlusOneWizard({ onClose }: { onClose: () => void }) {
  * allows a companion, one more tile adds (or edits) them.
  */
 export function GuestDietTiles() {
-  const { events, guests, logistics, plusOne, allowPlusOne, message } =
+  const { events, guests, logistics, plusOne, allowPlusOne, message, prefs } =
     useRsvp();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [plusOneOpen, setPlusOneOpen] = useState(false);
@@ -681,11 +687,13 @@ export function GuestDietTiles() {
                   {g.name}
                 </span>
                 <span className="inv-tile-icons">
-                  <StatusIcon
-                    key={g.diet}
-                    Icon={DietIcon}
-                    label={pl.invitation.diets[g.diet]}
-                  />
+                  {prefs.diet && (
+                    <StatusIcon
+                      key={g.diet}
+                      Icon={DietIcon}
+                      label={pl.invitation.diets[g.diet]}
+                    />
+                  )}
                   {events.map((e, i) => (
                     <StatusIcon
                       key={e.id}
@@ -694,15 +702,17 @@ export function GuestDietTiles() {
                       label={`${e.name}: ${g.answers[e.id] === "attending" ? t.yes : t.no}`}
                     />
                   ))}
-                  <StatusIcon
-                    Icon={BedDouble}
-                    off={!logistics.needsAccommodation}
-                    label={
-                      logistics.needsAccommodation
-                        ? t.hotelTileYes
-                        : t.hotelTileNo
-                    }
-                  />
+                  {prefs.accommodation && (
+                    <StatusIcon
+                      Icon={BedDouble}
+                      off={!logistics.needsAccommodation}
+                      label={
+                        logistics.needsAccommodation
+                          ? t.hotelTileYes
+                          : t.hotelTileNo
+                      }
+                    />
+                  )}
                 </span>
               </button>
             </li>
@@ -727,11 +737,13 @@ export function GuestDietTiles() {
                     {plusOneName}
                   </span>
                   <span className="inv-tile-icons">
-                    <StatusIcon
-                      key={plusOne.diet}
-                      Icon={DIET_ICONS[plusOne.diet]}
-                      label={pl.invitation.diets[plusOne.diet]}
-                    />
+                    {prefs.diet && (
+                      <StatusIcon
+                        key={plusOne.diet}
+                        Icon={DIET_ICONS[plusOne.diet]}
+                        label={pl.invitation.diets[plusOne.diet]}
+                      />
+                    )}
                     {events.map((e, i) => (
                       <StatusIcon
                         key={e.id}
@@ -740,15 +752,17 @@ export function GuestDietTiles() {
                         label={`${e.name}: ${plusOne.answers[e.id] === "attending" ? t.yes : t.no}`}
                       />
                     ))}
-                    <StatusIcon
-                      Icon={BedDouble}
-                      off={!logistics.needsAccommodation}
-                      label={
-                        logistics.needsAccommodation
-                          ? t.hotelTileYes
-                          : t.hotelTileNo
-                      }
-                    />
+                    {prefs.accommodation && (
+                      <StatusIcon
+                        Icon={BedDouble}
+                        off={!logistics.needsAccommodation}
+                        label={
+                          logistics.needsAccommodation
+                            ? t.hotelTileYes
+                            : t.hotelTileNo
+                        }
+                      />
+                    )}
                   </span>
                   <span className="text-xs tracking-[0.15em] text-dwor-moss uppercase">
                     {pl.invitation.plusOne.badge}
@@ -807,10 +821,11 @@ export function GuestDietTiles() {
 
 /** One note for the whole household, saved with its own button. */
 export function HouseholdNote() {
-  const { logistics, pending, message, save } = useRsvp();
+  const { logistics, pending, message, prefs, save } = useRsvp();
   const [notes, setNotes] = useState(logistics.notes);
   const dirty = notes.trim() !== logistics.notes.trim();
   const own = message?.source === "notes" ? message : null;
+  if (!prefs.notes) return null;
 
   return (
     <form

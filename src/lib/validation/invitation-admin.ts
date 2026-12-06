@@ -56,6 +56,9 @@ export const adminInvitationSchema = z
       .min(1, "Co najmniej 1")
       .max(20, "Maksymalnie 20"),
     allowPlusOne: z.boolean(),
+    showDiet: z.boolean(),
+    showAccommodation: z.boolean(),
+    showNotes: z.boolean(),
     notesAdmin: optionalText(2000),
     eventIds: z.array(z.uuid()).max(20),
     /** Hotel shown on the invitation; "" or null = none. */
