@@ -4,7 +4,7 @@ import { emptyGuest } from "@/components/admin/invitations/form-values";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import { pl } from "@/content/pl";
 import { listEvents, listHotels } from "@/lib/admin/invitations";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, warsawIsoDay } from "@/lib/dates";
 
 const t = pl.admin.invitations;
 
@@ -21,6 +21,7 @@ export default async function Page() {
           id: e.id,
           name: e.name,
           when: formatDateTime(e.startsAt),
+          day: warsawIsoDay(e.startsAt),
         }))}
         initial={{
           displayName: "",
@@ -31,6 +32,8 @@ export default async function Page() {
           // New invitations default to every event; untick e.g. poprawiny.
           eventIds: events.map((e) => e.id),
           accommodationId: "",
+          defaultNeedsAccommodation: false,
+          defaultAccommodationNights: [],
           guests: [emptyGuest()],
         }}
       />

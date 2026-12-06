@@ -473,6 +473,15 @@ export const pl = {
           "Wybrany hotel (nazwa i adres) pojawi się na wydrukowanym zaproszeniu i na stronie zaproszenia.",
         hotelNone: "Bez noclegu",
         noHotels: "Najpierw dodaj noclegi w sekcji Noclegi.",
+        defaultHotel: "Wstępnie zaznacz: potrzebny nocleg",
+        defaultHotelHint:
+          "Goście zobaczą to już zaznaczone przy pierwszym otwarciu zaproszenia i mogą to zmienić.",
+        defaultNights: "Wstępnie zaznaczone noce",
+        defaultNightsNoEvents: "Najpierw wybierz wydarzenia.",
+        /** One night, named by the evening it starts → the morning it ends. */
+        defaultNight: (from: string, to: string) => `${from} → ${to}`,
+        defaultAnswered:
+          "Goście już zapisali swoją odpowiedź, więc ta zmiana jej nie nadpisze.",
         guests: "Goście",
         guestsHint: "Osoby imiennie zaproszone, w kolejności z zaproszenia.",
         guest: (n: number) => `Gość ${n}`,

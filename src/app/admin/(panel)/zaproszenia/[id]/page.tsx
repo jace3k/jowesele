@@ -21,8 +21,8 @@ import {
   listHotels,
   type InvitationStatus,
 } from "@/lib/admin/invitations";
-import { describeNights } from "@/lib/accommodation-nights";
-import { formatDateTime } from "@/lib/dates";
+import { describeNights, parseNights } from "@/lib/accommodation-nights";
+import { formatDateTime, warsawIsoDay } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { formatPhone } from "@/lib/phone";
 
@@ -82,6 +82,7 @@ export default async function Page({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <InvitationForm
           invitationId={inv.id}
+          answered={logistics !== null && logistics !== undefined}
           hotels={hotels}
           toolbar={
             <DeleteInvitationButton id={inv.id} displayName={inv.displayName} />
@@ -90,6 +91,7 @@ export default async function Page({
             id: e.id,
             name: e.name,
             when: formatDateTime(e.startsAt),
+            day: warsawIsoDay(e.startsAt),
           }))}
           initial={{
             displayName: inv.displayName,
@@ -99,6 +101,10 @@ export default async function Page({
             notesAdmin: inv.notesAdmin ?? "",
             eventIds: inv.events.map((e) => e.eventId),
             accommodationId: inv.accommodationId ?? "",
+            defaultNeedsAccommodation: inv.defaultNeedsAccommodation,
+            defaultAccommodationNights: parseNights(
+              inv.defaultAccommodationNights,
+            ),
             guests: inv.guests.map((g) => ({
               id: g.id,
               firstName: g.firstName,

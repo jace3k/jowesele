@@ -57,6 +57,8 @@ export const getCurrentInvitation = cache(async () => {
       displayName: true,
       salutation: true,
       allowPlusOne: true,
+      defaultNeedsAccommodation: true,
+      defaultAccommodationNights: true,
       rsvpSubmittedAt: true,
     },
     with: {

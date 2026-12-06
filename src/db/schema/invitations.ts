@@ -31,6 +31,15 @@ export const invitations = pgTable("invitations", {
     (): AnyPgColumn => accommodations.id,
     { onDelete: "set null" },
   ),
+  /**
+   * Couple's preset for the household's hotel answer: what the RSVP form
+   * shows until the guests save their own (invitation_logistics). Nights use
+   * the same format as invitation_logistics.accommodation_nights.
+   */
+  defaultNeedsAccommodation: boolean("default_needs_accommodation")
+    .notNull()
+    .default(false),
+  defaultAccommodationNights: text("default_accommodation_nights"),
   notesAdmin: text("notes_admin"),
   rsvpSubmittedAt: tstz("rsvp_submitted_at"),
   lastOpenedAt: tstz("last_opened_at"),

@@ -21,6 +21,10 @@ export type InvitationFormValues = {
   eventIds: string[];
   /** "" = no hotel on the invitation. */
   accommodationId: string;
+  /** Preset hotel answer shown to the guests until they save their own. */
+  defaultNeedsAccommodation: boolean;
+  /** Preset nights, YYYY-MM-DD (the evening each starts). */
+  defaultAccommodationNights: string[];
   guests: InvitationFormGuest[];
 };
 

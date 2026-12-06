@@ -12,6 +12,7 @@ import {
   invitations,
   rsvpResponses,
 } from "@/db/schema";
+import { nightsWindow, serializeNights } from "@/lib/accommodation-nights";
 import { requireAdmin } from "@/lib/auth/session";
 import { generateInvitationCode } from "@/lib/tokens";
 import {
@@ -56,9 +57,10 @@ async function parse(input: unknown) {
   }
   const data = parsed.data;
   const eventIds = [...new Set(data.eventIds)];
+  let found: { startsAt: Date }[] = [];
   if (eventIds.length > 0) {
-    const found = await db
-      .select({ id: events.id })
+    found = await db
+      .select({ startsAt: events.startsAt })
       .from(events)
       .where(inArray(events.id, eventIds));
     if (found.length !== eventIds.length) {
@@ -86,15 +88,28 @@ async function parse(input: unknown) {
       };
     }
   }
-  return { data: { ...data, eventIds } };
+  // Preset nights are kept only inside the invited events' window.
+  const allowed = nightsWindow(found.map((e) => e.startsAt));
+  const defaultAccommodationNights = data.defaultNeedsAccommodation
+    ? serializeNights(
+        data.defaultAccommodationNights.filter((d) => allowed.includes(d)),
+      ) || null
+    : null;
+  return { data: { ...data, eventIds, defaultAccommodationNights } };
 }
 
-const invitationRow = (d: AdminInvitationData) => ({
+const invitationRow = (
+  d: Omit<AdminInvitationData, "defaultAccommodationNights"> & {
+    defaultAccommodationNights: string | null;
+  },
+) => ({
   displayName: d.displayName,
   salutation: d.salutation,
   maxGuests: d.maxGuests,
   allowPlusOne: d.allowPlusOne,
   accommodationId: d.accommodationId,
+  defaultNeedsAccommodation: d.defaultNeedsAccommodation,
+  defaultAccommodationNights: d.defaultAccommodationNights,
   notesAdmin: d.notesAdmin,
 });
 

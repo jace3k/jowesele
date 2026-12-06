@@ -120,8 +120,14 @@ export default async function Page() {
         }))}
         guests={guests}
         logistics={{
-          needsAccommodation: l?.needsAccommodation ?? false,
-          accommodationNights: l?.accommodationNights ?? "",
+          // Until the household saves its own answer, the couple's preset.
+          needsAccommodation: l
+            ? l.needsAccommodation
+            : invitation.defaultNeedsAccommodation,
+          accommodationNights:
+            (l
+              ? l.accommodationNights
+              : invitation.defaultAccommodationNights) ?? "",
           transport: l?.transport ?? null,
           rideSeatsOffered: l?.rideSeatsOffered ?? null,
           notes: l?.notes ?? "",

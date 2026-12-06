@@ -62,6 +62,12 @@ export const adminInvitationSchema = z
     accommodationId: z
       .union([z.uuid(), z.literal(""), z.null()])
       .transform((v) => v || null),
+    /** Preset hotel answer the guests see until they save their own. */
+    defaultNeedsAccommodation: z.boolean(),
+    /** Preset nights (YYYY-MM-DD, the evening each starts). */
+    defaultAccommodationNights: z
+      .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+      .max(31),
     guests: z
       .array(adminGuestSchema)
       .min(1, "Dodaj co najmniej jednego gościa")

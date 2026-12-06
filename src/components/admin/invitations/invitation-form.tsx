@@ -35,6 +35,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { pl } from "@/content/pl";
+import { nightsWindowFromDays } from "@/lib/accommodation-nights";
+import { formatDayMonth, formatWeekday } from "@/lib/dates";
 import {
   adminInvitationSchema,
   fieldErrors,
@@ -60,6 +62,17 @@ const withKey = (g: InvitationFormGuest): Row => ({
 
 type FormValues = InvitationFormValues & { guests: Row[] };
 
+/** A YYYY-MM-DD day as a Date at Warsaw noon, for the pl-PL formatters. */
+const noon = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const nextDay = (iso: string) =>
+  new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000);
+/** "piątek, 4 września → sobota" */
+const nightLabel = (iso: string) =>
+  f.defaultNight(
+    `${formatWeekday(noon(iso))}, ${formatDayMonth(noon(iso))}`,
+    formatWeekday(nextDay(iso)),
+  );
+
 /** Server payload for the current form values. */
 function toPayload(values: FormValues, withIds = true) {
   return {
@@ -70,6 +83,10 @@ function toPayload(values: FormValues, withIds = true) {
     notesAdmin: values.notesAdmin,
     eventIds: values.eventIds,
     accommodationId: values.accommodationId,
+    defaultNeedsAccommodation: values.defaultNeedsAccommodation,
+    defaultAccommodationNights: values.defaultNeedsAccommodation
+      ? values.defaultAccommodationNights
+      : [],
     guests: values.guests.map((g) => ({
       ...(withIds && g.id && { id: g.id }),
       firstName: g.firstName,
@@ -162,12 +179,16 @@ export function InvitationForm({
   events,
   hotels,
   toolbar,
+  answered = false,
 }: {
   invitationId?: string;
+  /** The guests already saved their own hotel answer: presets no longer apply. */
+  answered?: boolean;
   /** Extra actions shown in the page header, left of the save button. */
   toolbar?: ReactNode;
   initial: InvitationFormValues;
-  events: { id: string; name: string; when: string }[];
+  /** `day`: the event's Warsaw calendar day (YYYY-MM-DD). */
+  events: { id: string; name: string; when: string; day: string }[];
   /** The couple's accommodation list, for the hotel shown on the invitation. */
   hotels: { id: string; name: string; address: string | null }[];
 }) {
@@ -262,6 +283,25 @@ export function InvitationForm({
   };
 
   const err = (path: string) => errors[path];
+
+  // Nights the guests could pick for the invited events.
+  const invitedDays = events
+    .filter((ev) => values.eventIds.includes(ev.id))
+    .map((ev) => ev.day);
+  const nights = nightsWindowFromDays(invitedDays);
+  const setDefaultHotel = (on: boolean) =>
+    apply(
+      {
+        ...valuesRef.current,
+        defaultNeedsAccommodation: on,
+        // First switch-on: preselect the nights after each event.
+        defaultAccommodationNights:
+          on && valuesRef.current.defaultAccommodationNights.length === 0
+            ? [...new Set(invitedDays)].sort()
+            : valuesRef.current.defaultAccommodationNights,
+      },
+      true,
+    );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -472,6 +512,68 @@ export function InvitationForm({
             </Select>
           )}
         </Field>
+
+        <div className="grid gap-3">
+          <div className="flex items-start gap-3">
+            <Switch
+              id={fid("defaultHotel")}
+              checked={values.defaultNeedsAccommodation}
+              onCheckedChange={setDefaultHotel}
+              aria-describedby={fid("defaultHotel-hint")}
+              className="mt-0.5"
+            />
+            <div className="grid gap-0.5">
+              <Label htmlFor={fid("defaultHotel")}>{f.defaultHotel}</Label>
+              <p
+                id={fid("defaultHotel-hint")}
+                className="text-xs text-muted-foreground"
+              >
+                {answered ? f.defaultAnswered : f.defaultHotelHint}
+              </p>
+            </div>
+          </div>
+          {values.defaultNeedsAccommodation && (
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">
+                {f.defaultNights}
+              </legend>
+              {nights.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {f.defaultNightsNoEvents}
+                </p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {nights.map((night) => {
+                    const checked =
+                      values.defaultAccommodationNights.includes(night);
+                    return (
+                      <label
+                        key={night}
+                        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 has-data-checked:border-primary has-data-checked:bg-accent"
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={(v) =>
+                            set(
+                              "defaultAccommodationNights",
+                              v
+                                ? [...values.defaultAccommodationNights, night]
+                                : values.defaultAccommodationNights.filter(
+                                    (x) => x !== night,
+                                  ),
+                              true,
+                            )
+                          }
+                        />
+                        <span className="text-sm">{nightLabel(night)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </fieldset>
+          )}
+        </div>
 
         <Field
           id={fid("notes")}
