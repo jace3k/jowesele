@@ -2,7 +2,29 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * `dark:` applies under a `.dark` ancestor (shadcn default) and in the admin
+ * panel when the shell carries data-admin-theme="dark", or "system" while the
+ * OS prefers dark. Matched through :root:has() so portalled popovers follow.
+ */
+@custom-variant dark {
+  &:where(
+    .dark,
+    .dark *,
+    :root:has([data-admin-theme="dark"]),
+    :root:has([data-admin-theme="dark"]) *
+  ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:has([data-admin-theme="system"]),
+      :root:has([data-admin-theme="system"]) *
+    ) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -207,6 +229,49 @@
   --destructive-soft: oklch(0.96 0.025 20);
   --destructive-border: oklch(0.85 0.07 22);
   color-scheme: light;
+
+  /*
+   * Dark palette: same green hue, surfaces inverted so cards are lighter than
+   * the canvas (elevation reads as "closer to the light"), brand colour lifted
+   * to brand-300 so filled buttons keep contrast. Status text clears WCAG AA
+   * on its -soft background here too.
+   */
+  @variant dark {
+    --background: oklch(0.18 0.014 172);
+    --foreground: oklch(0.93 0.012 170);
+    --card: oklch(0.225 0.017 172);
+    --popover: oklch(0.245 0.019 172);
+    --primary: var(--brand-300);
+    --primary-foreground: var(--brand-950);
+    --secondary: oklch(0.29 0.022 172);
+    --muted: oklch(0.27 0.02 172);
+    --muted-foreground: oklch(0.74 0.025 170);
+    --accent: oklch(0.31 0.035 172);
+    --accent-foreground: var(--brand-100);
+    --border: oklch(0.32 0.02 172);
+    --input: oklch(0.42 0.025 172);
+    --ring: var(--brand-400);
+
+    --chart-1: var(--brand-300);
+    --chart-2: var(--brand-400);
+    --chart-3: var(--brand-500);
+    --chart-4: var(--brand-600);
+    --chart-5: var(--brand-700);
+
+    --sidebar: oklch(0.145 0.014 175);
+    --sidebar-accent: oklch(0.29 0.04 173);
+
+    --success: var(--brand-300);
+    --success-soft: oklch(0.28 0.04 170);
+    --success-border: oklch(0.42 0.06 170);
+    --warning: oklch(0.86 0.11 85);
+    --warning-soft: oklch(0.28 0.045 80);
+    --warning-border: oklch(0.47 0.08 80);
+    --destructive: oklch(0.72 0.16 25);
+    --destructive-soft: oklch(0.27 0.06 25);
+    --destructive-border: oklch(0.46 0.12 25);
+    color-scheme: dark;
+  }
 }
 
 /* Light marker on the current admin section, so "active" is not colour-fill only. */

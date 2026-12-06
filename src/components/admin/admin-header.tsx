@@ -15,10 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { pl } from "@/content/pl";
+import type { AdminTheme } from "@/lib/admin-theme";
 import { findNavItem } from "./nav";
+import { ThemeMenu } from "./theme-menu";
 
-/** Sticky top bar of the admin inset: menu toggle, breadcrumb, guest-site link. */
-export function AdminHeader() {
+/** Sticky top bar of the admin inset: menu toggle, breadcrumb, theme, guest-site link. */
+export function AdminHeader({ theme }: { theme: AdminTheme }) {
   const pathname = usePathname();
   const current = findNavItem(pathname);
   const isDashboard = current?.item.href === "/admin";
@@ -53,11 +55,12 @@ export function AdminHeader() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+      <ThemeMenu initial={theme} className="ml-auto" />
       <Button
         asChild
         variant="outline"
         size="sm"
-        className="ml-auto min-h-11 md:min-h-8"
+        className="min-h-11 md:min-h-8"
       >
         <a href="/" target="_blank" rel="noreferrer">
           <ExternalLink aria-hidden />

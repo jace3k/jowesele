@@ -330,6 +330,12 @@ export const pl = {
     subtitle: "Panel administracyjny",
     guestSite: "Strona gości",
     account: "Konto",
+    theme: {
+      label: "Motyw",
+      system: "Systemowy",
+      light: "Jasny",
+      dark: "Ciemny",
+    },
     toggleSidebar: "Pokaż lub ukryj menu",
     skipToContent: "Przejdź do treści",
     autosave: {
