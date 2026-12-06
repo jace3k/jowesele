@@ -461,8 +461,6 @@ export const pl = {
       form: {
         details: "Dane zaproszenia",
         detailsHint: "Tak jak na wydruku i na stronie gościa.",
-        stay: "Wydarzenia i nocleg",
-        stayHint: "Na co zapraszacie i jaki nocleg proponujecie.",
         displayName: "Nazwa zaproszenia",
         displayNameHint: "Np. Anna i Piotr Kowalscy",
         salutation: "Powitanie",
@@ -478,7 +476,7 @@ export const pl = {
         notesHint: "Widoczne tylko w panelu.",
         prefs: "Preferencje gości",
         prefsHint:
-          "O co pytacie to zaproszenie. Wyłączona preferencja jest dla gości całkowicie niewidoczna.",
+          "Każda preferencja ma tu wszystkie swoje ustawienia. Wyłączona jest dla gości całkowicie niewidoczna.",
         prefDiet: "Dieta",
         prefDietHint: "Wybór diety dla każdej osoby.",
         prefAccommodation: "Nocleg (odpowiedź gości)",
@@ -486,7 +484,7 @@ export const pl = {
           "Pytanie, czy goście potrzebują noclegu, i na które noce.",
         prefNotes: "Uwagi do zaproszenia",
         prefNotesHint: "Pole na wiadomość od gości do pary młodej.",
-        hotel: "Nocleg na zaproszeniu",
+        hotel: "Hotel na zaproszeniu",
         hotelHint:
           "Wybrany hotel (nazwa i adres) pojawi się na wydrukowanym zaproszeniu i na stronie zaproszenia.",
         hotelNone: "Bez noclegu",

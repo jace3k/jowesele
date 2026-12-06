@@ -177,6 +177,50 @@ function Section({
   );
 }
 
+/** One guest preference: its on/off switch plus every setting that belongs to it. */
+function PrefBlock({
+  id,
+  label,
+  hint,
+  checked,
+  onCheckedChange,
+  settings,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  checked: boolean;
+  onCheckedChange: (on: boolean) => void;
+  settings?: ReactNode;
+}) {
+  return (
+    <div className="grid gap-4 rounded-lg border bg-background/60 p-3 md:p-4">
+      <div className="flex items-start gap-3">
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          aria-describedby={`${id}-hint`}
+          className="mt-0.5"
+        />
+        <div className="grid gap-0.5">
+          <Label htmlFor={id} className="text-base font-semibold">
+            {label}
+          </Label>
+          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
+        </div>
+      </div>
+      {settings && (
+        <div className="grid gap-5 border-t pt-4 md:pl-[3.25rem]">
+          {settings}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Create / edit form for one invitation and its guests. */
 export function InvitationForm({
   invitationId,
@@ -456,45 +500,9 @@ export function InvitationForm({
         </Field>
       </Section>
 
-      <Section title={f.prefs} hint={f.prefsHint}>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {(
-            [
-              ["showDiet", f.prefDiet, f.prefDietHint],
-              [
-                "showAccommodation",
-                f.prefAccommodation,
-                f.prefAccommodationHint,
-              ],
-              ["showNotes", f.prefNotes, f.prefNotesHint],
-            ] as const
-          ).map(([key, label, hint]) => (
-            <div key={key} className="flex items-start gap-3">
-              <Switch
-                id={fid(key)}
-                checked={values[key]}
-                onCheckedChange={(v) => set(key, v, true)}
-                aria-describedby={fid(`${key}-hint`)}
-                className="mt-0.5"
-              />
-              <div className="grid gap-0.5">
-                <Label htmlFor={fid(key)}>{label}</Label>
-                <p
-                  id={fid(`${key}-hint`)}
-                  className="text-xs text-muted-foreground"
-                >
-                  {hint}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section title={f.stay} hint={f.stayHint}>
+      <Section title={f.events} hint={f.eventsHint}>
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-medium">{f.events}</legend>
-          <p className="text-xs text-muted-foreground">{f.eventsHint}</p>
+          <legend className="sr-only">{f.events}</legend>
           {events.length === 0 ? (
             <p className="text-sm text-muted-foreground">{f.noEvents}</p>
           ) : (
@@ -533,109 +541,150 @@ export function InvitationForm({
             <p className="text-sm text-destructive">{err("eventIds")}</p>
           )}
         </fieldset>
+      </Section>
 
-        <Field
-          id={fid("accommodationId")}
-          label={f.hotel}
-          hint={hotels.length ? f.hotelHint : f.noHotels}
-          error={err("accommodationId")}
-        >
-          {(a) => (
-            <Select
-              value={values.accommodationId || NO_HOTEL}
-              onValueChange={(v) =>
-                set("accommodationId", v === NO_HOTEL ? "" : v, true)
-              }
-              disabled={hotels.length === 0}
-            >
-              <SelectTrigger
-                {...a}
-                className={cn(
-                  adminControl,
-                  "w-full min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate md:w-96",
-                )}
+      <Section title={f.prefs} hint={f.prefsHint}>
+        <PrefBlock
+          id={fid("showDiet")}
+          label={f.prefDiet}
+          hint={f.prefDietHint}
+          checked={values.showDiet}
+          onCheckedChange={(v) => set("showDiet", v, true)}
+        />
+
+        <PrefBlock
+          id={fid("showAccommodation")}
+          label={f.prefAccommodation}
+          hint={f.prefAccommodationHint}
+          checked={values.showAccommodation}
+          onCheckedChange={(v) => set("showAccommodation", v, true)}
+          settings={
+            <>
+              <Field
+                id={fid("accommodationId")}
+                label={f.hotel}
+                hint={hotels.length ? f.hotelHint : f.noHotels}
+                error={err("accommodationId")}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_HOTEL} className="min-h-11 md:min-h-8">
-                  {f.hotelNone}
-                </SelectItem>
-                {hotels.map((h) => (
-                  <SelectItem
-                    key={h.id}
-                    value={h.id}
-                    className="min-h-11 md:min-h-8"
+                {(a) => (
+                  <Select
+                    value={values.accommodationId || NO_HOTEL}
+                    onValueChange={(v) =>
+                      set("accommodationId", v === NO_HOTEL ? "" : v, true)
+                    }
+                    disabled={hotels.length === 0}
                   >
-                    {h.address ? `${h.name}, ${h.address}` : h.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </Field>
-
-        <div className="grid gap-3">
-          <div className="flex items-start gap-3">
-            <Switch
-              id={fid("defaultHotel")}
-              checked={values.defaultNeedsAccommodation}
-              onCheckedChange={setDefaultHotel}
-              aria-describedby={fid("defaultHotel-hint")}
-              className="mt-0.5"
-            />
-            <div className="grid gap-0.5">
-              <Label htmlFor={fid("defaultHotel")}>{f.defaultHotel}</Label>
-              <p
-                id={fid("defaultHotel-hint")}
-                className="text-xs text-muted-foreground"
-              >
-                {answered ? f.defaultAnswered : f.defaultHotelHint}
-              </p>
-            </div>
-          </div>
-          {values.defaultNeedsAccommodation && (
-            <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm font-medium">
-                {f.defaultNights}
-              </legend>
-              {nights.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {f.defaultNightsNoEvents}
-                </p>
-              ) : (
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {nights.map((night) => {
-                    const checked =
-                      values.defaultAccommodationNights.includes(night);
-                    return (
-                      <label
-                        key={night}
-                        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 has-data-checked:border-primary has-data-checked:bg-accent"
+                    <SelectTrigger
+                      {...a}
+                      className={cn(
+                        adminControl,
+                        "w-full min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate md:w-96",
+                      )}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem
+                        value={NO_HOTEL}
+                        className="min-h-11 md:min-h-8"
                       >
-                        <Checkbox
-                          checked={checked}
-                          onCheckedChange={(v) =>
-                            set(
-                              "defaultAccommodationNights",
-                              v
-                                ? [...values.defaultAccommodationNights, night]
-                                : values.defaultAccommodationNights.filter(
-                                    (x) => x !== night,
-                                  ),
-                              true,
-                            )
-                          }
-                        />
-                        <span className="text-sm">{nightLabel(night)}</span>
-                      </label>
-                    );
-                  })}
+                        {f.hotelNone}
+                      </SelectItem>
+                      {hotels.map((h) => (
+                        <SelectItem
+                          key={h.id}
+                          value={h.id}
+                          className="min-h-11 md:min-h-8"
+                        >
+                          {h.address ? `${h.name}, ${h.address}` : h.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </Field>
+
+              {values.showAccommodation && (
+                <div className="grid gap-3">
+                  <div className="flex items-start gap-3">
+                    <Switch
+                      id={fid("defaultHotel")}
+                      checked={values.defaultNeedsAccommodation}
+                      onCheckedChange={setDefaultHotel}
+                      aria-describedby={fid("defaultHotel-hint")}
+                      className="mt-0.5"
+                    />
+                    <div className="grid gap-0.5">
+                      <Label htmlFor={fid("defaultHotel")}>
+                        {f.defaultHotel}
+                      </Label>
+                      <p
+                        id={fid("defaultHotel-hint")}
+                        className="text-xs text-muted-foreground"
+                      >
+                        {answered ? f.defaultAnswered : f.defaultHotelHint}
+                      </p>
+                    </div>
+                  </div>
+                  {values.defaultNeedsAccommodation && (
+                    <fieldset className="grid gap-2">
+                      <legend className="mb-2 text-sm font-medium">
+                        {f.defaultNights}
+                      </legend>
+                      {nights.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          {f.defaultNightsNoEvents}
+                        </p>
+                      ) : (
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {nights.map((night) => {
+                            const checked =
+                              values.defaultAccommodationNights.includes(night);
+                            return (
+                              <label
+                                key={night}
+                                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 has-data-checked:border-primary has-data-checked:bg-accent"
+                              >
+                                <Checkbox
+                                  checked={checked}
+                                  onCheckedChange={(v) =>
+                                    set(
+                                      "defaultAccommodationNights",
+                                      v
+                                        ? [
+                                            ...values.defaultAccommodationNights,
+                                            night,
+                                          ]
+                                        : values.defaultAccommodationNights.filter(
+                                            (x) => x !== night,
+                                          ),
+                                      true,
+                                    )
+                                  }
+                                />
+                                <span className="text-sm">
+                                  {nightLabel(night)}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </fieldset>
+                  )}
                 </div>
               )}
-            </fieldset>
-          )}
-        </div>
+            </>
+          }
+        />
+
+        <PrefBlock
+          id={fid("showNotes")}
+          label={f.prefNotes}
+          hint={f.prefNotesHint}
+          checked={values.showNotes}
+          onCheckedChange={(v) => set("showNotes", v, true)}
+        />
       </Section>
 
       <Section
