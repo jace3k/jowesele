@@ -15,7 +15,7 @@ The repo is currently a **skeleton**: infrastructure, schema, auth and core libr
 - Work directly in this checkout on `main`: no worktrees, no feature branches. Commit every change straight to `main`.
 - The user keeps `pnpm dev` running and checks changes live; edit files in place so HMR picks them up.
 - No automated tests: don't write any (the test suites were removed on purpose).
-- No browser-driver checks (Playwright/screenshots) unless the user explicitly asks.
+- Visual checks of `/admin` are allowed: after UI changes there, screenshot the affected pages with `pnpm admin:shot [--themes light,dark] [--sizes 1440x900,390x844] /admin/<page> ...` (needs `pnpm dev` running) and look at the PNGs in `.impeccable/review/shots/`. It logs in as the local dev-only admin `visual-check@example.invalid`, whose credentials live in the gitignored `.env.dev-admin` (keep that account; recreate it with `ADMIN_PASSWORD=<value from .env.dev-admin> pnpm admin:create --email visual-check@example.invalid --name "Visual check"` if the dev DB is reset). Other browser-driver checks only when the user asks.
 - Keep answers short and concrete.
 
 ## Hard rules
@@ -37,6 +37,7 @@ pnpm db:up                 # dev Postgres in Docker (port from DEV_DB_PORT, defa
 pnpm db:migrate            # apply committed SQL migrations
 pnpm db:seed               # DESTRUCTIVE: truncate + Polish sample data, prints guest links
 pnpm admin:create          # create/reset an admin (flags: --email --name; env ADMIN_PASSWORD)
+pnpm admin:shot            # dev-only admin screenshots via playwright-core (see Workflow rules)
 pnpm dev                   # Next.js dev server on :3000
 pnpm worker                # pg-boss worker (photo processing, notifications)
 
