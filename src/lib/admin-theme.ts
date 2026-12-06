@@ -15,4 +15,4 @@ export function parseAdminTheme(value: string | undefined): AdminTheme {
 }
 
 /** Browser chrome colour (theme-color meta), matching the admin canvas. */
-export const ADMIN_THEME_COLOR = { light: "#e1ede8", dark: "#0b1411" } as const;
+export const ADMIN_THEME_COLOR = { light: "#f1eee9", dark: "#0f0f0f" } as const;

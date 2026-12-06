@@ -157,12 +157,12 @@
 }
 
 /*
- * Admin panel theme. One brand colour (forest green, #1a463d = brand-800);
- * everything else is a green-tinted neutral so the whole tool reads as one hue.
+ * Admin panel theme. Neutral, no brand hue: warm stone greys in light mode,
+ * pure (zero-chroma) greys in dark mode. Colour is reserved for status.
  *
- *   1. Primitives  --brand-*       the green ramp (hue 170) + --status-* hues
+ *   1. Primitives  --neutral-*     the warm stone ramp (hue ~70, low chroma)
  *   2. Semantic    --background…   roles shadcn/ui components consume
- *   3. Status      --success/--warning/--info/--destructive (+ -soft/-border)
+ *   3. Status      --success/--warning/--destructive (+ -soft/-border)
  *
  * Surface hierarchy (lightest = most important):
  *   card/popover (white) > background (canvas) > muted/secondary/accent (wells)
@@ -172,56 +172,56 @@
  */
 :root:has([data-admin-shell]) {
   /* 1. Primitives */
-  --brand-50: oklch(0.975 0.01 170);
-  --brand-100: oklch(0.95 0.018 170);
-  --brand-200: oklch(0.91 0.03 170);
-  --brand-300: oklch(0.84 0.05 170);
-  --brand-400: oklch(0.7 0.075 170);
-  --brand-500: oklch(0.55 0.08 170);
-  --brand-600: oklch(0.46 0.075 172);
-  --brand-700: oklch(0.4 0.068 173);
-  --brand-800: #1a463d;
-  --brand-900: oklch(0.29 0.045 175);
-  --brand-950: #0d2420;
+  --neutral-50: oklch(0.985 0.004 75);
+  --neutral-100: oklch(0.96 0.006 75);
+  --neutral-200: oklch(0.92 0.008 75);
+  --neutral-300: oklch(0.86 0.01 72);
+  --neutral-400: oklch(0.72 0.012 70);
+  --neutral-500: oklch(0.56 0.012 65);
+  --neutral-600: oklch(0.46 0.011 60);
+  --neutral-700: oklch(0.37 0.01 58);
+  --neutral-800: oklch(0.28 0.009 55);
+  --neutral-900: oklch(0.22 0.008 55);
+  --neutral-950: oklch(0.2 0.008 55);
 
   /* 2. Semantic roles */
-  --background: oklch(0.935 0.014 170);
-  --foreground: oklch(0.27 0.035 175);
+  --background: oklch(0.95 0.007 75);
+  --foreground: var(--neutral-900);
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: var(--brand-800);
-  --primary-foreground: oklch(0.985 0.006 170);
-  --secondary: oklch(0.915 0.02 170);
+  --primary: var(--neutral-900);
+  --primary-foreground: var(--neutral-50);
+  --secondary: var(--neutral-200);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.92 0.016 170);
-  --muted-foreground: oklch(0.45 0.03 172);
-  --accent: var(--brand-100);
-  --accent-foreground: var(--brand-900);
-  --border: oklch(0.87 0.02 170);
-  --input: oklch(0.78 0.025 170);
-  --ring: var(--brand-500);
+  --muted: oklch(0.925 0.008 75);
+  --muted-foreground: oklch(0.48 0.011 60);
+  --accent: var(--neutral-100);
+  --accent-foreground: var(--neutral-900);
+  --border: oklch(0.88 0.009 75);
+  --input: oklch(0.78 0.011 70);
+  --ring: var(--neutral-500);
 
-  --chart-1: var(--brand-800);
-  --chart-2: var(--brand-500);
-  --chart-3: var(--brand-400);
-  --chart-4: var(--brand-300);
-  --chart-5: var(--brand-200);
+  --chart-1: var(--neutral-900);
+  --chart-2: var(--neutral-600);
+  --chart-3: var(--neutral-500);
+  --chart-4: var(--neutral-400);
+  --chart-5: var(--neutral-300);
 
-  --sidebar: var(--brand-950);
-  --sidebar-foreground: oklch(0.92 0.015 170);
-  --sidebar-primary: var(--brand-300);
-  --sidebar-primary-foreground: var(--brand-950);
-  --sidebar-accent: var(--brand-800);
-  --sidebar-accent-foreground: oklch(0.985 0.006 170);
+  --sidebar: var(--neutral-950);
+  --sidebar-foreground: oklch(0.93 0.008 75);
+  --sidebar-primary: var(--neutral-200);
+  --sidebar-primary-foreground: var(--neutral-950);
+  --sidebar-accent: oklch(0.3 0.01 55);
+  --sidebar-accent-foreground: var(--neutral-50);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: var(--brand-300);
+  --sidebar-ring: var(--neutral-300);
 
   /* 3. Status (text colours all clear WCAG AA on their -soft background) */
-  --success: var(--brand-700);
-  --success-soft: var(--brand-100);
-  --success-border: var(--brand-300);
+  --success: oklch(0.45 0.1 150);
+  --success-soft: oklch(0.95 0.035 150);
+  --success-border: oklch(0.84 0.07 150);
   --warning: oklch(0.45 0.09 70);
   --warning-soft: oklch(0.96 0.045 85);
   --warning-border: oklch(0.85 0.1 85);
@@ -231,39 +231,43 @@
   color-scheme: light;
 
   /*
-   * Dark palette: same green hue, surfaces inverted so cards are lighter than
-   * the canvas (elevation reads as "closer to the light"), brand colour lifted
-   * to brand-300 so filled buttons keep contrast. Status text clears WCAG AA
-   * on its -soft background here too.
+   * Dark palette: pure greys (no tint), surfaces inverted so cards are lighter
+   * than the canvas (elevation reads as "closer to the light"); primary flips
+   * to near-white. Status text clears WCAG AA on its -soft background here too.
    */
   @variant dark {
-    --background: oklch(0.18 0.014 172);
-    --foreground: oklch(0.93 0.012 170);
-    --card: oklch(0.225 0.017 172);
-    --popover: oklch(0.245 0.019 172);
-    --primary: var(--brand-300);
-    --primary-foreground: var(--brand-950);
-    --secondary: oklch(0.29 0.022 172);
-    --muted: oklch(0.27 0.02 172);
-    --muted-foreground: oklch(0.74 0.025 170);
-    --accent: oklch(0.31 0.035 172);
-    --accent-foreground: var(--brand-100);
-    --border: oklch(0.32 0.02 172);
-    --input: oklch(0.42 0.025 172);
-    --ring: var(--brand-400);
+    --background: oklch(0.17 0 0);
+    --foreground: oklch(0.93 0 0);
+    --card: oklch(0.215 0 0);
+    --popover: oklch(0.235 0 0);
+    --primary: oklch(0.93 0 0);
+    --primary-foreground: oklch(0.17 0 0);
+    --secondary: oklch(0.28 0 0);
+    --muted: oklch(0.27 0 0);
+    --muted-foreground: oklch(0.72 0 0);
+    --accent: oklch(0.3 0 0);
+    --accent-foreground: oklch(0.96 0 0);
+    --border: oklch(0.31 0 0);
+    --input: oklch(0.42 0 0);
+    --ring: oklch(0.6 0 0);
 
-    --chart-1: var(--brand-300);
-    --chart-2: var(--brand-400);
-    --chart-3: var(--brand-500);
-    --chart-4: var(--brand-600);
-    --chart-5: var(--brand-700);
+    --chart-1: oklch(0.9 0 0);
+    --chart-2: oklch(0.76 0 0);
+    --chart-3: oklch(0.62 0 0);
+    --chart-4: oklch(0.5 0 0);
+    --chart-5: oklch(0.4 0 0);
 
-    --sidebar: oklch(0.145 0.014 175);
-    --sidebar-accent: oklch(0.29 0.04 173);
+    --sidebar: oklch(0.13 0 0);
+    --sidebar-foreground: oklch(0.92 0 0);
+    --sidebar-primary: oklch(0.92 0 0);
+    --sidebar-primary-foreground: oklch(0.13 0 0);
+    --sidebar-accent: oklch(0.27 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-ring: oklch(0.6 0 0);
 
-    --success: var(--brand-300);
-    --success-soft: oklch(0.28 0.04 170);
-    --success-border: oklch(0.42 0.06 170);
+    --success: oklch(0.8 0.13 150);
+    --success-soft: oklch(0.27 0.04 150);
+    --success-border: oklch(0.42 0.07 150);
     --warning: oklch(0.86 0.11 85);
     --warning-soft: oklch(0.28 0.045 80);
     --warning-border: oklch(0.47 0.08 80);
