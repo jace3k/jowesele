@@ -7,6 +7,7 @@ import {
   FileDown,
   QrCode,
   RefreshCw,
+  RotateCcw,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,7 +24,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { pl } from "@/content/pl";
 import { CopyButton } from "./copy-button";
-import { DeleteDialog, RegenerateDialog } from "./invitation-dialogs";
+import {
+  DeleteDialog,
+  RegenerateDialog,
+  ResetDialog,
+} from "./invitation-dialogs";
 import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
 import { qrSrc } from "./qr-src";
 
@@ -156,6 +161,36 @@ export function DeleteInvitationButton({
         id={id}
         displayName={displayName}
         redirectTo="/admin/zaproszenia"
+      />
+    </>
+  );
+}
+
+/** Answers tab: wipe the household's answers and open stats. */
+export function ResetInvitationButton({
+  id,
+  displayName,
+}: {
+  id: string;
+  displayName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className={`${actionButton} text-destructive hover:text-destructive`}
+        onClick={() => setOpen(true)}
+      >
+        <RotateCcw aria-hidden />
+        {t.reset}
+      </Button>
+      <ResetDialog
+        open={open}
+        onOpenChange={setOpen}
+        id={id}
+        displayName={displayName}
       />
     </>
   );

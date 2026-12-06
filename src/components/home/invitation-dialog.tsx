@@ -172,13 +172,16 @@ function CodeBoxes({
  * Hero call to action. With a valid invitation session it links straight to
  * the invitation page; otherwise it opens a dialog for the printed code.
  * `initialError` (from a failed QR link, ?kod=…) opens the dialog with the
- * message already shown.
+ * message already shown; `autoOpen` (after leaving an invitation) opens it
+ * empty.
  */
 export function InvitationDialog({
   hasSession,
+  autoOpen = false,
   initialError,
 }: {
   hasSession: boolean;
+  autoOpen?: boolean;
   initialError: "invalid" | "limited" | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -193,6 +196,13 @@ export function InvitationDialog({
   useEffect(() => {
     if (initialError) ref.current?.showModal();
   }, [initialError]);
+
+  useEffect(() => {
+    if (!autoOpen || hasSession) return;
+    ref.current?.showModal();
+    // Drop ?kod=nowe so a refresh does not reopen the dialog.
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [autoOpen, hasSession]);
 
   if (hasSession) {
     return (

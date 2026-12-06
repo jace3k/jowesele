@@ -5,6 +5,7 @@ import {
   BackButton,
   DeleteInvitationButton,
   InvitationAccessActions,
+  ResetInvitationButton,
 } from "@/components/admin/invitations/detail-buttons";
 import { InvitationAnswers } from "@/components/admin/invitations/invitation-answers";
 import { InvitationForm } from "@/components/admin/invitations/invitation-form";
@@ -58,6 +59,13 @@ export default async function Page({
     : inv.openCount > 0
       ? "opened"
       : "notOpened";
+
+  // Anything the guests left behind that a reset would clear.
+  const resettable =
+    inv.openCount > 0 ||
+    inv.rsvpSubmittedAt !== null ||
+    inv.logistics != null ||
+    inv.guests.some((g) => g.isPlusOne || g.rsvps.length > 0 || g.preferences);
 
   const access = (
     <section className="rounded-xl border bg-card shadow-xs">
@@ -161,7 +169,25 @@ export default async function Page({
             {access}
           </div>
         }
-        answers={<InvitationAnswers inv={inv} events={events} />}
+        answers={
+          <div className="flex flex-col gap-6">
+            <InvitationAnswers inv={inv} events={events} />
+            {resettable && (
+              <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between md:p-5">
+                <div className="grid gap-0.5">
+                  <h2 className="text-base font-semibold">{t.reset}</h2>
+                  <p className="max-w-prose text-sm text-muted-foreground">
+                    {t.resetHint}
+                  </p>
+                </div>
+                <ResetInvitationButton
+                  id={inv.id}
+                  displayName={inv.displayName}
+                />
+              </section>
+            )}
+          </div>
+        }
       />
     </AdminPage>
   );

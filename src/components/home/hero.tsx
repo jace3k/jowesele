@@ -24,6 +24,7 @@ export function Hero({
   countdownTarget,
   now,
   hasSession,
+  openCode,
   codeError,
 }: {
   coupleNames: string;
@@ -35,6 +36,8 @@ export function Hero({
   now: number;
   /** A valid invitation session: the button links to the invitation page. */
   hasSession: boolean;
+  /** Just left an invitation (?kod=nowe): the code dialog opens at once. */
+  openCode: boolean;
   /** Set when a QR link failed: the code dialog opens with this message. */
   codeError: "invalid" | "limited" | null;
 }) {
@@ -93,7 +96,11 @@ export function Hero({
           <Countdown target={countdownTarget} serverNow={now} />
         </div>
         <div className="hm-in mt-7 [text-shadow:none]" style={delay(0.85)}>
-          <InvitationDialog hasSession={hasSession} initialError={codeError} />
+          <InvitationDialog
+            hasSession={hasSession}
+            autoOpen={openCode}
+            initialError={codeError}
+          />
         </div>
       </div>
     </section>

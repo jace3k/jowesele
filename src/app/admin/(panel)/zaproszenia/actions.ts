@@ -7,8 +7,10 @@ import { db } from "@/db";
 import {
   accommodations,
   events,
+  guestPreferences,
   guests,
   invitationEvents,
+  invitationLogistics,
   invitations,
   rsvpResponses,
 } from "@/db/schema";
@@ -318,4 +320,51 @@ export async function regenerateInvitationCode(
   if (!token) return { ok: false };
   revalidate(id.data);
   return { ok: true, token };
+}
+
+/**
+ * Back to "not opened": drops the household's answers, preferences,
+ * logistics and self-added companion, and clears the submitted/opened
+ * markers. The code and session version stay, so guests keep access.
+ */
+export async function resetInvitation(
+  rawId: unknown,
+): Promise<{ ok: boolean }> {
+  await requireAdmin();
+  const id = idSchema.safeParse(rawId);
+  if (!id.success) return { ok: false };
+  const invitationId = id.data;
+
+  const ok = await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(invitations)
+      .set({ rsvpSubmittedAt: null, lastOpenedAt: null, openCount: 0 })
+      .where(eq(invitations.id, invitationId))
+      .returning({ id: invitations.id });
+    if (updated.length === 0) return false;
+
+    // The companion row cascades to its answers and preferences.
+    await tx
+      .delete(guests)
+      .where(
+        and(eq(guests.invitationId, invitationId), eq(guests.isPlusOne, true)),
+      );
+    const householdIds = tx
+      .select({ id: guests.id })
+      .from(guests)
+      .where(eq(guests.invitationId, invitationId));
+    await tx
+      .delete(rsvpResponses)
+      .where(inArray(rsvpResponses.guestId, householdIds));
+    await tx
+      .delete(guestPreferences)
+      .where(inArray(guestPreferences.guestId, householdIds));
+    await tx
+      .delete(invitationLogistics)
+      .where(eq(invitationLogistics.invitationId, invitationId));
+    return true;
+  });
+
+  if (ok) revalidate(invitationId);
+  return { ok };
 }

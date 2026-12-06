@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { leaveInvitation } from "@/app/(guest)/actions";
 import {
   invitationSerif,
   invitationWestern,
@@ -242,6 +244,16 @@ export default async function Page() {
                   <p className="mt-0.5 text-base text-balance italic">
                     {names.join(", ")}
                   </p>
+                  {/* Shared phones: forget this invitation to open another. */}
+                  <form action={leaveInvitation} className="mt-2">
+                    <button
+                      type="submit"
+                      className="-mx-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[0.95rem] text-dwor-ink/70 underline decoration-dwor-gold/60 underline-offset-4 transition-colors hover:text-dwor-ink hover:decoration-dwor-ink/60 focus-visible:ring-2 focus-visible:ring-dwor-gold focus-visible:outline-none"
+                    >
+                      <LogOut aria-hidden className="size-4 shrink-0" />
+                      {pl.invitation.openAnother}
+                    </button>
+                  </form>
                 </footer>
               </div>
             </article>

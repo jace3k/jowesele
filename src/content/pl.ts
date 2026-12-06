@@ -79,6 +79,8 @@ export const pl = {
     tooManyAttempts: "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
     pageTitle: "Twoje zaproszenie",
     invitedLead: "Zaproszenie dla",
+    /** Quiet button under the household's names: forget this invitation on the device. */
+    openAnother: "Otwórz inne zaproszenie",
     invitedBody: "z radością zapraszamy na nasz ślub i wesele",
     /** Label of the hotel line under the events (hotel chosen by the couple per invitation). */
     hotelLabel: "Nocleg",
@@ -457,6 +459,13 @@ export const pl = {
       deleteBody: (name: string) =>
         `„${name}” zostanie usunięte razem z gośćmi, ich odpowiedziami, preferencjami i miejscami przy stołach. Tej operacji nie można cofnąć.`,
       deleteConfirm: "Tak, usuń",
+      reset: "Zresetuj zaproszenie",
+      resetHint:
+        "Usuwa odpowiedzi, preferencje, osobę towarzyszącą i licznik otwarć, jakby goście jeszcze nie otworzyli zaproszenia. Kod i dane zaproszenia zostają.",
+      resetTitle: "Zresetować zaproszenie?",
+      resetBody: (name: string) =>
+        `Odpowiedzi „${name}” (obecność, diety, nocleg, dojazd, uwagi, osoba towarzysząca) i statystyki otwarć zostaną usunięte. Kod się nie zmienia, a goście mogą odpowiedzieć od nowa. Tej operacji nie można cofnąć.`,
+      resetConfirm: "Tak, zresetuj",
       actionFailed: "Nie udało się. Odśwież stronę i spróbuj ponownie.",
       form: {
         details: "Dane zaproszenia",

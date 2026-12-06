@@ -48,6 +48,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         countdownTarget={countdownTarget}
         now={now}
         hasSession={invitation !== null}
+        openCode={params.kod === "nowe"}
         codeError={
           params.kod === "blad"
             ? "invalid"

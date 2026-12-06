@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import {
   deleteInvitation,
   regenerateInvitationCode,
+  resetInvitation,
 } from "@/app/admin/(panel)/zaproszenia/actions";
 import {
   AlertDialog,
@@ -184,6 +185,27 @@ export function DeleteDialog({
           if (redirectTo) router.push(redirectTo);
           else router.refresh();
         }
+        return res.ok;
+      }}
+    />
+  );
+}
+
+export function ResetDialog({
+  id,
+  displayName,
+  ...props
+}: Controlled & { id: string; displayName: string }) {
+  const router = useRouter();
+  return (
+    <ConfirmDialog
+      {...props}
+      title={t.resetTitle}
+      body={t.resetBody(displayName)}
+      confirm={t.resetConfirm}
+      onConfirm={async () => {
+        const res = await resetInvitation(id);
+        if (res.ok) router.refresh();
         return res.ok;
       }}
     />

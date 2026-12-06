@@ -20,6 +20,7 @@ import {
   parseNights,
   serializeNights,
 } from "@/lib/accommodation-nights";
+import { clearGuestSession } from "@/lib/guest-session";
 import { clientIp, consume } from "@/lib/rate-limit";
 import { isRsvpOpen } from "@/lib/rsvp-deadline";
 import { invitationCodeSchema } from "@/lib/validation/invitation-code";
@@ -44,6 +45,16 @@ export async function openInvitation(
   );
   if (result !== "ok") return { error: result };
   redirect("/zaproszenie");
+}
+
+/**
+ * "Open another invitation" on the invitation page: forgets this device's
+ * invitation and goes home with the code dialog open. Nothing is revoked
+ * server-side; the same QR or code opens it again.
+ */
+export async function leaveInvitation(): Promise<void> {
+  await clearGuestSession();
+  redirect("/?kod=nowe");
 }
 
 export type SaveRsvpResult =
