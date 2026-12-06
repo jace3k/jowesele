@@ -699,6 +699,7 @@ export function InvitationForm({
       <Section
         title={f.guests}
         hint={f.guestsHint}
+        flush
         action={
           <span className="text-sm text-muted-foreground tabular-nums">
             {values.guests.length}/{values.maxGuests || "–"}
@@ -706,9 +707,11 @@ export function InvitationForm({
         }
       >
         {err("guests") && (
-          <p className="text-sm text-destructive">{err("guests")}</p>
+          <p className="bg-card px-4 py-3 text-sm text-destructive md:px-5">
+            {err("guests")}
+          </p>
         )}
-        <ol className="grid gap-4">
+        <ol className="grid gap-1">
           {values.guests.map((g, i) => {
             const p = `guests.${i}`;
             const gid = (name: string) => fid(`g${g.key}-${name}`);
@@ -717,7 +720,7 @@ export function InvitationForm({
               f.guest(i + 1);
             return (
               <li key={g.key}>
-                <fieldset className="grid gap-4 rounded-lg border bg-background/60 p-3 md:p-4">
+                <fieldset className="grid gap-4 bg-card px-4 py-4 md:px-5">
                   <legend className="sr-only">{f.guest(i + 1)}</legend>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -898,7 +901,7 @@ export function InvitationForm({
             );
           })}
         </ol>
-        <div>
+        <div className="bg-card px-4 py-4 md:px-5">
           <Button
             type="button"
             variant="outline"
