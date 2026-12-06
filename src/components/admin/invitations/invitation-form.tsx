@@ -155,14 +155,22 @@ function Section({
   hint,
   children,
   action,
+  flush = false,
 }: {
   title: string;
   hint?: string;
   children: ReactNode;
   action?: ReactNode;
+  /** Nested panels run edge to edge, split by thin gaps of the muted frame. */
+  flush?: boolean;
 }) {
   return (
-    <section className="rounded-xl border bg-card shadow-xs">
+    <section
+      className={cn(
+        "rounded-xl border bg-card shadow-xs",
+        flush && "overflow-hidden",
+      )}
+    >
       <header className="flex flex-wrap items-end justify-between gap-2 border-b px-4 py-3 md:px-5">
         <div>
           <h2 className="text-base font-semibold">{title}</h2>
@@ -170,7 +178,12 @@ function Section({
         </div>
         {action}
       </header>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 p-4 md:p-5">
+      <div
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)]",
+          flush ? "gap-1 bg-muted/50" : "gap-5 p-4 md:p-5",
+        )}
+      >
         {children}
       </div>
     </section>
@@ -194,7 +207,7 @@ function PrefBlock({
   settings?: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 rounded-lg border bg-background/60 p-3 md:p-4">
+    <div className="grid gap-4 bg-card px-4 py-4 md:px-5">
       <div className="flex items-start gap-3">
         <Switch
           id={id}
@@ -212,11 +225,7 @@ function PrefBlock({
           </p>
         </div>
       </div>
-      {settings && (
-        <div className="grid gap-5 border-t pt-4 md:pl-[3.25rem]">
-          {settings}
-        </div>
-      )}
+      {settings && <div className="grid gap-5 md:pl-11">{settings}</div>}
     </div>
   );
 }
@@ -543,7 +552,7 @@ export function InvitationForm({
         </fieldset>
       </Section>
 
-      <Section title={f.prefs} hint={f.prefsHint}>
+      <Section title={f.prefs} hint={f.prefsHint} flush>
         <PrefBlock
           id={fid("showDiet")}
           label={f.prefDiet}
