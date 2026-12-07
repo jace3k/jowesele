@@ -60,4 +60,4 @@ RsvpConfirmation.PreviewProps = {
   appUrl: "http://localhost:3000",
 } satisfies RsvpConfirmationProps;
 
-// TODO(emails): rsvp-reminder.tsx, announcement.tsx, thank-you.tsx
+// TODO(emails): rsvp-reminder.tsx, thank-you.tsx

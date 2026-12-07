@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-A private wedding web app: each household gets a personalised invitation (RSVP, hotel nights, preferences), and on the wedding day guests share photos via table QR codes. The admin panel is where the couple manage invitations, tables, schedule, venues, FAQ, news, music, guestbook, photos, notifications, QR codes, exports and settings.
+A private wedding web app: each household gets a personalised invitation (RSVP, hotel nights, preferences), and on the wedding day guests share photos via table QR codes. The admin panel is where the couple manage invitations, tables, schedule, venues, music, guestbook, photos, notifications, QR codes, exports and settings.
 
 ## Positioning
 
@@ -21,7 +21,7 @@ A single-wedding, self-hosted app made by the couple themselves: no accounts for
 
 ## Operating Context
 
-- Admin sections: dashboard, invitations (list, new, detail), tables, photos, export, notifications, plan, events, FAQ, settings, news, QR, guestbook, music, accommodation.
+- Admin sections: dashboard, invitations (list, new, detail), tables, photos, export, notifications, plan, events, settings, QR, guestbook, music, accommodation.
 - Admin shell: shadcn/ui sidebar + header, light/dark/system theme switch stored in a cookie.
 
 ## Capabilities and Constraints

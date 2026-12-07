@@ -4,10 +4,8 @@ import { env } from "@/lib/env";
 import { db, pgClient } from "./index";
 import {
   accommodations,
-  announcements,
   crewMembers,
   events,
-  faqItems,
   guests,
   invitationEvents,
   invitations,
@@ -35,7 +33,7 @@ const nextDay = (day: string) => {
 
 async function main() {
   await db.execute(sql`
-    TRUNCATE invitations, events, faq_items, accommodations, announcements,
+    TRUNCATE invitations, events, accommodations,
              photos, guestbook_entries, song_requests, tables, notification_log, settings,
              crew_members
     RESTART IDENTITY CASCADE`);
@@ -326,32 +324,6 @@ async function main() {
     console.info(`  ${h.displayName.padEnd(42)} ${env.APP_URL}/g/${inv.token}`);
   }
 
-  await db.insert(faqItems).values([
-    {
-      question: "Jaki obowiązuje dress code?",
-      answer:
-        "Elegancko, ale wygodnie – wesele odbywa się częściowo w ogrodzie.",
-      sortOrder: 1,
-    },
-    {
-      question: "Czy możemy przyjść z dziećmi?",
-      answer:
-        "Oczywiście! Dzieci wymienione na zaproszeniu są serdecznie mile widziane.",
-      sortOrder: 2,
-    },
-    {
-      question: "Co z prezentami?",
-      answer: "Zamiast kwiatów prosimy o książkę z dedykacją lub kopertę.",
-      sortOrder: 3,
-    },
-    {
-      question: "Czy będzie transport?",
-      answer:
-        "Tak, autokar z kościoła na salę o 16:15 oraz kursy powrotne o 1:00 i 3:00.",
-      sortOrder: 4,
-    },
-  ]);
-
   await db.insert(accommodations).values([
     {
       name: "Hotel Pod Lipami",
@@ -371,13 +343,6 @@ async function main() {
       sortOrder: 2,
     },
   ]);
-
-  await db.insert(announcements).values({
-    title: "Witajcie na naszej stronie!",
-    body: "Tutaj znajdziecie wszystkie informacje o ślubie i weselu. Prosimy o potwierdzenie obecności.",
-    publishedAt: new Date(),
-    pinned: true,
-  });
 
   console.info("Seed complete.");
 }
