@@ -73,8 +73,12 @@ export async function addEntry(input: unknown): Promise<AddEntryResult> {
   const { authorName, message, prompt, signature, capsule } = parsed.data;
   const flagged = looksOffensive(authorName, message);
   const isAdmin = viewer.kind === "admin";
+  // Capsules are letters to the couple: they start pending, so opening one
+  // early never puts it on the guest wall without the couple's approval.
   const status =
-    isAdmin || (!s.moderation && !flagged) ? "approved" : "pending";
+    !capsule && (isAdmin || (!s.moderation && !flagged))
+      ? "approved"
+      : "pending";
 
   await db.insert(guestbookEntries).values({
     invitationId: viewer.kind === "invitation" ? viewer.invitationId : null,
