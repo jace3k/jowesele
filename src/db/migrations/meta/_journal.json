@@ -64,6 +64,13 @@
       "when": 1796673994600,
       "tag": "0008_drop-schedule-time",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796676390264,
+      "tag": "0009_accommodation-capacity",
+      "breakpoints": true
     }
   ]
 }

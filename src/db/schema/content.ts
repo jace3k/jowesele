@@ -26,6 +26,8 @@ export const accommodations = pgTable("accommodations", {
   phone: text("phone"),
   discountCode: text("discount_code"),
   notes: text("notes"),
+  /** Beds the couple reserved there; null = not tracked. */
+  capacity: smallint("capacity"),
   sortOrder: smallint("sort_order").notNull().default(0),
   ...timestamps,
 });
