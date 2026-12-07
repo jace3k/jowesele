@@ -952,6 +952,49 @@ export const pl = {
       "Otwórz plan z linku na zaproszeniu, aby zobaczyć przebieg dnia.",
   },
 
+  venuesPage: {
+    lead: "Gdzie się widzimy i jak tam dojechać.",
+    empty: "Miejsca pojawią się tutaj wkrótce.",
+    googleMaps: "Google Maps",
+    appleMaps: "Mapy Apple",
+    navigate: "Prowadź do celu",
+    mapsFor: (venue: string) => ` (${venue})`,
+    questions: "Pytania o dojazd?",
+    questionsLead: "Zadzwońcie, chętnie pomożemy.",
+    call: (name: string, phone: string) => `${name}: ${phone}`,
+  },
+
+  accommodationPage: {
+    lead: "Miejsca, w których mogą nocować goście.",
+    empty: "Informacje o noclegach pojawią się tutaj wkrótce.",
+    yours: "Wasz nocleg",
+    yourNights: (nights: string) => `Zgłoszone noce: ${nights}`,
+    others: "Inne noclegi w okolicy",
+    distance: (km: string) => `${km} km od sali`,
+    showOnMap: "Pokaż na mapie",
+    website: "Strona i rezerwacja",
+    call: (phone: string) => `Zadzwoń: ${phone}`,
+    discountCode: "Kod rabatowy",
+    discountCodeHint: "Podajcie go przy rezerwacji.",
+  },
+
+  seatPage: {
+    hidden: "Plan stołów pojawi się tutaj bliżej dnia ślubu.",
+    tableOnly:
+      "Swoje miejsce zobaczysz, gdy otworzysz zaproszenie z kodu QR na zaproszeniu.",
+    empty: "Plan stołów jest jeszcze w przygotowaniu.",
+    table: (number: number | null, name: string) =>
+      number ? `Stół ${number}` + (name ? ` · ${name}` : "") : name,
+    seat: (n: number) => `miejsce ${n}`,
+    noSeat: "jeszcze bez miejsca",
+    noSeats: "Wasze miejsca jeszcze się układają. Zajrzyjcie tu później.",
+    tableMates: "Przy stole także",
+    planTitle: "Plan sali",
+    planLabel: "Plan sali ze stołami. Wasze miejsca są wyróżnione.",
+    planLabelAll: "Plan sali ze stołami.",
+    legendYours: "Wasze miejsca",
+  },
+
   crewPage: {
     title: "Plan dnia",
     metaTitle: "Plan dnia – ekipa",

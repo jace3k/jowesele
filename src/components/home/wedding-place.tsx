@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { pl } from "@/content/pl";
 import { formatDayMonth, formatTime, formatWeekday } from "@/lib/dates";
+import { googleMapsHref } from "@/lib/maps";
 import { InView } from "./in-view";
 import "./wedding-place.css";
 
@@ -192,12 +193,6 @@ export type PlaceEvent = {
   mapUrl: string | null;
 };
 
-const mapsHref = (e: PlaceEvent) =>
-  e.mapUrl ??
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${e.venueName}, ${e.address}`,
-  )}`;
-
 /** Every event with its time, venue and full address, under the map. */
 function EventList({ events }: { events: PlaceEvent[] }) {
   if (events.length === 0) return null;
@@ -220,7 +215,7 @@ function EventList({ events }: { events: PlaceEvent[] }) {
             {e.address}
           </address>
           <a
-            href={mapsHref(e)}
+            href={googleMapsHref({ ...e, name: e.venueName })}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-3 text-base font-semibold text-dwor-moss underline underline-offset-4 hover:text-dwor-ink"
