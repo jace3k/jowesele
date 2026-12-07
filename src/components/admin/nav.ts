@@ -5,14 +5,12 @@ import {
   BookHeart,
   CalendarHeart,
   CircleHelp,
-  FileDown,
   Images,
   LayoutDashboard,
   ListOrdered,
   Mails,
   Megaphone,
   Music,
-  QrCode,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -35,8 +33,6 @@ export const adminNav: AdminNavGroup[] = [
     items: [
       { href: "/admin/zaproszenia", label: nav.invitations, icon: Mails },
       { href: "/admin/stoly", label: nav.tables, icon: Armchair },
-      { href: "/admin/qr", label: nav.qr, icon: QrCode },
-      { href: "/admin/eksport", label: nav.export, icon: FileDown },
     ],
   },
   {

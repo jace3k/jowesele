@@ -267,8 +267,6 @@ export const pl = {
     nav: {
       dashboard: "Podsumowanie",
       invitations: "Zaproszenia",
-      qr: "Kody QR",
-      export: "Eksport",
       notifications: "Powiadomienia",
       announcements: "Aktualności",
       plan: "Plan dnia",

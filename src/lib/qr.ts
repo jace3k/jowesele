@@ -30,5 +30,3 @@ export function qrPng(
     }),
   });
 }
-
-// TODO(qr-export): buildQrZip(invitations) with archiver → `{slug}-{shortId}.{svg,png}` + mapping.csv
