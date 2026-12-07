@@ -18,7 +18,7 @@ The repo is currently a **skeleton**: infrastructure, schema, auth and core libr
 
 ## Hard rules
 
-- **Polish UI, English code.** All user-facing strings are Polish and live in `src/content/pl.ts` (no i18n library). Identifiers, comments, commit messages and docs are English. Content the couple edits (schedule, FAQ, venues…) lives in the DB, not in `pl.ts`.
+- **Polish UI, English code.** All user-facing strings are Polish and live in `src/content/pl.ts` (no i18n library). Identifiers, comments, commit messages and docs are English. Content the couple edits (schedule, venues, accommodation…) lives in the DB, not in `pl.ts`.
 - **Mobile-first and accessible** (older guests): tap targets ≥ 44px (`min-h-11`), readable sizes, WCAG AA contrast.
 - **Every mutation is validated with zod on the server.** Shared schemas live in `src/lib/validation/`; the client form reuses them for UX only.
 - **Admin authorization is never done in `proxy.ts` alone.** The proxy only checks that an auth cookie exists. Every admin page, Server Action and route handler must call `requireAdmin()` (`src/lib/auth/session.ts`). Guest data access must verify the guest session and that requested rows belong to that invitation.

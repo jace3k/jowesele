@@ -2,7 +2,7 @@
  * Strategy:
  *  - precache: offline page
  *  - HTML navigations: network-first, fall back to cached copy, then /offline
- *    (so plan, venues and FAQ keep working with weak signal at the venue)
+ *    (so plan, venues and accommodation keep working with weak signal at the venue)
  *  - /_next/static/*, /icons/*, /media/thumbs/*: cache-first (immutable)
  *  - never cached: /admin*, /api/*, /g/*, /w/*, /ekipa/* (secret links),
  *    non-GET requests, /media/display|originals

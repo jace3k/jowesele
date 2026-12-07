@@ -19,13 +19,8 @@ export const jobs = {
     schema: z.object({
       channel: z.enum(["email", "sms"]),
       guestId: z.uuid(),
-      template: z.enum([
-        "rsvp-confirmation",
-        "rsvp-reminder",
-        "announcement",
-        "thank-you",
-      ]),
-      /** Template-specific params (e.g. announcementId). */
+      template: z.enum(["rsvp-confirmation", "rsvp-reminder", "thank-you"]),
+      /** Template-specific params. */
       params: z.record(z.string(), z.string()).default({}),
     }),
     queue: {

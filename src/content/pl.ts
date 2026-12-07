@@ -1,7 +1,7 @@
 /**
  * All user-facing Polish UI strings live here (no i18n library by design).
  * Code identifiers stay English; only the values are Polish.
- * Content editable by the couple (schedule, FAQ, venues…) lives in the DB, not here.
+ * Content editable by the couple (schedule, venues, accommodation…) lives in the DB, not here.
  */
 
 import { plural } from "@/lib/plural";
@@ -16,11 +16,8 @@ export const pl = {
     home: "Start",
     rsvp: "Potwierdź obecność",
     plan: "Plan dnia",
-    venues: "Miejsca",
+    venues: "Miejsca i dojazd",
     accommodation: "Noclegi",
-    transport: "Dojazd",
-    faq: "Pytania",
-    announcements: "Aktualności",
     photos: "Zdjęcia",
     guestbook: "Księga gości",
     music: "Muzyka",
@@ -268,9 +265,7 @@ export const pl = {
       dashboard: "Podsumowanie",
       invitations: "Zaproszenia",
       notifications: "Powiadomienia",
-      announcements: "Aktualności",
       plan: "Plan dnia",
-      faq: "FAQ",
       accommodation: "Noclegi",
       events: "Wydarzenia",
       photos: "Zdjęcia",
