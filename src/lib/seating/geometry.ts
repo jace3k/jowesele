@@ -118,13 +118,20 @@ function anchorOf(
     : { x, y: f.bottom, nx: 0, ny: 1 };
 }
 
-function strictlyInside(x: number, y: number, r: Rect): boolean {
-  return (
-    x > r.left + EPS &&
-    x < r.right - EPS &&
-    y > r.top + EPS &&
-    y < r.bottom - EPS
-  );
+/**
+ * The point (just outside a chair's edge) lies in `r`: strictly across the
+ * edge normal, inclusively along the edge, so a chair anchored exactly on a
+ * neighbour's corner line (offset joins) hides too.
+ */
+function covers(x: number, y: number, nx: number, r: Rect): boolean {
+  const alongX = nx === 0;
+  const inX = alongX
+    ? x >= r.left - EPS && x <= r.right + EPS
+    : x > r.left + EPS && x < r.right - EPS;
+  const inY = alongX
+    ? y > r.top + EPS && y < r.bottom - EPS
+    : y >= r.top - EPS && y <= r.bottom + EPS;
+  return inX && inY;
 }
 
 export function chairsOf(p: Piece, all: Piece[]): Chair[] {
@@ -146,7 +153,7 @@ export function chairsOf(p: Piece, all: Piece[]): Chair[] {
       seat,
       x: a.x + a.nx * CHAIR_OFFSET,
       y: a.y + a.ny * CHAIR_OFFSET,
-      hidden: blockers.some((b) => strictlyInside(px, py, b)),
+      hidden: blockers.some((b) => covers(px, py, a.nx, b)),
     };
   });
 }
@@ -239,9 +246,15 @@ export type Reconciled = {
 /**
  * Regroups pieces after a layout change: every connected set of touching
  * pieces is one table. `tableIds` is ordered by preference (table number):
- * ties go to the earlier id.
+ * remaining ties go to the earlier id.
  */
-export function reconcile(pieces: Piece[], tableIds: string[]): Reconciled {
+export function reconcile(
+  pieces: Piece[],
+  tableIds: string[],
+  /** The piece just moved: on a tie, the table it was dropped onto wins. */
+  movedPieceId?: string,
+): Reconciled {
+  const movedFrom = pieces.find((p) => p.id === movedPieceId)?.tableId;
   const rank = new Map(tableIds.map((id, i) => [id, i]));
   const seen = new Set<string>();
   const components: Piece[][] = [];
@@ -275,6 +288,7 @@ export function reconcile(pieces: Piece[], tableIds: string[]): Reconciled {
     const ordered = [...counts.entries()].sort(
       (a, b) =>
         b[1] - a[1] ||
+        Number(a[0] === movedFrom) - Number(b[0] === movedFrom) ||
         (rank.get(a[0]) ?? Infinity) - (rank.get(b[0]) ?? Infinity),
     );
     const free = ordered.find(([id]) => !claimed.has(id));

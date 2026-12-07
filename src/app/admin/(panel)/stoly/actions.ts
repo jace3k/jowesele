@@ -13,12 +13,16 @@ import {
 import { requireAdmin } from "@/lib/auth/session";
 import {
   chairsOf,
+  footprint,
+  GRID,
   overlaps,
   reconcile,
   SEAT_LIMITS,
   snapPosition,
+  touching,
   type Piece,
 } from "@/lib/seating/geometry";
+
 import {
   addPieceSchema,
   assignSeatSchema,
@@ -40,6 +44,19 @@ export type SeatingResult =
 
 type Failure = Extract<SeatingResult, { ok: false }>["error"];
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Footprints (chairs included, plus a little clearance) intersect. */
+function tooClose(a: Piece, b: Piece): boolean {
+  const pad = 1;
+  const fa = footprint(a);
+  const fb = footprint(b);
+  return (
+    fa.left - pad < fb.right &&
+    fb.left < fa.right + pad &&
+    fa.top - pad < fb.bottom &&
+    fb.top < fa.bottom + pad
+  );
+}
 
 const DEFAULTS = {
   round: { seats: 8, endSeats: false },
@@ -114,7 +131,11 @@ function suffixName(base: string, taken: Set<string>): string {
  * tables, empty tables go, and guests on chairs that no longer exist or are
  * now covered are unseated. Returns those guests' names.
  */
-async function applyLayout(tx: Tx, next: Piece[]): Promise<string[]> {
+async function applyLayout(
+  tx: Tx,
+  next: Piece[],
+  movedPieceId?: string,
+): Promise<string[]> {
   const tableRows = sortTables(
     await tx.query.tables.findMany({
       columns: { id: true, name: true, number: true },
@@ -125,6 +146,7 @@ async function applyLayout(tx: Tx, next: Piece[]): Promise<string[]> {
   const rec = reconcile(
     next,
     tableRows.map((t) => t.id),
+    movedPieceId,
   );
 
   const created = new Map<string, string>();
@@ -191,10 +213,11 @@ export async function addPiece(input: unknown): Promise<SeatingResult> {
       rotation: 0,
       ...DEFAULTS[data.shape],
     };
-    for (let i = 0; i < 20 && pieces.some((o) => overlaps(piece, o)); i++) {
-      piece.x += 1;
-    }
-    if (pieces.some((o) => overlaps(piece, o))) return "overlap";
+    // Keep chairs clear of other tables, so a new table never joins or
+    // crowds an existing one.
+    const crowded = () => pieces.some((o) => tooClose(piece, o));
+    for (let i = 0; i < 60 && crowded(); i++) piece.x += GRID;
+    if (crowded()) return "overlap";
 
     const [table] = await tx
       .insert(tables)
@@ -239,7 +262,7 @@ export async function movePiece(input: unknown): Promise<SeatingResult> {
       .update(tablePieces)
       .set({ x: final.x, y: final.y, rotation: final.rotation })
       .where(eq(tablePieces.id, piece.id));
-    return applyLayout(tx, [...others, final]);
+    return applyLayout(tx, [...others, final], piece.id);
   });
 }
 
@@ -257,17 +280,28 @@ export async function updatePiece(input: unknown): Promise<SeatingResult> {
       seats: data.seats,
       endSeats: piece.shape === "rect" && data.endSeats,
     };
-    // A rect grows from its centre; when that hits a neighbour, keep one end
-    // in place instead so joined tables can be lengthened.
+    // A rect resizes from its centre or keeps one end in place: of the
+    // shapes that fit, take the one that stays joined to the most of its
+    // current neighbours (so a joined table neither splits when shortened
+    // nor gets stuck when lengthened), preferring the centred one.
     const half = (data.seats - piece.seats) / 2;
     const shifts = piece.shape === "rect" ? [0, half, -half] : [0];
+    const neighbours = others.filter((o) => touching(piece, o));
     const final = shifts
       .map((s): Piece =>
         piece.rotation === 0
           ? { ...resized, x: piece.x + s }
           : { ...resized, y: piece.y + s },
       )
-      .find((c) => !others.some((o) => overlaps(c, o)));
+      .filter((c) => !others.some((o) => overlaps(c, o)))
+      .map((c) => ({
+        c,
+        kept: neighbours.filter((o) => touching(c, o)).length,
+      }))
+      .reduce<{ c: Piece; kept: number } | null>(
+        (best, x) => (!best || x.kept > best.kept ? x : best),
+        null,
+      )?.c;
     if (!final) return "overlap";
 
     await tx
