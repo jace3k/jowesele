@@ -41,12 +41,31 @@ const t = pl.admin.settings;
 type Toggle =
   | "photoUploadEnabled"
   | "guestbookEnabled"
+  | "guestbookModeration"
+  | "guestbookPublic"
+  | "guestbookTableWriting"
   | "galleryPublicToGuests"
   | "seatingVisible";
 
-const toggles: { key: Toggle; label: string }[] = [
+/** `under`: a sub-option shown indented and disabled while its parent is off. */
+const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
   { key: "photoUploadEnabled", label: t.photoUpload },
   { key: "guestbookEnabled", label: t.guestbook },
+  {
+    key: "guestbookModeration",
+    label: t.guestbookModeration,
+    under: "guestbookEnabled",
+  },
+  {
+    key: "guestbookPublic",
+    label: t.guestbookPublic,
+    under: "guestbookEnabled",
+  },
+  {
+    key: "guestbookTableWriting",
+    label: t.guestbookTableWriting,
+    under: "guestbookEnabled",
+  },
   { key: "galleryPublicToGuests", label: t.galleryPublic },
   { key: "seatingVisible", label: t.seating },
 ];
@@ -259,17 +278,29 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
 
       <Section title={t.features}>
         <ul className="grid gap-1">
-          {toggles.map(({ key, label }) => (
+          {toggles.map(({ key, label, under }) => (
             <li
               key={key}
-              className="flex min-h-11 items-center justify-between gap-4"
+              className={
+                under
+                  ? "ml-4 flex min-h-11 items-center justify-between gap-4 border-l pl-4"
+                  : "flex min-h-11 items-center justify-between gap-4"
+              }
             >
-              <Label htmlFor={key} className="flex-1 text-base md:text-sm">
+              <Label
+                htmlFor={key}
+                className={
+                  under && !v[under]
+                    ? "flex-1 text-base text-muted-foreground md:text-sm"
+                    : "flex-1 text-base md:text-sm"
+                }
+              >
                 {label}
               </Label>
               <Switch
                 id={key}
                 checked={v[key]}
+                disabled={under ? !v[under] : false}
                 onCheckedChange={(on) => set(key, on, true)}
               />
             </li>

@@ -51,6 +51,16 @@ export const settings = pgTable(
     siteReady: boolean("site_ready").notNull().default(false),
     photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(true),
     guestbookEnabled: boolean("guestbook_enabled").notNull().default(true),
+    /** On = new entries wait for approval; off = shown at once (flagged ones still wait). */
+    guestbookModeration: boolean("guestbook_moderation")
+      .notNull()
+      .default(true),
+    /** Approved entries visible to all guests (off = each household sees its own). */
+    guestbookPublic: boolean("guestbook_public").notNull().default(true),
+    /** The shared table QR may write in the guestbook. */
+    guestbookTableWriting: boolean("guestbook_table_writing")
+      .notNull()
+      .default(true),
     galleryPublicToGuests: boolean("gallery_public_to_guests")
       .notNull()
       .default(true),

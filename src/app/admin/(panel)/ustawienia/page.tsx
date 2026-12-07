@@ -34,6 +34,9 @@ export default async function Page() {
             siteReady: s.siteReady,
             photoUploadEnabled: s.photoUploadEnabled,
             guestbookEnabled: s.guestbookEnabled,
+            guestbookModeration: s.guestbookModeration,
+            guestbookPublic: s.guestbookPublic,
+            guestbookTableWriting: s.guestbookTableWriting,
             galleryPublicToGuests: s.galleryPublicToGuests,
             seatingVisible: s.seatingVisible,
           }}

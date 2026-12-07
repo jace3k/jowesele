@@ -35,3 +35,14 @@ export const notificationStatus = pgEnum("notification_status", [
   "skipped",
 ]);
 export const tableShape = pgEnum("table_shape", ["round", "rect"]);
+export const guestbookStatus = pgEnum("guestbook_status", [
+  "pending",
+  "approved",
+  "hidden",
+]);
+/** Who wrote the entry: a household, a table-QR session, or the couple (transcribed card). */
+export const guestbookSource = pgEnum("guestbook_source", [
+  "invitation",
+  "table",
+  "admin",
+]);
