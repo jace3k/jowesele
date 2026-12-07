@@ -1,13 +1,20 @@
-import { AdminPlaceholder } from "@/components/admin/admin-page";
+import { AdminPage } from "@/components/admin/admin-page";
+import { SeatingPlanner } from "@/components/admin/seating/seating-planner";
 import { pl } from "@/content/pl";
+import { loadSeatingPlan } from "@/lib/admin/seating";
+import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: pl.admin.nav.tables };
 
-export default function Page() {
+export default async function Page() {
+  await requireAdmin();
+  const plan = await loadSeatingPlan();
   return (
-    <AdminPlaceholder
+    <AdminPage
       title={pl.admin.nav.tables}
-      todo="Seating plan: tables + simple guest assignment (stub; drag & drop later)."
-    />
+      description={pl.admin.tables.description}
+    >
+      <SeatingPlanner initialPlan={plan} />
+    </AdminPage>
   );
 }

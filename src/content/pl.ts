@@ -346,6 +346,66 @@ export const pl = {
     },
     placeholderTitle: "Sekcja w przygotowaniu",
     placeholderBody: "Ten widok pojawi się wkrótce.",
+    tables: {
+      description:
+        "Ułóż stoły jak na sali, połącz prostokątne w dłuższe i posadź gości na konkretnych miejscach.",
+      addRound: "Stół okrągły",
+      addRect: "Stół prostokątny",
+      planLabel: "Plan sali",
+      seatedStats: (seated: number, total: number) =>
+        `Posadzeni: ${seated} z ${total}`,
+      chairsStats: (used: number, all: number) =>
+        `Zajęte miejsca: ${used} z ${all}`,
+      unseated: "Bez miejsca",
+      search: "Szukaj gościa",
+      noUnseated: "Wszyscy goście mają miejsca.",
+      noResults: "Brak gości pasujących do wyszukiwania.",
+      attending: "Będzie",
+      pending: "Czeka",
+      declined: "Odmówił(a)",
+      zoomIn: "Przybliż",
+      zoomOut: "Oddal",
+      fit: "Dopasuj widok",
+      emptyPlan: "Sala jest pusta. Dodaj pierwszy stół przyciskiem powyżej.",
+      hintIdle:
+        "Przeciągnij gościa na krzesło albo kliknij gościa, a potem wolne krzesło. Przeciągnij stół, by go przesunąć; prostokątne łączą się po zbliżeniu.",
+      hintPick: (name: string) =>
+        `Kliknij wolne krzesło, aby posadzić: ${name}. Esc anuluje.`,
+      table: "Stół",
+      tableName: "Nazwa",
+      tableNumber: "Numer",
+      notes: "Notatki",
+      tableSeats: (used: number, all: number) => `${used} z ${all} miejsc`,
+      piece: "Zaznaczony element",
+      pieceOf: (i: number, n: number) => `część ${i} z ${n}`,
+      seatsRound: "Krzesła",
+      seatsRect: "Krzesła na dłuższym boku",
+      fewer: "Mniej krzeseł",
+      more: "Więcej krzeseł",
+      endSeats: "Krzesła u szczytów",
+      rotate: "Obróć",
+      deletePiece: "Usuń stół",
+      deleteTitle: "Usunąć ten stół?",
+      deleteBody: (n: number) =>
+        n > 0
+          ? `Siedzący przy nim goście (${n}) wrócą na listę bez miejsca.`
+          : "Tej operacji nie można cofnąć.",
+      cancel: "Anuluj",
+      confirmDelete: "Usuń",
+      seat: (n: number) => `Miejsce ${n}`,
+      emptySeat: "Wolne miejsce",
+      emptySeatHint: "Wybierz gościa z listy, a potem kliknij to krzesło.",
+      unseat: "Usuń z miejsca",
+      declinedWarning: "Ten gość odmówił udziału.",
+      tableLabel: (number: number | null, name: string) =>
+        number ? `Stół ${number}: ${name}` : name,
+      chairLabel: (n: number, guest: string | null) =>
+        guest ? `Miejsce ${n}: ${guest}` : `Miejsce ${n}: wolne`,
+      unseatedToast: (names: string[]) =>
+        `Bez miejsca (krzesło zniknęło): ${names.join(", ")}`,
+      overlapError: "Stoły nie mogą na siebie nachodzić.",
+      saveError: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+    },
     invitations: {
       add: "Dodaj zaproszenie",
       newTitle: "Nowe zaproszenie",
