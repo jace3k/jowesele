@@ -83,3 +83,8 @@
     transition: none;
   }
 }
+
+/* Scrollable only after the entrance (data-settled is set by site-menu.tsx). */
+.sm-panel[data-open="true"][data-settled] {
+  overflow-y: auto;
+}

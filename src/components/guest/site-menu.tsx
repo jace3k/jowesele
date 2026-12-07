@@ -10,6 +10,9 @@ import "./site-menu.css";
 /** Id of the guest layout's <main>, made inert while the menu is open. */
 export const MAIN_ID = "tresc";
 
+/** Longest link entrance in site-menu.css: 0.2s + 12 × 0.045s delay + 0.8s. */
+const SETTLE_MS = 1600;
+
 /** Floating menu button with a full-screen animated menu (no navbar). */
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
@@ -19,6 +22,14 @@ export function SiteMenu() {
 
   useEffect(() => {
     if (!open) return;
+    // The panel only scrolls once the links have finished rising in: while
+    // they start translated down they would overflow and flash a scrollbar.
+    const panel = panelRef.current;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const settle = setTimeout(
+      () => panel?.setAttribute("data-settled", ""),
+      reduced ? 0 : SETTLE_MS,
+    );
     const root = document.documentElement;
     const main = document.getElementById(MAIN_ID);
     root.style.overflow = "hidden";
@@ -34,6 +45,8 @@ export function SiteMenu() {
     };
     document.addEventListener("keydown", onKey);
     return () => {
+      clearTimeout(settle);
+      panel?.removeAttribute("data-settled");
       root.style.overflow = "";
       main?.removeAttribute("inert");
       document.removeEventListener("keydown", onKey);
@@ -68,7 +81,7 @@ export function SiteMenu() {
         aria-label={pl.nav.menuLabel}
         data-open={open}
         inert={!open}
-        className="sm-panel fixed inset-0 z-40 overflow-y-auto text-dwor-cream"
+        className="sm-panel fixed inset-0 z-40 overflow-y-hidden text-dwor-cream"
       >
         <nav className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-8 py-24">
           <ul className="grid gap-x-12 gap-y-1 sm:grid-cols-2">
