@@ -7,9 +7,9 @@ www.{$DOMAIN} {
 {$DOMAIN} {
 	encode zstd gzip
 
-	# Keep in sync with MAX_UPLOAD_MB (+ multipart overhead). A request may hold several photos.
+	# Keep in sync with MAX_UPLOAD_MB (+ multipart overhead). One photo per request.
 	request_body {
-		max_size 120MB
+		max_size 30MB
 	}
 
 	header {

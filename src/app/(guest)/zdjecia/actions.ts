@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { photos } from "@/db/schema";
@@ -11,7 +11,11 @@ import {
   getPhotoSettings,
   getPhotoViewer,
 } from "@/lib/photos/viewer";
-import { galleryCursorSchema, photoIdSchema } from "@/lib/validation/photos";
+import {
+  galleryCursorSchema,
+  photoIdSchema,
+  photoIdsSchema,
+} from "@/lib/validation/photos";
 
 /** Next page of the guest gallery ("Pokaż więcej"). */
 export async function loadMorePhotos(
@@ -22,6 +26,27 @@ export async function loadMorePhotos(
   if (!viewer || !cursor.success) return null;
   const scope = galleryScope(viewer, await getPhotoSettings());
   return getGalleryPage(viewer, scope, cursor.data);
+}
+
+/**
+ * Cheap poll while a household's photos are processing: how many of these
+ * are still in the worker queue. One indexed query, no page render.
+ */
+export async function countStillProcessing(rawIds: unknown): Promise<number> {
+  const viewer = await getPhotoViewer();
+  const ids = photoIdsSchema.safeParse(rawIds);
+  if (viewer?.kind !== "invitation" || !ids.success) return 0;
+  const [row] = await db
+    .select({ n: count() })
+    .from(photos)
+    .where(
+      and(
+        inArray(photos.id, ids.data),
+        eq(photos.invitationId, viewer.invitationId),
+        eq(photos.status, "processing"),
+      ),
+    );
+  return row?.n ?? 0;
 }
 
 /** A household removes one of its own photos (files included). */

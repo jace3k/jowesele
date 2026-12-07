@@ -251,10 +251,13 @@ export const pl = {
     tooLarge: (mb: number) => `Plik jest za duży (maks. ${mb} MB).`,
     invalidType: "To nie jest zdjęcie (JPG, PNG, WEBP lub HEIC).",
     rateLimited: "Za dużo zdjęć naraz. Odczekaj chwilę i spróbuj ponownie.",
+    storageFull:
+      "Serwer chwilowo nie przyjmuje zdjęć. Daj znać parze młodej, prosimy.",
     uploadDisabled: "Wgrywanie zdjęć jest teraz wyłączone.",
     uploadFailed: "Nie udało się wysłać. Spróbuj ponownie.",
     sessionExpired: "Sesja wygasła. Zeskanuj kod QR jeszcze raz.",
     statusQueued: "Czeka",
+    statusWaiting: "Czeka na swoją kolej…",
     statusDone: "Wysłane",
     retry: "Ponów",
     clearDone: "Ukryj listę",
@@ -388,6 +391,7 @@ export const pl = {
         processing: "W przetwarzaniu",
         failed: "Błędy",
         size: "Oryginały na dysku",
+        free: "Wolne miejsce na dysku",
       },
       filters: {
         label: "Filtr zdjęć",

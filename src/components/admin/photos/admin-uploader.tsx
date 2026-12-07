@@ -94,9 +94,11 @@ export function AdminUploader({ maxMb }: { maxMb: number }) {
                     className="size-4 text-emerald-600"
                   />
                 )}
-                {item.status === "queued" && (
+                {(item.status === "queued" || item.status === "waiting") && (
                   <span className="text-muted-foreground">
-                    {g.statusQueued}
+                    {item.status === "waiting"
+                      ? g.statusWaiting
+                      : g.statusQueued}
                   </span>
                 )}
                 {item.status === "uploading" && (

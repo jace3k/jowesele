@@ -150,8 +150,10 @@ function UploadRow({
             {t.statusDone}
           </span>
         )}
-        {item.status === "queued" && (
-          <span className="text-base text-dwor-ink/70">{t.statusQueued}</span>
+        {(item.status === "queued" || item.status === "waiting") && (
+          <span className="text-base text-dwor-ink/70">
+            {item.status === "waiting" ? t.statusWaiting : t.statusQueued}
+          </span>
         )}
         {item.status === "uploading" && (
           <span className="text-base text-dwor-ink/80 tabular-nums">
