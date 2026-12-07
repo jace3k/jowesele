@@ -14,6 +14,12 @@ const limiters = {
     points: 20,
     duration: 15 * 60,
   }),
+  /** /ekipa/[token] helper links — brute-force protection. */
+  crewLookup: new RateLimiterMemory({
+    keyPrefix: "crew",
+    points: 20,
+    duration: 15 * 60,
+  }),
   rsvpSubmit: new RateLimiterMemory({
     keyPrefix: "rsvp",
     points: 20,

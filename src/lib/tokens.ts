@@ -43,6 +43,13 @@ export function isWellFormedToken(value: unknown): value is string {
   return typeof value === "string" && CODE_RE.test(value);
 }
 
+const SECRET_TOKEN_RE = /^[A-Za-z0-9_-]{22}$/;
+
+/** Shape check for 128-bit `generateToken()` secrets (helper links) before any DB lookup. */
+export function isWellFormedCrewToken(value: unknown): value is string {
+  return typeof value === "string" && SECRET_TOKEN_RE.test(value);
+}
+
 /** Constant-time string comparison (for comparing secrets outside SQL lookups). */
 export function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a);
