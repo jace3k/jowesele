@@ -15,9 +15,16 @@ async function main() {
   await boss.work(
     "photo.process",
     // Keep the VPS responsive on the wedding day.
-    { localConcurrency: env.PHOTO_WORKER_CONCURRENCY, batchSize: 1 },
+    {
+      localConcurrency: env.PHOTO_WORKER_CONCURRENCY,
+      batchSize: 1,
+      includeMetadata: true,
+    },
     async ([job]) => {
-      if (job) await processPhoto(jobs["photo.process"].schema.parse(job.data));
+      if (!job) return;
+      await processPhoto(jobs["photo.process"].schema.parse(job.data), {
+        final: job.retryCount >= job.retryLimit,
+      });
     },
   );
 

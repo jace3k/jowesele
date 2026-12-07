@@ -5,7 +5,7 @@ import { safeEqual } from "./tokens";
  * Pure (framework-free) signing for guest session cookies, unit-testable.
  * Payload: kind + subject + version + issued-at, HMAC-SHA256 signed.
  *  - kind "invitation": subject = invitation id, version = invitations.session_version
- *  - kind "table":      subject = "table",        version = 0 (shared table-QR upload access)
+ *  - kind "table":      subject = "table",        version = tableSessionVersion(settings.table_qr_token)
  */
 export type GuestSessionKind = "invitation" | "table";
 
