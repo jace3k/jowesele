@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { accommodations } from "./content";
+import { crewMembers, scheduleItemCrew } from "./crew";
 import {
   events,
   invitationEvents,
@@ -85,12 +86,34 @@ export const rsvpResponsesRelations = relations(rsvpResponses, ({ one }) => ({
   }),
 }));
 
-export const scheduleItemsRelations = relations(scheduleItems, ({ one }) => ({
-  event: one(events, {
-    fields: [scheduleItems.eventId],
-    references: [events.id],
+export const scheduleItemsRelations = relations(
+  scheduleItems,
+  ({ one, many }) => ({
+    event: one(events, {
+      fields: [scheduleItems.eventId],
+      references: [events.id],
+    }),
+    crew: many(scheduleItemCrew),
   }),
+);
+
+export const crewMembersRelations = relations(crewMembers, ({ many }) => ({
+  items: many(scheduleItemCrew),
 }));
+
+export const scheduleItemCrewRelations = relations(
+  scheduleItemCrew,
+  ({ one }) => ({
+    item: one(scheduleItems, {
+      fields: [scheduleItemCrew.scheduleItemId],
+      references: [scheduleItems.id],
+    }),
+    member: one(crewMembers, {
+      fields: [scheduleItemCrew.crewMemberId],
+      references: [crewMembers.id],
+    }),
+  }),
+);
 
 export const tablesRelations = relations(tables, ({ many }) => ({
   pieces: many(tablePieces),

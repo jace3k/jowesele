@@ -50,6 +50,20 @@
       "when": 1796670473758,
       "tag": "0006_table_planner",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796673978265,
+      "tag": "0007_day-planner",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796673994600,
+      "tag": "0008_drop-schedule-time",
+      "breakpoints": true
     }
   ]
 }

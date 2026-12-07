@@ -1,11 +1,11 @@
 import {
+  boolean,
   doublePrecision,
   index,
   pgTable,
   primaryKey,
   smallint,
   text,
-  time,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -74,12 +74,19 @@ export const scheduleItems = pgTable(
     eventId: uuid("event_id")
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    /** Local wall-clock time (Europe/Warsaw) within the event's day. */
-    time: time("time").notNull(),
+    /** Absolute start; may fall on the next day (oczepiny at 00:00). */
+    startsAt: tstz("starts_at").notNull(),
     title: text("title").notNull(),
+    /** Public: shown to guests (when visible) and to helpers. */
     description: text("description"),
+    /** Short place, e.g. "Sala B", "przed kościołem". */
+    location: text("location"),
+    /** Admin and the step's assigned helpers only. Never sent to guests. */
+    privateNote: text("private_note"),
+    visibleToGuests: boolean("visible_to_guests").notNull().default(true),
+    /** Tiebreaker for steps with the same start. */
     sortOrder: smallint("sort_order").notNull().default(0),
     ...timestamps,
   },
-  (t) => [index("schedule_items_event_idx").on(t.eventId)],
+  (t) => [index("schedule_items_event_starts_idx").on(t.eventId, t.startsAt)],
 );

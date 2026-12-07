@@ -5,11 +5,13 @@ import { db, pgClient } from "./index";
 import {
   accommodations,
   announcements,
+  crewMembers,
   events,
   faqItems,
   guests,
   invitationEvents,
   invitations,
+  scheduleItemCrew,
   scheduleItems,
   settings,
 } from "./schema";
@@ -34,7 +36,8 @@ const nextDay = (day: string) => {
 async function main() {
   await db.execute(sql`
     TRUNCATE invitations, events, faq_items, accommodations, announcements,
-             photos, guestbook_entries, song_requests, tables, notification_log, settings
+             photos, guestbook_entries, song_requests, tables, notification_log, settings,
+             crew_members
     RESTART IDENTITY CASCADE`);
 
   await db.insert(settings).values({
@@ -96,46 +99,128 @@ async function main() {
   if (!ceremony || !reception || !poprawiny)
     throw new Error("event seed failed");
 
-  await db.insert(scheduleItems).values([
+  const D = weddingDate;
+  const D1 = nextDay(weddingDate);
+  const items = await db
+    .insert(scheduleItems)
+    .values([
+      {
+        eventId: ceremony.id,
+        startsAt: at(D, "13:30"),
+        title: "Przygotowania Panny Młodej",
+        privateNote: "Fotograf na miejscu od 13:30, adres: ul. Kwiatowa 5.",
+        visibleToGuests: false,
+      },
+      {
+        eventId: ceremony.id,
+        startsAt: at(D, "15:00"),
+        title: "Ceremonia ślubna",
+        location: "Kościół św. Anny",
+        description: "Prosimy o zajęcie miejsc 15 minut wcześniej.",
+      },
+      {
+        eventId: ceremony.id,
+        startsAt: at(D, "16:00"),
+        title: "Życzenia przed kościołem",
+        location: "Przed kościołem",
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D, "17:00"),
+        title: "Powitanie chlebem i solą",
+        location: "Wejście do dworu",
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D, "17:30"),
+        title: "Obiad",
+        location: "Sala główna",
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D, "19:00"),
+        title: "Pierwszy taniec",
+        privateNote: "„Perfect” – Ed Sheeran, wyciszenie po 2:30.",
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D, "21:00"),
+        title: "Tort weselny",
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D, "23:30"),
+        title: "Rozliczenie z zespołem",
+        privateNote: "Koperta u świadka, gotówka.",
+        visibleToGuests: false,
+      },
+      {
+        eventId: reception.id,
+        startsAt: at(D1, "00:00"),
+        title: "Oczepiny",
+        privateNote: "Wodzirej prowadzi, DJ: playlista „oczepiny”.",
+      },
+      {
+        eventId: poprawiny.id,
+        startsAt: at(D1, "14:00"),
+        title: "Grill w ogrodzie",
+        location: "Ogród",
+      },
+    ])
+    .returning({ id: scheduleItems.id, title: scheduleItems.title });
+  const item = (title: string) => {
+    const found = items.find((i) => i.title === title);
+    if (!found) throw new Error(`schedule seed: ${title}`);
+    return found.id;
+  };
+
+  const [dj, photographer, mc, bestMan] = await db
+    .insert(crewMembers)
+    .values(
+      [
+        { name: "Marek", role: "DJ", phone: "+48600200100", sortOrder: 1 },
+        { name: "Ania", role: "Fotograf", phone: "+48600200200", sortOrder: 2 },
+        {
+          name: "Kasia",
+          role: "Wodzirej",
+          phone: "+48600200300",
+          showAsContact: true,
+          sortOrder: 3,
+        },
+        {
+          name: "Bartek",
+          role: "Świadek",
+          phone: "+48600200400",
+          sortOrder: 4,
+        },
+      ].map((c) => ({ ...c, token: generateToken() })),
+    )
+    .returning();
+  if (!dj || !photographer || !mc || !bestMan)
+    throw new Error("crew seed failed");
+  await db.insert(scheduleItemCrew).values([
     {
-      eventId: ceremony.id,
-      time: "15:00",
-      title: "Ceremonia ślubna",
-      sortOrder: 1,
+      scheduleItemId: item("Przygotowania Panny Młodej"),
+      crewMemberId: photographer.id,
     },
+    { scheduleItemId: item("Ceremonia ślubna"), crewMemberId: photographer.id },
+    { scheduleItemId: item("Pierwszy taniec"), crewMemberId: dj.id },
+    { scheduleItemId: item("Pierwszy taniec"), crewMemberId: photographer.id },
+    { scheduleItemId: item("Tort weselny"), crewMemberId: mc.id },
     {
-      eventId: ceremony.id,
-      time: "16:00",
-      title: "Życzenia przed kościołem",
-      sortOrder: 2,
+      scheduleItemId: item("Rozliczenie z zespołem"),
+      crewMemberId: bestMan.id,
     },
-    {
-      eventId: reception.id,
-      time: "17:00",
-      title: "Powitanie chlebem i solą",
-      sortOrder: 1,
-    },
-    { eventId: reception.id, time: "17:30", title: "Obiad", sortOrder: 2 },
-    {
-      eventId: reception.id,
-      time: "19:00",
-      title: "Pierwszy taniec",
-      sortOrder: 3,
-    },
-    {
-      eventId: reception.id,
-      time: "21:00",
-      title: "Tort weselny",
-      sortOrder: 4,
-    },
-    { eventId: reception.id, time: "00:00", title: "Oczepiny", sortOrder: 5 },
-    {
-      eventId: poprawiny.id,
-      time: "14:00",
-      title: "Grill w ogrodzie",
-      sortOrder: 1,
-    },
+    { scheduleItemId: item("Oczepiny"), crewMemberId: dj.id },
+    { scheduleItemId: item("Oczepiny"), crewMemberId: mc.id },
   ]);
+  console.info("Helper links:");
+  for (const c of [dj, photographer, mc, bestMan]) {
+    console.info(
+      `  ${`${c.name} (${c.role})`.padEnd(42)} ${env.APP_URL}/ekipa/${c.token}`,
+    );
+  }
+  console.info("Guest links:");
 
   const households: {
     displayName: string;

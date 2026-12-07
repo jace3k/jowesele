@@ -1,6 +1,7 @@
 export * from "./enums";
 export * from "./invitations";
 export * from "./events";
+export * from "./crew";
 export * from "./content";
 export * from "./interactions";
 export * from "./seating";
