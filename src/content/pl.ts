@@ -845,6 +845,110 @@ export const pl = {
         notFound: "Ta osoba już nie istnieje.",
       },
     },
+    accommodation: {
+      description:
+        "Miejsca noclegowe dla gości i kto gdzie śpi. Przypisany nocleg drukuje się na zaproszeniu i widzą go goście.",
+      tabsLabel: "Przydział i obiekty",
+      assignTab: "Przydział",
+      placesTab: "Obiekty",
+      stats: {
+        households: "Gospodarstwa z noclegiem",
+        people: "Osoby",
+        unassigned: "Bez przydziału",
+        preset: "Wg waszego ustawienia",
+        presetHint: "Goście jeszcze nie odpowiedzieli",
+      },
+      nights: {
+        title: "Noce",
+        description:
+          "Ile osób potrzebuje łóżka każdej nocy i jak to się ma do zarezerwowanych miejsc.",
+        night: "Noc",
+        nightLabel: (from: string, to: string) => `${from} → ${to}`,
+        total: "Razem",
+        unassigned: "Bez przydziału",
+        empty:
+          "Dodaj wydarzenia, aby zobaczyć noce, na które goście mogą potrzebować noclegu.",
+        over: (n: number) => `Brakuje ${n}`,
+        capacity: (n: number) => `z ${n}`,
+      },
+      households: {
+        title: "Gospodarstwa",
+        description:
+          "Wybierz obiekt dla każdego gospodarstwa. Zmiana zapisuje się od razu.",
+        filtersLabel: "Pokaż",
+        filters: {
+          needs: "Potrzebują noclegu",
+          unassigned: "Bez przydziału",
+          issues: "Do sprawdzenia",
+          all: "Wszystkie",
+        },
+        empty: "Brak gospodarstw w tym widoku.",
+        people: (n: number) => `${n} ${plural(n, ["osoba", "osoby", "osób"])}`,
+        noNightsPicked: "Nie wybrano nocy",
+        preset: "Wasze ustawienie",
+        presetHint: "Goście jeszcze nie zapisali odpowiedzi",
+        place: "Obiekt",
+        placeFor: (name: string) => `Obiekt dla: ${name}`,
+        none: "Bez noclegu",
+        noPlaces: "Najpierw dodaj obiekt w zakładce Obiekty.",
+        saved: "Zapisano przydział.",
+        failed: "Nie udało się zapisać przydziału.",
+        issues: {
+          unassigned: "Bez przydziału",
+          notNeeded: "Nie potrzebują noclegu",
+          declined: "Nie przyjdą",
+          noNights: "Bez wybranych nocy",
+        },
+      },
+      places: {
+        title: "Obiekty",
+        description:
+          "Hotele i pensjonaty dla gości. Kolejność jest taka, jak zobaczą ją goście.",
+        add: "Dodaj obiekt",
+        emptyTitle: "Brak obiektów",
+        emptyBody: "Dodaj hotel lub pensjonat, w którym nocują goście.",
+        distance: (km: string) => `${km} km`,
+        capacity: (n: number) =>
+          `${n} ${plural(n, ["miejsce", "miejsca", "miejsc"])}`,
+        assigned: (n: number) =>
+          n === 0
+            ? "brak przypisanych"
+            : `${n} ${plural(n, ["gospodarstwo", "gospodarstwa", "gospodarstw"])}`,
+        code: (code: string) => `Kod: ${code}`,
+        website: "Strona",
+        actions: "Akcje obiektu",
+        edit: "Edytuj",
+        moveUp: "Przesuń wyżej",
+        moveDown: "Przesuń niżej",
+        delete: "Usuń",
+        deleteTitle: "Usunąć obiekt?",
+        deleteBody: (name: string, households: number) =>
+          households === 0
+            ? `Obiekt „${name}” zniknie z listy. Tego nie można cofnąć.`
+            : `Obiekt „${name}” zniknie z listy, a ${households} ${plural(households, ["gospodarstwo straci", "gospodarstwa stracą", "gospodarstw straci"])} przydział. Tego nie można cofnąć.`,
+        deleteConfirm: "Usuń obiekt",
+      },
+      form: {
+        addTitle: "Nowy obiekt",
+        editTitle: "Edycja obiektu",
+        name: "Nazwa",
+        nameHint: "Np. Hotel Pod Lipami",
+        address: "Adres",
+        distanceKm: "Odległość od sali (km)",
+        url: "Strona lub rezerwacja",
+        phone: "Telefon",
+        discountCode: "Kod rabatowy",
+        discountCodeHint: "Goście podają go przy rezerwacji.",
+        capacity: "Zarezerwowane miejsca",
+        capacityHint: "Liczba łóżek. Puste, jeśli nie liczycie.",
+        notes: "Informacje dla gości",
+        notesHint: "Np. zameldowanie od 14:00, śniadanie w cenie.",
+        save: "Zapisz",
+        saving: "Zapisywanie…",
+        invalid: "Popraw zaznaczone pola.",
+        notFound: "Ten obiekt już nie istnieje.",
+      },
+    },
   },
 
   planPage: {
