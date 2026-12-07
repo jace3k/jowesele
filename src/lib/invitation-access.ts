@@ -63,6 +63,7 @@ export const getCurrentInvitation = cache(async () => {
       defaultNeedsAccommodation: true,
       defaultAccommodationNights: true,
       rsvpSubmittedAt: true,
+      accommodationId: true,
     },
     with: {
       guests: {
