@@ -19,18 +19,18 @@ export const viewerAction =
  * Esc to close, download, plus caller-provided actions (delete, hide…).
  * Only photos with a display URL should be passed in.
  */
-export function PhotoViewer({
+export function PhotoViewer<P extends GalleryPhoto>({
   photos,
   index,
   onIndexChange,
   onClose,
   actions,
 }: {
-  photos: GalleryPhoto[];
+  photos: P[];
   index: number | null;
   onIndexChange: (i: number) => void;
   onClose: () => void;
-  actions?: (photo: GalleryPhoto) => ReactNode;
+  actions?: (photo: P) => ReactNode;
 }) {
   const photo = index === null ? undefined : photos[index];
   const hasPrev = index !== null && index > 0;
@@ -75,14 +75,22 @@ export function PhotoViewer({
             if (e.key === "ArrowRight") go(1);
           }}
         >
-          <DialogPrimitive.Title className="sr-only">{t.label}</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">
+            {t.label}
+          </DialogPrimitive.Title>
           {photo && index !== null && (
             <>
               <div className="flex items-center justify-between gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
-                <p className="pl-2 text-base text-white/80 tabular-nums" aria-live="polite">
+                <p
+                  className="pl-2 text-base text-white/80 tabular-nums"
+                  aria-live="polite"
+                >
                   {t.position(index + 1, photos.length)}
                 </p>
-                <DialogPrimitive.Close className={iconButton} aria-label={t.close}>
+                <DialogPrimitive.Close
+                  className={iconButton}
+                  aria-label={t.close}
+                >
                   <X aria-hidden className="size-6" />
                 </DialogPrimitive.Close>
               </div>
@@ -139,7 +147,9 @@ export function PhotoViewer({
               <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-base">
                   {photo.uploader && (
-                    <p className="truncate font-medium">{t.by(photo.uploader)}</p>
+                    <p className="truncate font-medium">
+                      {t.by(photo.uploader)}
+                    </p>
                   )}
                   <p className="text-white/70">
                     {formatDateTime(new Date(photo.createdAt))}

@@ -54,12 +54,12 @@ Two moments matter:
 
 ### Access rules
 
-| Who | Upload | Sees in gallery |
-|---|---|---|
-| Invitation session | if `photo_upload_enabled` | all `ready` photos if `gallery_public_to_guests`, else only own; plus own `processing` ones as placeholders |
-| Table session (`/w/[token]`) | if `photo_upload_enabled` | all `ready` photos if `gallery_public_to_guests`, else nothing |
-| Admin | always | everything, any status |
-| No session | redirect to `/` | – |
+| Who                          | Upload                    | Sees in gallery                                                                                             |
+| ---------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Invitation session           | if `photo_upload_enabled` | all `ready` photos if `gallery_public_to_guests`, else only own; plus own `processing` ones as placeholders |
+| Table session (`/w/[token]`) | if `photo_upload_enabled` | all `ready` photos if `gallery_public_to_guests`, else nothing                                              |
+| Admin                        | always                    | everything, any status                                                                                      |
+| No session                   | redirect to `/`           | –                                                                                                           |
 
 Invitation guests can delete their own photos (privacy: "I didn't mean to upload that").
 
@@ -116,7 +116,7 @@ Podzielcie się zdjęciami z naszego dnia…
   with error. Idempotent: rewrites derivatives; skips rows no longer `processing`.
 - `GET /media/(display|thumbs)/{yyyy}/{id}.webp`: session check against the
   access rules above; `?download=1` adds `Content-Disposition`; `private,
-  immutable` caching.
+immutable` caching.
 - `GET /w/[tableToken]`: rate limit, `safeEqual` against settings, table cookie,
   redirect to `/zdjecia`.
 - Admin routes under `/admin/zdjecia/`: `zip` (streamed `ZipArchive`, store

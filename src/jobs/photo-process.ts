@@ -58,7 +58,10 @@ export async function processPhoto(
     const base = sharp(input).rotate();
     const display = await base
       .clone()
-      .resize(DISPLAY_PX, DISPLAY_PX, { fit: "inside", withoutEnlargement: true })
+      .resize(DISPLAY_PX, DISPLAY_PX, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
       .webp({ quality: 80 })
       .toFile(displayAbs);
     await base
@@ -86,7 +89,11 @@ export async function processPhoto(
         where: eq(photos.id, row.id),
       }));
       if (gone) {
-        await deletePhotoFiles({ originalPath: row.originalPath, displayPath, thumbPath });
+        await deletePhotoFiles({
+          originalPath: row.originalPath,
+          displayPath,
+          thumbPath,
+        });
       }
     }
   } catch (e) {

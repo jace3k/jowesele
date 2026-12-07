@@ -6,6 +6,9 @@ import { looksLikePhotoFile } from "@/lib/validation/photos";
 
 const t = pl.photos;
 
+/** File picker filter; HEIC by extension because some browsers lack its MIME type. */
+export const PHOTO_ACCEPT = "image/*,.heic,.heif";
+
 /** Two uploads in flight: fast on wedding-venue Wi-Fi, gentle on the VPS. */
 const PARALLEL = 2;
 

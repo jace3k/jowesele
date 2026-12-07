@@ -13,7 +13,8 @@ import {
 } from "@/lib/photos/viewer";
 import { resolveUploadPath } from "@/lib/storage";
 
-const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/;
+const FILE =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/;
 
 /**
  * GET /media/(display|thumbs)/{yyyy}/{id}.webp — derived images only
@@ -78,10 +79,9 @@ export async function GET(
     const name = `wesele-${path.parse(file!).name.slice(0, 8)}.webp`;
     headers.set("Content-Disposition", `attachment; filename="${name}"`);
   }
-  return new Response(
-    Readable.toWeb(createReadStream(abs)) as ReadableStream,
-    { headers },
-  );
+  return new Response(Readable.toWeb(createReadStream(abs)) as ReadableStream, {
+    headers,
+  });
 }
 
 function notFound() {

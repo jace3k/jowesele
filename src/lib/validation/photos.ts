@@ -44,7 +44,12 @@ export const galleryCursorSchema = z.object({
 });
 export type GalleryCursor = z.infer<typeof galleryCursorSchema>;
 
-export const ADMIN_PHOTO_FILTERS = ["visible", "hidden", "issues", "all"] as const;
+export const ADMIN_PHOTO_FILTERS = [
+  "visible",
+  "hidden",
+  "issues",
+  "all",
+] as const;
 export type AdminPhotoFilter = (typeof ADMIN_PHOTO_FILTERS)[number];
 
 export const zipScopeSchema = z.enum(["visible", "all"]).catch("visible");

@@ -14,7 +14,9 @@ import {
 import { galleryCursorSchema, photoIdSchema } from "@/lib/validation/photos";
 
 /** Next page of the guest gallery ("Pokaż więcej"). */
-export async function loadMorePhotos(rawCursor: unknown): Promise<GalleryPage | null> {
+export async function loadMorePhotos(
+  rawCursor: unknown,
+): Promise<GalleryPage | null> {
   const viewer = await getPhotoViewer();
   const cursor = galleryCursorSchema.safeParse(rawCursor);
   if (!viewer || !cursor.success) return null;

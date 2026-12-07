@@ -102,7 +102,10 @@ export async function POST(request: Request) {
     const type = await fileTypeFromFile(partAbs);
     if (!type || !isPhotoMime(type.mime)) return error("invalid_type", 415);
 
-    const originalPath = partRel.replace(/\.part$/, `.${PHOTO_TYPES[type.mime]}`);
+    const originalPath = partRel.replace(
+      /\.part$/,
+      `.${PHOTO_TYPES[type.mime]}`,
+    );
     finalAbs = resolveUploadPath(originalPath);
     if (!finalAbs) return error("bad_request", 400);
     await rename(partAbs, finalAbs);

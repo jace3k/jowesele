@@ -20,7 +20,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Native / wasm modules must not be bundled by Next.
   // (@react-pdf/renderer is on Next's built-in external list.)
-  serverExternalPackages: ["sharp", "@node-rs/argon2", "heic-convert"],
+  // file-type is pure JS, but bundled it can't resolve its own lazily
+  // imported deps (strtok3) under pnpm's strict node_modules layout.
+  serverExternalPackages: [
+    "sharp",
+    "@node-rs/argon2",
+    "heic-convert",
+    "file-type",
+  ],
   // Read from disk at runtime by the printable-invitation PDF routes.
   outputFileTracingIncludes: {
     "/admin/zaproszenia/**": [

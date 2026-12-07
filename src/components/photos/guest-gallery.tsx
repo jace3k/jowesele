@@ -17,7 +17,10 @@ const MAX_POLLS = 30;
 function ProcessingTile() {
   return (
     <div className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg bg-dwor-cream p-2 text-center text-sm text-dwor-ink/80">
-      <Loader2 aria-hidden className="size-6 animate-spin motion-reduce:animate-none" />
+      <Loader2
+        aria-hidden
+        className="size-6 animate-spin motion-reduce:animate-none"
+      />
       {t.processing}
     </div>
   );

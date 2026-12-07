@@ -1,11 +1,18 @@
 import "server-only";
-import { and, count, desc, eq, inArray, lt, or, sum, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  lt,
+  or,
+  sum,
+  type SQL,
+} from "drizzle-orm";
 import { db } from "@/db";
 import { invitations, photos } from "@/db/schema";
-import type {
-  AdminPhotoFilter,
-  GalleryCursor,
-} from "@/lib/validation/photos";
+import type { AdminPhotoFilter, GalleryCursor } from "@/lib/validation/photos";
 import { mediaUrl } from "./files";
 import type { GalleryScope, PhotoViewer } from "./viewer";
 
@@ -62,8 +69,7 @@ function toGalleryPhoto(r: Row, viewer: PhotoViewer): GalleryPhoto {
     height: r.height,
     uploader: r.uploaderName ?? r.invitationName,
     createdAt: r.createdAt.toISOString(),
-    own:
-      viewer.kind === "invitation" && r.invitationId === viewer.invitationId,
+    own: viewer.kind === "invitation" && r.invitationId === viewer.invitationId,
   };
 }
 

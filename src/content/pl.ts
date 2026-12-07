@@ -258,13 +258,11 @@ export const pl = {
     statusDone: "Wysłane",
     retry: "Ponów",
     clearDone: "Ukryj listę",
-    afterUpload:
-      "Dziękujemy! Zdjęcia pojawią się w galerii za kilka chwil.",
+    afterUpload: "Dziękujemy! Zdjęcia pojawią się w galerii za kilka chwil.",
     processing: "Przygotowujemy zdjęcie…",
     empty: "Nie ma jeszcze żadnych zdjęć. Bądź pierwszy!",
     emptyOwn: "Nie dodałeś jeszcze żadnych zdjęć.",
-    count: (n: number) =>
-      `${n} ${plural(n, ["zdjęcie", "zdjęcia", "zdjęć"])}`,
+    count: (n: number) => `${n} ${plural(n, ["zdjęcie", "zdjęcia", "zdjęć"])}`,
     galleryPrivate:
       "Galeria wszystkich zdjęć otworzy się później. Tymczasem widzisz tylko zdjęcia dodane przez Ciebie.",
     galleryPrivateTable:
@@ -445,7 +443,8 @@ export const pl = {
       },
       settingsOff: {
         upload: "Wgrywanie zdjęć przez gości jest wyłączone.",
-        gallery: "Galeria jest ukryta przed gośćmi: każdy widzi tylko swoje zdjęcia.",
+        gallery:
+          "Galeria jest ukryta przed gośćmi: każdy widzi tylko swoje zdjęcia.",
         change: "Zmień w ustawieniach",
       },
     },

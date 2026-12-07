@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { guestCard } from "@/components/guest/guest-page";
 import { pl } from "@/content/pl";
-import { type UploadItem, usePhotoUpload } from "./use-photo-upload";
+import {
+  PHOTO_ACCEPT,
+  type UploadItem,
+  usePhotoUpload,
+} from "./use-photo-upload";
 
 const t = pl.photos;
 const CAPTION_KEY = "wesele-photo-caption";
-export const PHOTO_ACCEPT = "image/*,.heic,.heif";
 
 const cta =
   "inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-linear-to-b from-dwor-gold-soft to-dwor-gold px-8 text-lg font-semibold text-dwor-night shadow-md ring-1 ring-white/60 transition-transform hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-dwor-ink focus-visible:ring-offset-2 focus-visible:outline-none";
@@ -79,7 +82,11 @@ export function GuestUploader({
           e.target.value = "";
         }}
       />
-      <button type="button" className={cta} onClick={() => input.current?.click()}>
+      <button
+        type="button"
+        className={cta}
+        onClick={() => input.current?.click()}
+      >
         <Camera aria-hidden className="size-6" />
         {busy ? t.uploading : t.upload}
       </button>
@@ -87,7 +94,10 @@ export function GuestUploader({
         {t.uploadHint} {t.maxSize(maxMb)}
       </p>
 
-      <p aria-live="polite" className="text-center text-base font-semibold text-dwor-moss empty:hidden">
+      <p
+        aria-live="polite"
+        className="text-center text-base font-semibold text-dwor-moss empty:hidden"
+      >
         {busy && total > 0
           ? t.uploadingCount(done, total)
           : thanks
@@ -99,7 +109,11 @@ export function GuestUploader({
         <>
           <ul className="max-h-72 space-y-2 overflow-y-auto">
             {items.map((item) => (
-              <UploadRow key={item.key} item={item} onRetry={() => retry(item.key)} />
+              <UploadRow
+                key={item.key}
+                item={item}
+                onRetry={() => retry(item.key)}
+              />
             ))}
           </ul>
           {!busy && (
@@ -117,11 +131,19 @@ export function GuestUploader({
   );
 }
 
-function UploadRow({ item, onRetry }: { item: UploadItem; onRetry: () => void }) {
+function UploadRow({
+  item,
+  onRetry,
+}: {
+  item: UploadItem;
+  onRetry: () => void;
+}) {
   return (
     <li className="rounded-xl bg-dwor-cream/50 px-3 py-2">
       <div className="flex min-h-11 items-center gap-3">
-        <span className="min-w-0 flex-1 truncate text-base">{item.file.name}</span>
+        <span className="min-w-0 flex-1 truncate text-base">
+          {item.file.name}
+        </span>
         {item.status === "done" && (
           <span className="flex items-center gap-1 text-base font-semibold text-dwor-moss">
             <Check aria-hidden className="size-5" />

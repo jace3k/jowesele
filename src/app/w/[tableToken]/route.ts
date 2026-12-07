@@ -16,10 +16,7 @@ import {
  * personal invitation. A guest who already has a valid invitation cookie
  * keeps it (it grants more) and just lands on the photos page.
  */
-export async function GET(
-  req: Request,
-  ctx: RouteContext<"/w/[tableToken]">,
-) {
+export async function GET(req: Request, ctx: RouteContext<"/w/[tableToken]">) {
   const { tableToken } = await ctx.params;
   if (await getCurrentInvitation()) redirect("/zdjecia");
 
