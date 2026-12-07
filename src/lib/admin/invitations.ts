@@ -2,6 +2,9 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { accommodations, events, invitations } from "@/db/schema";
+import { foldText } from "@/lib/text";
+
+export { foldText };
 
 /** Where an invitation is in the RSVP funnel. */
 export type InvitationStatus =
@@ -58,16 +61,6 @@ export function parseInvitationQuery(
     sort: pick(sp.sort, sortKeys, "name"),
     dir: pick(sp.dir, ["asc", "desc"] as const, "asc"),
   };
-}
-
-/** Lowercase, diacritics removed (incl. ł), for forgiving Polish search. */
-export function foldText(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/ł/g, "l")
-    .replace(/Ł/g, "L")
-    .toLowerCase();
 }
 
 export function guestStatus(rsvps: { status: GuestStatus }[]): GuestStatus {

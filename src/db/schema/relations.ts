@@ -12,7 +12,7 @@ import {
   invitationLogistics,
   invitations,
 } from "./invitations";
-import { seatAssignments, tables } from "./seating";
+import { seatAssignments, tablePieces, tables } from "./seating";
 
 export const invitationsRelations = relations(invitations, ({ many, one }) => ({
   guests: many(guests),
@@ -93,6 +93,14 @@ export const scheduleItemsRelations = relations(scheduleItems, ({ one }) => ({
 }));
 
 export const tablesRelations = relations(tables, ({ many }) => ({
+  pieces: many(tablePieces),
+}));
+
+export const tablePiecesRelations = relations(tablePieces, ({ one, many }) => ({
+  table: one(tables, {
+    fields: [tablePieces.tableId],
+    references: [tables.id],
+  }),
   seats: many(seatAssignments),
 }));
 
@@ -103,9 +111,9 @@ export const seatAssignmentsRelations = relations(
       fields: [seatAssignments.guestId],
       references: [guests.id],
     }),
-    table: one(tables, {
-      fields: [seatAssignments.tableId],
-      references: [tables.id],
+    piece: one(tablePieces, {
+      fields: [seatAssignments.pieceId],
+      references: [tablePieces.id],
     }),
   }),
 );

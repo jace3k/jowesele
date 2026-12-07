@@ -34,3 +34,4 @@ export const notificationStatus = pgEnum("notification_status", [
   "failed",
   "skipped",
 ]);
+export const tableShape = pgEnum("table_shape", ["round", "rect"]);
