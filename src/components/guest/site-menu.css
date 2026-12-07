@@ -84,7 +84,14 @@
   }
 }
 
-/* Scrollable only after the entrance (data-settled is set by site-menu.tsx). */
-.sm-panel[data-open="true"][data-settled] {
+/*
+ * Set by site-menu.tsx. data-locked: page scroll is off, so the panel keeps the
+ * page scrollbar's space (its own gutter) and nothing shifts. data-settled: the
+ * links are in place, the panel may scroll. Both go the moment the menu closes.
+ */
+.sm-panel[data-locked] {
+  scrollbar-gutter: stable;
+}
+.sm-panel[data-settled] {
   overflow-y: auto;
 }
