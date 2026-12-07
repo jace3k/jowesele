@@ -344,48 +344,50 @@ export function EntryList({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t px-3 py-2">
-              {!e.sealed && e.status !== "approved" && (
-                <Button
-                  size="sm"
-                  className={adminButton}
-                  disabled={pending}
-                  onClick={() => setStatus([e.id], "approved")}
-                >
-                  <Check aria-hidden />
-                  {e.status === "hidden" ? t.restore : t.approve}
-                </Button>
-              )}
-              {!e.sealed && e.status !== "hidden" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className={adminButton}
-                  disabled={pending}
-                  onClick={() => setStatus([e.id], "hidden")}
-                >
-                  <EyeOff aria-hidden />
-                  {t.hide}
-                </Button>
-              )}
-              {!e.sealed && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className={adminButton}
-                  onClick={() => setReplying(e)}
-                >
-                  <MessageSquareReply aria-hidden />
-                  {e.coupleReply ? t.editReply : t.reply}
-                </Button>
-              )}
-              {e.hearts > 0 && (
-                <span className="ml-auto flex items-center gap-1 text-sm text-muted-foreground">
-                  <Heart aria-hidden className="size-4" />
-                  {t.hearts(e.hearts)}
-                </span>
-              )}
-            </div>
+            {(!e.sealed || e.hearts > 0) && (
+              <div className="flex flex-wrap items-center gap-2 border-t px-3 py-2">
+                {!e.sealed && e.status !== "approved" && (
+                  <Button
+                    size="sm"
+                    className={adminButton}
+                    disabled={pending}
+                    onClick={() => setStatus([e.id], "approved")}
+                  >
+                    <Check aria-hidden />
+                    {e.status === "hidden" ? t.restore : t.approve}
+                  </Button>
+                )}
+                {!e.sealed && e.status !== "hidden" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className={adminButton}
+                    disabled={pending}
+                    onClick={() => setStatus([e.id], "hidden")}
+                  >
+                    <EyeOff aria-hidden />
+                    {t.hide}
+                  </Button>
+                )}
+                {!e.sealed && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className={adminButton}
+                    onClick={() => setReplying(e)}
+                  >
+                    <MessageSquareReply aria-hidden />
+                    {e.coupleReply ? t.editReply : t.reply}
+                  </Button>
+                )}
+                {e.hearts > 0 && (
+                  <span className="ml-auto flex items-center gap-1 text-sm text-muted-foreground">
+                    <Heart aria-hidden className="size-4" />
+                    {t.hearts(e.hearts)}
+                  </span>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ul>

@@ -89,6 +89,10 @@ Outgoing email and SMS always go through a `notification.send` job, never direct
 
 Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served statically**: `originals/{yyyy}/{uuid}.{ext}` (private, EXIF intact), plus `display/` and `thumbs/` WebP derivatives with EXIF stripped. The DB stores paths relative to `UPLOADS_DIR`; resolve them with `resolveUploadPath()`, which blocks path traversal. Derived files are served only by `/media/[...path]` after a session check. sharp's prebuilt binaries can't decode HEIC, so HEIC goes through `heic-convert` first. A real iPhone HEIC fixture is expected at `tests/fixtures/` (to be added by the user).
 
+### Guestbook
+
+`/ksiega-gosci` (guest) and `/admin/ksiega-gosci`. Access rules in `src/lib/guestbook/access.ts` reuse the photo viewer (admin / invitation / table). Entries are `pending | approved | hidden`; settings `guestbook_moderation`, `guestbook_public` and `guestbook_table_writing` decide what goes live and who sees it. Signatures are SVG path data validated by a strict regex (`signatureSchema`), never files. Time capsules (`sealed_until`) are hidden from guests and stay sealed for admins until the first anniversary. `src/lib/guestbook/moderation.ts` only flags entries (forces pending). The keepsake print page and the live wall sit in the shell-less `src/app/admin/(bare)` group.
+
 ### PWA
 
 `src/app/manifest.ts` and the hand-written `public/sw.js`: network-first for pages with a `/offline` fallback, cache-first for `/_next/static`, icons and thumbnails. It never caches `/admin`, `/api`, `/g`, `/w` or non-GET requests. Bump `VERSION` in `sw.js` when its caching logic changes. It is registered only in production.

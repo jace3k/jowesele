@@ -6,6 +6,8 @@ import {
   accommodations,
   crewMembers,
   events,
+  guestbookEntries,
+  guestbookHearts,
   guests,
   invitationEvents,
   invitations,
@@ -292,6 +294,7 @@ async function main() {
     return code;
   };
 
+  const seededInvitations: { id: string; displayName: string }[] = [];
   for (const h of households) {
     const [inv] = await db
       .insert(invitations)
@@ -304,6 +307,7 @@ async function main() {
       })
       .returning();
     if (!inv) throw new Error("invitation seed failed");
+    seededInvitations.push(inv);
 
     await db.insert(guests).values(
       h.people.map((p, i) => ({
@@ -344,7 +348,82 @@ async function main() {
     },
   ]);
 
+  await seedGuestbook(seededInvitations);
+
   console.info("Seed complete.");
+}
+
+/** A few guestbook entries in every state: approved, pinned, pending, flagged, capsule. */
+async function seedGuestbook(invs: { id: string; displayName: string }[]) {
+  const [a, b, c, d] = invs;
+  if (!a || !b || !c || !d) return;
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+  const entries = await db
+    .insert(guestbookEntries)
+    .values([
+      {
+        invitationId: a.id,
+        authorName: a.displayName,
+        prompt: "wish",
+        message:
+          "Życzymy Wam, żeby każdy dzień był choć trochę tak piękny jak ten. Dużo śmiechu, cierpliwości i wspólnych podróży!",
+        signature:
+          "M60 140L90 90L120 140L150 90L180 140M220 120L260 120L300 100",
+        status: "approved" as const,
+        pinned: true,
+        approvedAt: daysAgo(2),
+        coupleReply: "Dziękujemy! Do zobaczenia na parkiecie :)",
+        repliedAt: daysAgo(1),
+        createdAt: daysAgo(3),
+      },
+      {
+        invitationId: b.id,
+        authorName: "Marta",
+        prompt: "advice",
+        message:
+          "Nasza rada na wspólne życie: nigdy nie kłóćcie się o to, kto zmywa. Kupcie zmywarkę.",
+        status: "approved" as const,
+        approvedAt: daysAgo(1),
+        createdAt: daysAgo(2),
+      },
+      {
+        invitationId: c.id,
+        authorName: "Krzysztof i Ewa",
+        prompt: "memory",
+        message:
+          "Pamiętam, jak pierwszy raz przyprowadziłeś Olę na niedzielny obiad. Wiedzieliśmy od razu!",
+        status: "pending" as const,
+        createdAt: daysAgo(0.2),
+      },
+      {
+        source: "table" as const,
+        authorName: "Stolik nr 5",
+        message:
+          "Najlepsze wesele na świecie, ale DJ niech puści coś szybszego!",
+        status: "pending" as const,
+        flagged: false,
+        createdAt: daysAgo(0.1),
+      },
+      {
+        invitationId: d.id,
+        authorName: d.displayName,
+        prompt: "future",
+        message:
+          "Za 10 lat widzę Was w domu z ogrodem, z psem i z trójką dzieci. Sprawdzimy?",
+        status: "pending" as const,
+        sealedUntil: `${Number(weddingDate.slice(0, 4)) + 1}${weddingDate.slice(4)}`,
+        createdAt: daysAgo(1),
+      },
+    ])
+    .returning({ id: guestbookEntries.id });
+  const [first, second] = entries;
+  if (first && second) {
+    await db.insert(guestbookHearts).values([
+      { entryId: first.id, invitationId: b.id },
+      { entryId: first.id, invitationId: c.id },
+      { entryId: second.id, invitationId: a.id },
+    ]);
+  }
 }
 
 main()

@@ -4,16 +4,22 @@ Branch: `worktree-guestbook`. Owner: overnight autonomous run (2026-12-08).
 
 ## Status
 
-- [ ] 1. Schema: status enum, signature, prompt, pinned, couple reply, time capsule, source, hearts table + migration
-- [ ] 2. Settings: moderation mode, guestbook visible to guests, table-QR writing; settings form + validation
-- [ ] 3. Shared lib: validation schemas, viewer/access rules, queries, light profanity check
-- [ ] 4. Guest page `/ksiega-gosci`: form (prompts, signature pad, time capsule), own entries (edit/delete), public wall with hearts and couple replies
-- [ ] 5. Guest Server Actions (zod, rate limit, ownership checks)
-- [ ] 6. Admin `/admin/ksiega-gosci`: stats, filters, search, moderation (approve/hide/delete, bulk), pin, reply, manual entry, unseal capsule
-- [ ] 7. Admin CSV export
-- [ ] 8. Admin printable keepsake (`/admin/ksiega-gosci/druk`, print-to-PDF layout)
-- [ ] 9. Admin live wall / slideshow for the wedding-day screen (`/admin/ksiega-gosci/pokaz`)
-- [ ] 10. Seed sample entries, polish, lint + typecheck, screenshots
+- [x] 1. Schema: status enum, signature, prompt, pinned, couple reply, time capsule, source, hearts table + migration
+- [x] 2. Settings: moderation mode, guestbook visible to guests, table-QR writing; settings form + validation
+- [x] 3. Shared lib: validation schemas, viewer/access rules, queries, light profanity check
+- [x] 4. Guest page `/ksiega-gosci`: form (prompts, signature pad, time capsule), own entries (edit/delete), public wall with hearts and couple replies
+- [x] 5. Guest Server Actions (zod, rate limit, ownership checks)
+- [x] 6. Admin `/admin/ksiega-gosci`: stats, filters, search, moderation (approve/hide/delete, bulk), pin, reply, manual entry, unseal capsule
+- [x] 7. Admin CSV export
+- [x] 8. Admin printable keepsake (`/admin/ksiega-gosci/druk`, print-to-PDF layout)
+- [x] 9. Admin live wall / slideshow for the wedding-day screen (`/admin/ksiega-gosci/pokaz`)
+- [x] 10. Seed sample entries, polish, lint + typecheck, screenshots
+
+Done notes:
+
+- Guest form submission, edit/delete and hearts were verified by code review and server-rendered smoke tests (HTTP with a real invitation cookie), not by a browser driver: CLAUDE.md limits browser checks to `/admin`.
+- Migrations: `0011_guestbook` (add + backfill `approved` → `status`) and `0012_guestbook_drop_approved` (generated in two steps because drizzle-kit asks interactively about rename vs drop).
+- Print/wall pages live in the `src/app/admin/(bare)` route group (auth via `requireAdmin()` in its layout and each page, no panel shell).
 
 ## What the market offers (and what we take)
 

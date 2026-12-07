@@ -50,6 +50,7 @@ type Toggle =
 /** `under`: a sub-option shown indented and disabled while its parent is off. */
 const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
   { key: "photoUploadEnabled", label: t.photoUpload },
+  { key: "galleryPublicToGuests", label: t.galleryPublic },
   { key: "guestbookEnabled", label: t.guestbook },
   {
     key: "guestbookModeration",
@@ -66,7 +67,6 @@ const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
     label: t.guestbookTableWriting,
     under: "guestbookEnabled",
   },
-  { key: "galleryPublicToGuests", label: t.galleryPublic },
   { key: "seatingVisible", label: t.seating },
 ];
 
