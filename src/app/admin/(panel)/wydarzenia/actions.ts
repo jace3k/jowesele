@@ -10,6 +10,7 @@ import {
   invitationEvents,
   invitations,
   rsvpResponses,
+  scheduleItems,
 } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
 import { foldText } from "@/lib/text";
@@ -129,14 +130,34 @@ export async function updateEvent(
   if (!parsed.success) {
     return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   }
-  // The slug stays as created: it is an identifier, not a display name.
-  const updated = await db
-    .update(events)
-    .set({ ...eventRow(parsed.data), updatedAt: new Date() })
-    .where(eq(events.id, id.data))
-    .returning({ id: events.id });
-  if (updated.length === 0) return { ok: false, error: "notFound" };
+  const found = await db.transaction(async (tx) => {
+    const before = await tx.query.events.findFirst({
+      columns: { startsAt: true },
+      where: eq(events.id, id.data),
+    });
+    if (!before) return false;
+    // The slug stays as created: it is an identifier, not a display name.
+    await tx
+      .update(events)
+      .set({ ...eventRow(parsed.data), updatedAt: new Date() })
+      .where(eq(events.id, id.data));
+    // Day-plan steps are absolute instants: moving the event carries them.
+    const deltaMs = parsed.data.startsAt.getTime() - before.startsAt.getTime();
+    if (deltaMs !== 0) {
+      await tx
+        .update(scheduleItems)
+        .set({
+          startsAt: sql`${scheduleItems.startsAt} + make_interval(secs => ${deltaMs / 1000}::double precision)`,
+          updatedAt: new Date(),
+        })
+        .where(eq(scheduleItems.eventId, id.data));
+    }
+    return true;
+  });
+  if (!found) return { ok: false, error: "notFound" };
   revalidate(id.data);
+  revalidatePath("/admin/plan");
+  revalidatePath("/plan");
   return { ok: true, id: id.data };
 }
 
