@@ -239,10 +239,50 @@ export const pl = {
 
   photos: {
     title: "Zdjęcia",
+    lead: "Podzielcie się zdjęciami z naszego dnia. Każde ujęcie jest dla nas cenne, także to nieostre.",
     upload: "Dodaj zdjęcia",
+    uploadHint: "Możesz wybrać wiele zdjęć naraz.",
+    maxSize: (mb: number) => `Maks. ${mb} MB na zdjęcie.`,
     uploading: "Wysyłanie…",
+    uploadingCount: (done: number, total: number) =>
+      `Wysłano ${done} z ${total}`,
+    captionLabel: "Podpis pod zdjęciami (opcjonalnie)",
+    captionPlaceholder: "np. Ania i Tomek",
     tooLarge: (mb: number) => `Plik jest za duży (maks. ${mb} MB).`,
+    invalidType: "To nie jest zdjęcie (JPG, PNG, WEBP lub HEIC).",
+    rateLimited: "Za dużo zdjęć naraz. Odczekaj chwilę i spróbuj ponownie.",
+    uploadDisabled: "Wgrywanie zdjęć jest teraz wyłączone.",
+    uploadFailed: "Nie udało się wysłać. Spróbuj ponownie.",
+    sessionExpired: "Sesja wygasła. Zeskanuj kod QR jeszcze raz.",
+    statusQueued: "Czeka",
+    statusDone: "Wysłane",
+    retry: "Ponów",
+    clearDone: "Ukryj listę",
+    afterUpload: "Dziękujemy! Zdjęcia pojawią się w galerii za kilka chwil.",
+    processing: "Przygotowujemy zdjęcie…",
     empty: "Nie ma jeszcze żadnych zdjęć. Bądź pierwszy!",
+    emptyOwn: "Nie dodałeś jeszcze żadnych zdjęć.",
+    count: (n: number) => `${n} ${plural(n, ["zdjęcie", "zdjęcia", "zdjęć"])}`,
+    galleryPrivate:
+      "Galeria wszystkich zdjęć otworzy się później. Tymczasem widzisz tylko zdjęcia dodane przez Ciebie.",
+    galleryPrivateTable:
+      "Galeria wszystkich zdjęć otworzy się później. Dziękujemy za każde zdjęcie!",
+    galleryLabel: "Galeria zdjęć",
+    openPhoto: (i: number, by: string | null) =>
+      by ? `Zdjęcie ${i} od: ${by}` : `Zdjęcie ${i}`,
+    loadMore: "Pokaż więcej",
+    viewer: {
+      label: "Podgląd zdjęcia",
+      prev: "Poprzednie zdjęcie",
+      next: "Następne zdjęcie",
+      close: "Zamknij podgląd",
+      download: "Pobierz",
+      delete: "Usuń moje zdjęcie",
+      deleteConfirm: "Na pewno usunąć to zdjęcie? Tego nie da się cofnąć.",
+      deleted: "Zdjęcie usunięte.",
+      position: (i: number, n: number) => `${i} z ${n}`,
+      by: (name: string) => `Dodane przez: ${name}`,
+    },
   },
 
   pwa: {
@@ -339,6 +379,75 @@ export const pl = {
     },
     placeholderTitle: "Sekcja w przygotowaniu",
     placeholderBody: "Ten widok pojawi się wkrótce.",
+    photos: {
+      description:
+        "Zdjęcia od gości pojawiają się w galerii od razu po przetworzeniu. Ukryj te, których nie chcecie pokazywać.",
+      stats: {
+        visible: "Widoczne",
+        hidden: "Ukryte",
+        processing: "W przetwarzaniu",
+        failed: "Błędy",
+        size: "Oryginały na dysku",
+      },
+      filters: {
+        label: "Filtr zdjęć",
+        visible: "Widoczne",
+        hidden: "Ukryte",
+        issues: "Przetwarzane i błędy",
+        all: "Wszystkie",
+      },
+      upload: "Dodaj zdjęcia",
+      zip: "Pobierz ZIP",
+      zipVisible: "Widoczne zdjęcia (oryginały)",
+      zipAll: "Wszystkie zdjęcia, także ukryte",
+      zipHint:
+        "Pełna jakość, z danymi EXIF. Duże archiwum może pobierać się kilka minut.",
+      empty: "Brak zdjęć w tym widoku.",
+      emptyAll:
+        "Goście nie dodali jeszcze żadnych zdjęć. Wydrukuj kod QR stołów, aby ułatwić im wgrywanie w dniu wesela.",
+      select: (label: string) => `Zaznacz: ${label}`,
+      selectAll: "Zaznacz wszystkie na stronie",
+      selected: (n: number) => `Zaznaczono: ${n}`,
+      clearSelection: "Odznacz",
+      hide: "Ukryj",
+      unhide: "Przywróć",
+      delete: "Usuń",
+      retry: "Przetwórz ponownie",
+      preview: "Podgląd",
+      original: "Pobierz oryginał",
+      actions: "Akcje zdjęcia",
+      deleteTitle: (n: number) =>
+        n === 1 ? "Usunąć zdjęcie?" : `Usunąć zdjęcia (${n})?`,
+      deleteBody:
+        "Pliki zostaną trwale usunięte z serwera, także oryginały. Tego nie da się cofnąć. Jeśli chcesz tylko schować zdjęcie przed gośćmi, użyj „Ukryj”.",
+      cancel: "Anuluj",
+      done: "Zapisano zmiany",
+      statusLabels: {
+        processing: "Przetwarzanie",
+        ready: "Widoczne",
+        failed: "Błąd",
+        hidden: "Ukryte",
+      },
+      fromTable: "Kod stołów",
+      page: (p: number, n: number) => `Strona ${p} z ${n}`,
+      prevPage: "Poprzednia strona",
+      nextPage: "Następna strona",
+      qr: {
+        title: "Kod QR stołów",
+        body: "Postaw go na stołach w dniu wesela: każdy zeskanuje go telefonem i od razu doda zdjęcia, bez osobistego zaproszenia.",
+        download: "Pobierz PNG do druku",
+        copy: "Kopiuj link",
+        copied: "Skopiowano link",
+        manage: "Nowy kod w ustawieniach",
+        alt: "Kod QR prowadzący do wgrywania zdjęć",
+      },
+      settingsOff: {
+        upload: "Wgrywanie zdjęć przez gości jest wyłączone.",
+        gallery:
+          "Galeria jest ukryta przed gośćmi: każdy widzi tylko swoje zdjęcia.",
+        change: "Zmień w ustawieniach",
+      },
+    },
     tables: {
       description:
         "Ułóż stoły jak na sali, połącz prostokątne w dłuższe i posadź gości na konkretnych miejscach.",

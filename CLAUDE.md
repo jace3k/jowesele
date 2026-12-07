@@ -74,7 +74,7 @@ Drizzle ORM with the postgres.js driver (`src/db/index.ts`), schema split by are
 
 - **Guests.** `src/lib/guest-session.ts` (Next cookie I/O) wraps `guest-session-core.ts` (pure HMAC signing). The cookie `wesele_guest` holds `{kind, sub, ver, iat}`:
   - `kind: "invitation"`: `sub` is the invitation id and `ver` must equal `invitations.session_version`. Regenerating a token bumps the version, which revokes old cookies.
-  - `kind: "table"`: the shared wedding-day table QR (`/w/[tableToken]`, secret `settings.table_qr_token`). It can upload photos, and can see the gallery only when `gallery_public_to_guests` is on.
+  - `kind: "table"`: the shared wedding-day table QR (`/w/[tableToken]`, secret `settings.table_qr_token`). It can upload photos, and can see the gallery only when `gallery_public_to_guests` is on. Its `ver` is `tableSessionVersion(token)`, so regenerating the table token revokes old table cookies (checked in `getPhotoViewer()`, `src/lib/photos/viewer.ts`).
 - **Admins.** Better Auth (`src/lib/auth/server.ts`): email + password, sign-up disabled, argon2id via `src/lib/auth/password.ts`, built-in rate limiting for sign-in, cookie prefix `wesele-admin`. Its tables are `admin_users`, `admin_sessions`, `admin_accounts` (password in `admin_accounts.password` with `provider_id='credential'`) and `admin_verifications`. Accounts are created only by `scripts/create-admin.ts`.
 
 Invitation tokens (`src/lib/tokens.ts`) are 128-bit base64url strings, 22 chars. Shape-check with `isWellFormedToken` before any DB lookup, and rate-limit lookups (`src/lib/rate-limit.ts`, in-memory because there is a single instance).

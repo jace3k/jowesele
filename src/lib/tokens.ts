@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 /**
  * Invitation tokens are bearer secrets printed as QR codes.
@@ -55,6 +55,14 @@ export function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a);
   const bb = Buffer.from(b);
   return ab.length === bb.length && timingSafeEqual(ab, bb);
+}
+
+/**
+ * Session version of a table-QR cookie, derived from the current table token:
+ * regenerating the token changes it, which revokes every old table cookie.
+ */
+export function tableSessionVersion(tableToken: string): number {
+  return createHash("sha256").update(tableToken).digest().readUInt32BE(0);
 }
 
 /** Short, human-friendly id fragment for file names (`anna-i-piotr-3f9a1c.svg`). */

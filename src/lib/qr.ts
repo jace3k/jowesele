@@ -6,6 +6,11 @@ export function invitationUrl(token: string): string {
   return `https://${env.DOMAIN}/g/${token}`;
 }
 
+/** The URL encoded in the shared table QR (wedding-day photo upload). */
+export function tableQrUrl(tableToken: string): string {
+  return `https://${env.DOMAIN}/w/${tableToken}`;
+}
+
 const base = { errorCorrectionLevel: "Q", margin: 4 } as const;
 
 export function qrSvg(text: string): Promise<string> {
