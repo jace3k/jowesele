@@ -29,9 +29,10 @@ export const ADMIN_PAGE_SIZE = 50;
 
 const e = guestbookEntries;
 
-const heartCount = sql<number>`(select count(*) from ${guestbookHearts} where ${guestbookHearts.entryId} = ${e.id})`.mapWith(
-  Number,
-);
+const heartCount =
+  sql<number>`(select count(*) from ${guestbookHearts} where ${guestbookHearts.entryId} = ${e.id})`.mapWith(
+    Number,
+  );
 
 /** Not a time capsule, or one whose day has come. */
 function openNow(today: string): SQL {
