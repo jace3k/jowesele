@@ -46,6 +46,9 @@ export const settingsSchema = z.object({
   siteReady: z.boolean(),
   photoUploadEnabled: z.boolean(),
   guestbookEnabled: z.boolean(),
+  guestbookModeration: z.boolean(),
+  guestbookPublic: z.boolean(),
+  guestbookTableWriting: z.boolean(),
   galleryPublicToGuests: z.boolean(),
   seatingVisible: z.boolean(),
 });

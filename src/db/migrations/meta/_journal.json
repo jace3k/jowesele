@@ -78,6 +78,20 @@
       "when": 1796679418829,
       "tag": "0010_drop_faq_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796684587665,
+      "tag": "0011_guestbook",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796684594717,
+      "tag": "0012_guestbook_drop_approved",
+      "breakpoints": true
     }
   ]
 }
