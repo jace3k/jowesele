@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useId,
@@ -106,7 +107,7 @@ function toPayload(values: FormValues, withIds = true) {
 const signature = (values: FormValues) =>
   JSON.stringify(toPayload(values, false));
 
-function Field({
+export function Field({
   id,
   label,
   hint,
@@ -150,7 +151,7 @@ function Field({
   );
 }
 
-function Section({
+export function Section({
   title,
   hint,
   children,
@@ -513,7 +514,15 @@ export function InvitationForm({
         <fieldset className="grid gap-2">
           <legend className="sr-only">{f.events}</legend>
           {events.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{f.noEvents}</p>
+            <p className="text-sm text-muted-foreground">
+              {f.noEvents}{" "}
+              <Link
+                href="/admin/wydarzenia/nowe"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                {pl.admin.events.add}
+              </Link>
+            </p>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {events.map((ev) => {

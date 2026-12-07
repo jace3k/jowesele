@@ -404,6 +404,114 @@ export const pl = {
       overlapError: "Stoły nie mogą na siebie nachodzić.",
       saveError: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
     },
+    events: {
+      description:
+        "Ceremonia, przyjęcie, poprawiny… Każde zaproszenie widzi tylko wydarzenia, na które jest zaproszone.",
+      add: "Dodaj wydarzenie",
+      newTitle: "Nowe wydarzenie",
+      editTitle: "Edycja wydarzenia",
+      backToList: "Wszystkie wydarzenia",
+      emptyTitle: "Brak wydarzeń",
+      emptyBody:
+        "Dodaj ceremonię, przyjęcie i inne części uroczystości, a potem zaproś na nie gości.",
+      until: (time: string) => `do ${time}`,
+      invitedOf: (n: number, total: number) =>
+        `${n} z ${total} ${plural(total, ["zaproszenia", "zaproszeń", "zaproszeń"])}`,
+      guestsInvited: (n: number) =>
+        `${n} ${plural(n, ["gość", "gości", "gości"])}`,
+      showInvitations: "Zaproszenia",
+      stats: {
+        invited: "Zaproszeni goście",
+        invitedHint: (inv: number, children: number) =>
+          `${inv} ${plural(inv, ["zaproszenie", "zaproszenia", "zaproszeń"])}` +
+          (children > 0
+            ? `, w tym ${children} ${plural(children, ["dziecko", "dzieci", "dzieci"])}`
+            : ""),
+        attending: "Będzie",
+        attendingHint: (children: number) =>
+          children > 0
+            ? `w tym ${children} ${plural(children, ["dziecko", "dzieci", "dzieci"])}`
+            : "",
+        declined: "Nie będzie",
+        pending: "Bez odpowiedzi",
+      },
+      tabs: {
+        label: "Sekcje wydarzenia",
+        details: "Wydarzenie",
+        guests: "Goście",
+      },
+      form: {
+        details: "Wydarzenie",
+        detailsHint: "Nazwa i czas, tak jak zobaczą je goście.",
+        name: "Nazwa",
+        nameHint: "Np. Ceremonia ślubna, Przyjęcie weselne, Poprawiny.",
+        startsAt: "Początek",
+        endsAt: "Koniec (opcjonalnie)",
+        timeHint: "Czas polski.",
+        place: "Miejsce",
+        placeHint: "Goście dostaną z tego link do nawigacji.",
+        venueName: "Nazwa miejsca",
+        address: "Adres",
+        mapUrl: "Link do mapy (opcjonalnie)",
+        mapUrlHint:
+          "Np. z Google Maps (Udostępnij → Kopiuj link). Bez linku nawigacja szuka po nazwie i adresie.",
+        lat: "Szerokość geograficzna",
+        lng: "Długość geograficzna",
+        coordsHint: "Opcjonalnie, np. 52.2464 i 21.0145.",
+        description: "Opis dla gości (opcjonalnie)",
+        descriptionHint: "Np. dojazd, parking, dress code tej części.",
+        inviteAll: "Zaproś wszystkie istniejące zaproszenia",
+        inviteAllHint: (n: number) =>
+          n === 0
+            ? "Nie ma jeszcze żadnych zaproszeń."
+            : `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}. Później możesz to zmienić w zakładce Goście.`,
+        create: "Dodaj wydarzenie",
+        saving: "Zapisywanie…",
+        invalid: "Popraw zaznaczone pola.",
+        notFound: "To wydarzenie zostało usunięte.",
+      },
+      guests: {
+        title: "Kto jest zaproszony",
+        hint: "Zaznacz zaproszenia, które obejmują to wydarzenie. Odznaczenie usuwa odpowiedzi gości na nie.",
+        search: "Szukaj zaproszenia lub gościa",
+        filterLabel: "Pokaż",
+        filters: {
+          all: "Wszystkie",
+          invited: "Zaproszone",
+          notInvited: "Niezaproszone",
+        },
+        inviteAll: "Zaproś wszystkie",
+        removeAll: "Odznacz wszystkie",
+        results: (n: number, total: number) =>
+          n === total ? `${total} zaproszeń` : `${n} z ${total} zaproszeń`,
+        noInvitations: "Nie ma jeszcze żadnych zaproszeń.",
+        noResults: "Żadne zaproszenie nie pasuje do wyszukiwania.",
+        toggle: (name: string) => `Zaproszone: ${name}`,
+        status: {
+          attending: "będzie",
+          declined: "nie będzie",
+          pending: "bez odpowiedzi",
+        },
+        child: "dziecko",
+        plusOne: "osoba towarzysząca",
+        notInvited: "Niezaproszone",
+        saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
+        removeTitle: "Usunąć odpowiedzi?",
+        removeBody: (names: string) =>
+          `Goście z: ${names} już odpowiedzieli na to wydarzenie. Odznaczenie usunie te odpowiedzi.`,
+        removeConfirm: "Odznacz i usuń odpowiedzi",
+      },
+      delete: "Usuń wydarzenie",
+      deleteTitle: "Usunąć wydarzenie?",
+      deleteBody: (name: string, invitations: number, answers: number) =>
+        `„${name}” zniknie z ${invitations} ${plural(invitations, ["zaproszenia", "zaproszeń", "zaproszeń"])}` +
+        (answers > 0
+          ? ` i usuniemy ${answers} ${plural(answers, ["odpowiedź", "odpowiedzi", "odpowiedzi"])} gości`
+          : "") +
+        ", razem z jego planem dnia. Tego nie można cofnąć.",
+      deleteConfirm: "Usuń",
+      actionFailed: "Nie udało się. Spróbuj ponownie.",
+    },
     invitations: {
       add: "Dodaj zaproszenie",
       newTitle: "Nowe zaproszenie",
@@ -538,7 +646,7 @@ export const pl = {
         allowPlusOneHint: "Gość może sam dopisać osobę towarzyszącą.",
         events: "Wydarzenia",
         eventsHint: "Na które wydarzenia jest to zaproszenie.",
-        noEvents: "Najpierw dodaj wydarzenia w sekcji Wydarzenia.",
+        noEvents: "Nie ma jeszcze żadnych wydarzeń.",
         notes: "Notatki pary młodej",
         notesHint: "Widoczne tylko w panelu.",
         prefs: "Preferencje gości",
