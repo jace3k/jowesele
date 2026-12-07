@@ -79,14 +79,12 @@ export async function saveScheduleItem(
       itemId = created.id;
     }
     if (crew.length > 0) {
-      await tx
-        .insert(scheduleItemCrew)
-        .values(
-          crew.map((crewMemberId) => ({
-            scheduleItemId: itemId,
-            crewMemberId,
-          })),
-        );
+      await tx.insert(scheduleItemCrew).values(
+        crew.map((crewMemberId) => ({
+          scheduleItemId: itemId,
+          crewMemberId,
+        })),
+      );
     }
     return "ok" as const;
   });

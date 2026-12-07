@@ -740,6 +740,136 @@ export const pl = {
         householdNotes: "Uwagi dla pary młodej",
       },
     },
+    plan: {
+      description:
+        "Przebieg dnia minuta po minucie. Goście widzą tylko punkty oznaczone jako widoczne, a ekipa – cały dzień z notatkami do swoich punktów.",
+      tabsLabel: "Wydarzenia i ekipa",
+      crewTab: "Ekipa",
+      noEventsTitle: "Najpierw dodaj wydarzenie",
+      noEventsBody:
+        "Plan dnia układa się w ramach wydarzeń: ceremonii, przyjęcia, poprawin.",
+      noEventsAction: "Dodaj wydarzenie",
+      emptyTitle: "Brak punktów",
+      emptyBody: "Dodaj pierwszy punkt planu, np. powitanie gości.",
+      add: "Dodaj punkt",
+      steps: (n: number) => `${n} ${plural(n, ["punkt", "punkty", "punktów"])}`,
+      visible: "Widoczne dla gości",
+      hidden: "Tylko dla was i ekipy",
+      hasNote: "Ma prywatną notatkę",
+      actions: "Akcje punktu",
+      edit: "Edytuj",
+      shift: "Przesuń ten i kolejne…",
+      delete: "Usuń",
+      deleteTitle: "Usunąć punkt?",
+      deleteBody: (title: string) =>
+        `Punkt „${title}” zniknie z planu gości i ekipy. Tego nie można cofnąć.`,
+      deleteConfirm: "Usuń punkt",
+      actionFailed: "Nie udało się. Spróbuj ponownie.",
+      form: {
+        addTitle: "Nowy punkt",
+        editTitle: "Edycja punktu",
+        startsAt: "Początek",
+        startsAtHint: "Po północy wybierz następny dzień.",
+        title: "Nazwa",
+        titleHint: "Np. Pierwszy taniec",
+        location: "Miejsce",
+        locationHint: "Krótko, np. Sala B, przed kościołem",
+        description: "Opis dla gości i ekipy",
+        privateNote: "Prywatna notatka",
+        privateNoteHint:
+          "Widzicie ją wy i przypisane osoby z ekipy. Goście nigdy.",
+        visible: "Widoczne dla gości",
+        visibleHint: "Wyłącz dla punktów organizacyjnych, np. rozliczeń.",
+        crew: "Kto odpowiada",
+        crewHint: "Te osoby zobaczą punkt wyróżniony i z notatką.",
+        noCrew: "Dodaj osoby w zakładce Ekipa.",
+        save: "Zapisz",
+        saving: "Zapisywanie…",
+        invalid: "Popraw zaznaczone pola.",
+        notFound: "Ten punkt lub wydarzenie już nie istnieje.",
+      },
+      shiftDialog: {
+        title: "Przesuń punkty",
+        body: (title: string, n: number) =>
+          `„${title}” i ${n === 0 ? "żaden kolejny punkt" : `${n} ${plural(n, ["kolejny punkt", "kolejne punkty", "kolejnych punktów"])}`} tego wydarzenia.`,
+        minutes: "O ile minut",
+        minutesHint: "Ujemna liczba przesuwa wcześniej, np. -15.",
+        later: (n: number) => `+${n} min`,
+        confirm: "Przesuń",
+        moved: (n: number) =>
+          `Przesunięto ${n} ${plural(n, ["punkt", "punkty", "punktów"])}.`,
+      },
+    },
+    crew: {
+      description:
+        "Każda osoba dostaje własny link do planu dnia. Link działa bez logowania – wysyłajcie go tylko tej osobie.",
+      emptyTitle: "Brak osób w ekipie",
+      emptyBody: "Dodaj DJ-a, fotografa, wodzireja, świadków…",
+      add: "Dodaj osobę",
+      steps: (n: number) =>
+        n === 0
+          ? "brak punktów"
+          : `${n} ${plural(n, ["punkt", "punkty", "punktów"])}`,
+      contactBadge: "Kontakt dla ekipy",
+      copyLink: "Kopiuj link",
+      newLink: "Nowy link",
+      newLinkTitle: "Wygenerować nowy link?",
+      newLinkBody: (name: string) =>
+        `Dotychczasowy link ${name} przestanie działać od razu. Trzeba będzie wysłać nowy.`,
+      newLinkConfirm: "Wygeneruj nowy link",
+      newLinkDone: "Nowy link gotowy – skopiuj go i wyślij.",
+      edit: "Edytuj",
+      actions: "Akcje osoby",
+      delete: "Usuń",
+      deleteTitle: "Usunąć osobę z ekipy?",
+      deleteBody: (name: string) =>
+        `${name} zniknie z przypisanych punktów, a link przestanie działać.`,
+      deleteConfirm: "Usuń osobę",
+      form: {
+        addTitle: "Nowa osoba w ekipie",
+        editTitle: "Edycja osoby",
+        name: "Imię",
+        role: "Rola",
+        roleHint: "Np. DJ, Fotograf, Wodzirej, Świadek",
+        phone: "Telefon",
+        email: "E-mail",
+        adminNote: "Notatka dla was",
+        adminNoteHint:
+          "Np. zaliczka, godziny pracy. Nie widzi jej nikt z ekipy.",
+        showAsContact: "Kontakt dla całej ekipy",
+        showAsContactHint:
+          "Numer pojawi się na planie każdej osoby, np. dla wodzireja.",
+        save: "Zapisz",
+        saving: "Zapisywanie…",
+        invalid: "Popraw zaznaczone pola.",
+        notFound: "Ta osoba już nie istnieje.",
+      },
+    },
+  },
+
+  planPage: {
+    empty: "Plan dnia pojawi się tutaj wkrótce.",
+    noSession:
+      "Otwórz plan z linku na zaproszeniu, aby zobaczyć przebieg dnia.",
+  },
+
+  crewPage: {
+    title: "Plan dnia",
+    metaTitle: "Plan dnia – ekipa",
+    hello: (name: string, role: string) => `${name} · ${role}`,
+    intro:
+      "Wasze punkty są wyróżnione. Godziny mogą się przesunąć – w razie wątpliwości dzwoń.",
+    yours: "Twój punkt",
+    with: "Razem z",
+    note: "Notatka",
+    contacts: "Kontakt",
+    call: (name: string) => `Zadzwoń: ${name}`,
+    empty: "Nie masz jeszcze przypisanych punktów.",
+    invalidTitle: "Link nieaktualny",
+    invalidBody:
+      "Ten link do planu dnia już nie działa. Poproś parę młodą o nowy.",
+    limitedTitle: "Spróbuj za chwilę",
+    limitedBody: "Zbyt wiele prób otwarcia linku. Spróbuj ponownie później.",
   },
 
   common: {
