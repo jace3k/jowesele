@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A private wedding guest web app (~50–300 guests) running on a single Ubuntu VPS in Docker Compose. Each household gets a printed invitation with a unique QR code → `/g/[token]` → signed cookie → personalized app, with no login. Two admin accounts (the couple) manage everything under `/admin`.
 
-The guest and admin features are built. The few remaining gaps (PWA icons…) are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
+The guest and admin features are built. The few remaining gaps (PWA install hint…) are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
 
 ## Workflow rules
 
@@ -36,6 +36,7 @@ pnpm db:migrate            # apply committed SQL migrations
 pnpm db:seed               # DESTRUCTIVE: truncate + Polish sample data, prints guest links
 pnpm admin:create          # create/reset an admin (flags: --email --name; env ADMIN_PASSWORD)
 pnpm admin:shot            # dev-only admin screenshots via playwright-core (see Workflow rules)
+pnpm icons:generate        # regenerate PWA icons + favicon (public/icons, src/app/favicon.ico)
 pnpm data:purge            # RODO purge after the wedding: dry run; --apply [--force] [--originals] [--crew]
 pnpm dev                   # Next.js dev server on :3000
 pnpm worker                # pg-boss worker (photo processing, notifications)
