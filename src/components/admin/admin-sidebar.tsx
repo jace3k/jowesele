@@ -201,7 +201,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="gap-0.5">
                   {group.items.map(({ href, label, icon: Icon }) => {
                     const active = isActiveHref(pathname, href);
                     return (
