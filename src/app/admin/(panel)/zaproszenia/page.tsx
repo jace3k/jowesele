@@ -1,4 +1,11 @@
-import { Baby, Plus, SearchX, UserPlus, Users } from "lucide-react";
+import {
+  Baby,
+  FileSpreadsheet,
+  Plus,
+  SearchX,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { adminButton } from "@/components/admin/controls";
 import { AdminPage } from "@/components/admin/admin-page";
@@ -164,9 +171,17 @@ export default async function Page({
     <AdminPage
       title={pl.admin.nav.invitations}
       actions={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {all.length > 0 && (
-            <InvitationsPdfMenu search={listSearch} count={rows.length} />
+            <>
+              <Button asChild variant="outline" className={adminButton}>
+                <a href="/admin/zaproszenia/eksport.csv" download>
+                  <FileSpreadsheet aria-hidden />
+                  {t.export}
+                </a>
+              </Button>
+              <InvitationsPdfMenu search={listSearch} count={rows.length} />
+            </>
           )}
           {addButton}
         </div>

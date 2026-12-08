@@ -1,19 +1,10 @@
 import { pl } from "@/content/pl";
 import { requireAdmin } from "@/lib/auth/session";
+import { type CsvValue, csvResponse } from "@/lib/csv";
 import { formatDateTime, warsawIsoDay } from "@/lib/dates";
 import { getMoments, getSongsForExport } from "@/lib/music/queries";
 
 const t = pl.admin.music;
-
-/**
- * Semicolon-separated (what Polish Excel expects), quoted, and with
- * spreadsheet formula prefixes neutralised (CSV injection).
- */
-function cell(value: string | number | null): string {
-  let s = value === null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
-}
 
 /**
  * GET /admin/muzyka/eksport.csv — for the DJ: key moments first, then every
@@ -27,7 +18,7 @@ export async function GET() {
   ]);
   const c = t.csv;
 
-  const lines: (string | number | null)[][] = [
+  const lines: CsvValue[][] = [
     [
       c.kind,
       c.moment,
@@ -74,13 +65,5 @@ export async function GET() {
       formatDateTime(s.createdAt),
     ]),
   ];
-  const body = `﻿${lines.map((l) => l.map(cell).join(";")).join("\r\n")}\r\n`;
-
-  return new Response(body, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="muzyka-dla-dj-${warsawIsoDay(new Date())}.csv"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return csvResponse(`muzyka-dla-dj-${warsawIsoDay(new Date())}.csv`, lines);
 }
