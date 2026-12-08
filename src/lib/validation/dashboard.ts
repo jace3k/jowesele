@@ -7,6 +7,18 @@ const t = pl.admin.dashboard.tasks;
 export const noteHandledSchema = z.object({
   invitationId: z.uuid(),
   handled: z.boolean(),
+  /**
+   * The note's `notes_updated_at` the admin saw (ISO, null = no date). The
+   * update applies only if it is unchanged, so a note the guest edited after
+   * the page loaded is never marked handled unread.
+   */
+  seenUpdatedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
+/** Tick a task off or put it back. */
+export const taskDoneSchema = z.object({
+  id: z.uuid(),
+  done: z.boolean(),
 });
 
 /** The couple's own task, as entered in the dashboard form. */

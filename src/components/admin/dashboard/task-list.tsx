@@ -64,7 +64,9 @@ function TaskRow({ task, admins }: { task: AdminTask; admins: Admins }) {
           aria-label={
             done ? `${t.undo}: ${task.title}` : t.markDone(task.title)
           }
-          onCheckedChange={(v) => run(() => setTaskDone(task.id, v === true))}
+          onCheckedChange={(v) =>
+            run(() => setTaskDone({ id: task.id, done: v === true }))
+          }
         />
         <span className="min-w-0">
           <span

@@ -1354,6 +1354,7 @@ export const pl = {
         handled: (n: number) => `Załatwione (${n})`,
         empty: "Brak pytań od gości.",
         failed: "Nie udało się. Spróbuj ponownie.",
+        changed: "Goście właśnie zmienili tę notatkę. Pokazujemy nową wersję.",
       },
       hotel: {
         title: "Noclegi",

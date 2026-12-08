@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   adminUsers,
@@ -18,6 +18,7 @@ import {
   type Diet,
 } from "@/lib/admin/invitations";
 import { daysUntil, warsawIsoDay } from "@/lib/dates";
+import { openNow } from "@/lib/guestbook/queries";
 
 export type GeneratedTodoKey =
   | "awaiting"
@@ -186,7 +187,11 @@ export async function getDashboard(
     db
       .select({ n: count() })
       .from(guestbookEntries)
-      .where(eq(guestbookEntries.status, "pending")),
+      // Sealed time capsules wait in "pending" until their day; the
+      // guestbook page doesn't list them, so neither does this count.
+      .where(
+        and(eq(guestbookEntries.status, "pending"), openNow(warsawIsoDay(now))),
+      ),
     db
       .select({ n: count() })
       .from(songRequests)

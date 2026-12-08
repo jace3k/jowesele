@@ -41,7 +41,7 @@ export function AwaitingList({
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/admin/zaproszenia/${r.id}`}
-                  className="font-medium underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
                 >
                   {r.displayName}
                 </Link>

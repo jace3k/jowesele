@@ -13,7 +13,7 @@ function Note({ note }: { note: NoteRow }) {
       <p className="text-sm text-muted-foreground">
         <Link
           href={`/admin/zaproszenia/${note.invitationId}`}
-          className="font-medium text-foreground underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline"
         >
           {note.displayName}
         </Link>
@@ -22,7 +22,9 @@ function Note({ note }: { note: NoteRow }) {
       <p className="break-words whitespace-pre-wrap">{note.text}</p>
       <NoteHandledButton
         invitationId={note.invitationId}
+        displayName={note.displayName}
         handled={note.handledAt !== null}
+        seenUpdatedAt={note.writtenAt?.toISOString() ?? null}
       />
     </li>
   );

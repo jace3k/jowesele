@@ -35,7 +35,7 @@ const heartCount =
   );
 
 /** Not a time capsule, or one whose day has come. */
-function openNow(today: string): SQL {
+export function openNow(today: string): SQL {
   return or(isNull(e.sealedUntil), lte(e.sealedUntil, today))!;
 }
 function sealedNow(today: string): SQL {
