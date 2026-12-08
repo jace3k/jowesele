@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { pl } from "@/content/pl";
-import { guestLinks } from "./guest-links";
+import { type GuestHref, guestLinks } from "./guest-links";
 import "./site-menu.css";
 
 /** Id of the guest layout's <main>, made inert while the menu is open. */
@@ -16,7 +16,8 @@ const REVEAL_MS = 750;
 const SETTLE_MS = 1600;
 
 /** Floating menu button with a full-screen animated menu (no navbar). */
-export function SiteMenu() {
+export function SiteMenu({ visible }: { visible: readonly GuestHref[] }) {
+  const links = guestLinks.filter(([href]) => visible.includes(href));
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -104,7 +105,7 @@ export function SiteMenu() {
       >
         <nav className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-8 py-24">
           <ul className="grid gap-x-12 gap-y-1 sm:grid-cols-2">
-            {guestLinks.map(([href, label], i) => {
+            {links.map(([href, label], i) => {
               const current =
                 href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
@@ -127,7 +128,7 @@ export function SiteMenu() {
           </ul>
           <p
             className="sm-item mt-10 border-t border-dwor-cream/15 pt-6"
-            style={{ "--i": guestLinks.length } as CSSProperties}
+            style={{ "--i": links.length } as CSSProperties}
           >
             <Link
               href="/prywatnosc"
