@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { songKey } from "@/lib/music/normalize";
 import { generateInvitationCode, generateToken } from "@/lib/tokens";
 import { env } from "@/lib/env";
 import { db, pgClient } from "./index";
@@ -11,9 +12,12 @@ import {
   guests,
   invitationEvents,
   invitations,
+  musicMoments,
   scheduleItemCrew,
   scheduleItems,
   settings,
+  songRequests,
+  songVotes,
 } from "./schema";
 
 /**
@@ -36,7 +40,7 @@ const nextDay = (day: string) => {
 async function main() {
   await db.execute(sql`
     TRUNCATE invitations, events, accommodations,
-             photos, guestbook_entries, song_requests, tables, notification_log, settings,
+             photos, guestbook_entries, song_requests, music_moments, tables, notification_log, settings,
              crew_members
     RESTART IDENTITY CASCADE`);
 
@@ -349,6 +353,7 @@ async function main() {
   ]);
 
   await seedGuestbook(seededInvitations);
+  await seedMusic(seededInvitations);
 
   console.info("Seed complete.");
 }
@@ -424,6 +429,109 @@ async function seedGuestbook(invs: { id: string; displayName: string }[]) {
       { entryId: second.id, invitationId: a.id },
     ]);
   }
+}
+
+/** Music: key moments (one surprise), guest requests with votes, a duplicate pair, must-play and do-not-play. */
+async function seedMusic(invs: { id: string; displayName: string }[]) {
+  const [a, b, c, d, e] = invs;
+  if (!a || !b || !c || !d || !e) return;
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+
+  await db.insert(musicMoments).values([
+    {
+      position: 0,
+      label: "Wejście pary młodej",
+      title: "Can't Help Falling in Love",
+      artist: "Elvis Presley",
+      linkPlatform: "spotify" as const,
+      linkId: "44AyOl4qVkzS48vBsbNXaC",
+    },
+    {
+      position: 1,
+      label: "Pierwszy taniec",
+      title: "Perfect",
+      artist: "Ed Sheeran",
+      note: "Wersja z orkiestrą, od początku",
+      surprise: true,
+    },
+    {
+      position: 2,
+      label: "Krojenie tortu",
+      title: "Sugar",
+      artist: "Maroon 5",
+    },
+    { position: 3, label: "Ostatnia piosenka" },
+  ]);
+
+  const song = (
+    title: string,
+    artist: string | null,
+    extra: Partial<typeof songRequests.$inferInsert> = {},
+  ) => ({ title, artist, normalizedKey: songKey(title, artist), ...extra });
+
+  const rows = await db
+    .insert(songRequests)
+    .values([
+      song("Dancing Queen", "ABBA", {
+        invitationId: a.id,
+        linkPlatform: "spotify" as const,
+        linkId: "0GjEhVFGZW8afUYGChu3Rr",
+        dedication: "Dla Babci Zosi, która tańczy najlepiej!",
+        djStatus: "planned" as const,
+        createdAt: daysAgo(5),
+      }),
+      song("Dancing Queen (Remastered)", "Abba", {
+        invitationId: c.id,
+        createdAt: daysAgo(2),
+      }),
+      song("Przez twe oczy zielone", "Akcent", {
+        invitationId: b.id,
+        linkPlatform: "youtube" as const,
+        linkId: "DI0lYKcGvuA",
+        createdAt: daysAgo(4),
+      }),
+      song("Mr. Brightside", "The Killers", {
+        invitationId: d.id,
+        djStatus: "played" as const,
+        createdAt: daysAgo(3),
+      }),
+      song("Sweet Caroline", "Neil Diamond", {
+        invitationId: e.id,
+        dedication: "Dla wszystkich ze stołu przy oknie",
+        createdAt: daysAgo(1),
+      }),
+      song("Jolka, Jolka pamiętasz", "Budka Suflera", {
+        source: "table" as const,
+        requesterName: "Kasia ze stołu 4",
+        status: "pending" as const,
+        createdAt: daysAgo(0.1),
+      }),
+      song("September", "Earth, Wind & Fire", {
+        source: "admin" as const,
+        kind: "must_play" as const,
+        linkPlatform: "tidal" as const,
+        linkId: "1971434",
+      }),
+      song("Macarena", "Los del Río", {
+        invitationId: d.id,
+        kind: "do_not_play" as const,
+        createdAt: daysAgo(2),
+      }),
+    ])
+    .returning({ id: songRequests.id });
+  const [queen, queen2, akcent, brightside, caroline] = rows;
+  if (!queen || !queen2 || !akcent || !brightside || !caroline) return;
+  // Requesters vote for their own request; others add votes.
+  await db.insert(songVotes).values([
+    { requestId: queen.id, invitationId: a.id },
+    { requestId: queen.id, invitationId: b.id },
+    { requestId: queen.id, invitationId: e.id },
+    { requestId: queen2.id, invitationId: c.id },
+    { requestId: akcent.id, invitationId: b.id },
+    { requestId: akcent.id, invitationId: c.id },
+    { requestId: brightside.id, invitationId: d.id },
+    { requestId: caroline.id, invitationId: e.id },
+  ]);
 }
 
 main()

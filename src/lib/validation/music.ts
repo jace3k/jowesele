@@ -10,6 +10,8 @@ export const TITLE_MAX = 120;
 export const ARTIST_MAX = 120;
 export const NAME_MAX = 80;
 export const DEDICATION_MAX = 280;
+/** Admin notes may be longer (merged requests join their dedications). */
+export const DEDICATION_ADMIN_MAX = 1000;
 export const NOTE_MAX = 200;
 export const LABEL_MAX = 60;
 export const LINK_MAX = 500;
@@ -71,7 +73,7 @@ export const adminSongSchema = z.object({
   title,
   artist: optional(ARTIST_MAX),
   link: songLinkSchema,
-  dedication: optional(DEDICATION_MAX),
+  dedication: optional(DEDICATION_ADMIN_MAX),
   requesterName: optional(NAME_MAX),
 });
 export type AdminSongInput = z.input<typeof adminSongSchema>;
