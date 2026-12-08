@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A private wedding guest web app (~50–300 guests) running on a single Ubuntu VPS in Docker Compose. Each household gets a printed invitation with a unique QR code → `/g/[token]` → signed cookie → personalized app, with no login. Two admin accounts (the couple) manage everything under `/admin`.
 
-The repo is currently a **skeleton**: infrastructure, schema, auth and core libraries work; most feature pages are placeholders (`PagePlaceholder`) and route handlers return 501 with a `TODO(<area>)` comment describing the intended behavior. Find pending work with `grep -rn "TODO(" src scripts public`.
+The guest and admin features are built. The few remaining gaps (privacy page, data purge, PWA icons…) are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
 
 ## Workflow rules
 
@@ -96,6 +96,10 @@ Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served s
 ### Music
 
 `/muzyka` (guest) and `/admin/muzyka` (tabs: requests, `momenty`, `dj`). Access rules in `src/lib/music/access.ts` reuse the photo viewer; settings `music_enabled`, `music_moderation`, `music_public`, `music_request_limit` (per invitation) and `music_request_deadline`. `song_requests.kind` is `request | must_play | do_not_play` (guests can't add must-play), with moderation `status` and a separate `dj_status` (`new | planned | played | rejected`). Pasted streaming links are parsed server-side by `src/lib/music/links.ts` into `link_platform` + `link_id` (the URL is never stored or fetched; canonical links are rebuilt for display). `normalized_key` (`songKey()`) spots duplicates: a household re-requesting a song gets a vote instead, and admins merge duplicates (votes and requesters move to the most-voted row). Votes (`song_votes`) are one per household; requesters auto-vote their own request. The DJ list is printable at `/admin/muzyka/druk` and shared read-only at `/dj/[token]` (`settings.dj_share_token`, null = off, regenerate to revoke, `djLookup` rate limit).
+
+### Admin dashboard
+
+`/admin` is loaded by `getDashboard()` (`src/lib/admin/dashboard.ts`). It reuses `listInvitations()` / `invitationTotals()` for RSVP figures and `getAdminAccommodation()` for hotel figures, so its numbers always match `/admin/zaproszenia` and `/admin/noclegi`; don't re-derive them. Generated to-do items (`generatedTodos()`) are counts that vanish at zero. Household notes have `notes_updated_at` / `notes_handled_at`: `saveRsvp` sets the first and clears the second only when the note text changes, so plain autosaves don't reopen a handled note. The couple's own tasks live in `admin_tasks`, whose `due_on` is a calendar `date` (not `timestamptz`), compared with `daysUntil()`. Actions are in `src/app/admin/(panel)/actions.ts`.
 
 ### PWA
 
