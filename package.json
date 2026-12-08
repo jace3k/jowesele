@@ -21,7 +21,8 @@
     "worker": "node scripts/build-node.mjs --run src/worker/index.ts",
     "data:purge": "node scripts/build-node.mjs --run scripts/data-purge.ts",
     "email:preview": "email dev --dir src/emails --port 3001",
-    "admin:shot": "node scripts/admin-shot.mjs"
+    "admin:shot": "node scripts/admin-shot.mjs",
+    "icons:generate": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

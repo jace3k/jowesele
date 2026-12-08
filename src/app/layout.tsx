@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   description: pl.meta.description,
   applicationName: pl.meta.appName,
   robots: { index: false, follow: false },
+  // favicon.ico is picked up from src/app; both are made by pnpm icons:generate.
+  icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: {
     capable: true,
     title: pl.meta.appShortName,
