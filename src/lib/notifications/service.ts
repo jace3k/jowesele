@@ -35,6 +35,11 @@ export class NotificationService {
   }
 }
 
+/** The SMS text exactly as the service will send it (for previews). */
+export function smsTextAsSent(text: string): string {
+  return env.SMS_STRIP_DIACRITICS ? stripPolishDiacritics(text) : text;
+}
+
 let instance: NotificationService | undefined;
 
 export function getNotificationService(): NotificationService {

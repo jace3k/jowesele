@@ -29,7 +29,12 @@ export async function loadNotificationContext(guestId: string) {
       },
       with: {
         invitation: {
-          columns: { token: true, salutation: true, rsvpSubmittedAt: true },
+          columns: {
+            token: true,
+            displayName: true,
+            salutation: true,
+            rsvpSubmittedAt: true,
+          },
           with: {
             guests: {
               orderBy: (g, { asc }) => [asc(g.sortOrder), asc(g.createdAt)],
