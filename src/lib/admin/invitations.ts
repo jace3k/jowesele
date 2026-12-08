@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { accommodations, events, invitations } from "@/db/schema";
+import { accommodations, diet, events, invitations } from "@/db/schema";
 import { foldText } from "@/lib/text";
 
 export { foldText };
@@ -10,6 +10,18 @@ export { foldText };
 export type InvitationStatus =
   "notOpened" | "opened" | "attending" | "declined";
 export type GuestStatus = "pending" | "attending" | "declined";
+export type Diet = (typeof diet.enumValues)[number];
+
+/** One guest's answers and preferences (for the dashboard's caterer figures). */
+export type GuestDetail = {
+  name: string;
+  isChild: boolean;
+  diet: Diet;
+  allergies: string | null;
+  needsHighChair: boolean;
+  /** Answer per invited event id; an event without a row is unanswered. */
+  statusByEvent: Record<string, GuestStatus>;
+};
 
 export const statusFilters = [
   "all",
@@ -115,11 +127,23 @@ export async function listInvitations() {
           email: true,
           phoneE164: true,
         },
-        with: { rsvps: { columns: { status: true } } },
+        with: {
+          rsvps: { columns: { eventId: true, status: true } },
+          preferences: {
+            columns: { diet: true, allergies: true, needsHighChair: true },
+          },
+        },
       },
       events: { columns: { eventId: true } },
       accommodation: { columns: { name: true } },
-      logistics: { columns: { needsAccommodation: true } },
+      logistics: {
+        columns: {
+          needsAccommodation: true,
+          notes: true,
+          notesUpdatedAt: true,
+          notesHandledAt: true,
+        },
+      },
     },
   });
 
@@ -160,6 +184,22 @@ export async function listInvitations() {
       pending: inv.guests.length - attending - declined,
       status,
       eventIds: inv.events.map((e) => e.eventId),
+      phone: inv.guests.find((g) => g.phoneE164)?.phoneE164 ?? null,
+      householdNote: inv.logistics?.notes?.trim() || null,
+      notesUpdatedAt: inv.logistics?.notesUpdatedAt ?? null,
+      notesHandledAt: inv.logistics?.notesHandledAt ?? null,
+      guestDetails: inv.guests.map(
+        (g, i): GuestDetail => ({
+          name: guestNames[i]!,
+          isChild: g.isChild,
+          diet: g.preferences?.diet ?? "standard",
+          allergies: g.preferences?.allergies?.trim() || null,
+          needsHighChair: g.preferences?.needsHighChair ?? false,
+          statusByEvent: Object.fromEntries(
+            g.rsvps.map((r) => [r.eventId, r.status]),
+          ),
+        }),
+      ),
       searchText: foldText(
         [
           inv.displayName,
