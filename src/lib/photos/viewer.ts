@@ -60,13 +60,18 @@ export type PhotoSettings = {
 /**
  * Every thumbnail request needs these, so they are cached in-process for a
  * few seconds (one app instance). Saving settings invalidates immediately.
+ * The cache sits on globalThis because the production build loads this module
+ * separately for Server Actions and for route handlers.
  */
 const SETTINGS_TTL_MS = 5000;
-let settingsCache: { at: number; value: Promise<PhotoSettings> } | null = null;
+const shared = globalThis as typeof globalThis & {
+  photoSettingsCache?: { at: number; value: Promise<PhotoSettings> };
+};
 
 export function getPhotoSettings(): Promise<PhotoSettings> {
   const now = Date.now();
-  if (!settingsCache || now - settingsCache.at > SETTINGS_TTL_MS) {
+  let cached = shared.photoSettingsCache;
+  if (!cached || now - cached.at > SETTINGS_TTL_MS) {
     const value = db.query.settings
       .findFirst({
         columns: {
@@ -82,15 +87,16 @@ export function getPhotoSettings(): Promise<PhotoSettings> {
         tableQrToken: row?.tableQrToken ?? null,
       }));
     // A failed query must not stick in the cache.
-    value.catch(() => (settingsCache = null));
-    settingsCache = { at: now, value };
+    value.catch(() => (shared.photoSettingsCache = undefined));
+    cached = { at: now, value };
+    shared.photoSettingsCache = cached;
   }
-  return settingsCache.value;
+  return cached.value;
 }
 
 /** Call after changing photo toggles or the table token. */
 export function invalidatePhotoSettings(): void {
-  settingsCache = null;
+  shared.photoSettingsCache = undefined;
 }
 
 /**
