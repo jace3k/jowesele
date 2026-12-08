@@ -93,9 +93,13 @@ Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served s
 
 `/ksiega-gosci` (guest) and `/admin/ksiega-gosci`. Access rules in `src/lib/guestbook/access.ts` reuse the photo viewer (admin / invitation / table). Entries are `pending | approved | hidden`; settings `guestbook_moderation`, `guestbook_public` and `guestbook_table_writing` decide what goes live and who sees it. Signatures are SVG path data validated by a strict regex (`signatureSchema`), never files. Time capsules (`sealed_until`) are hidden from guests and stay sealed for admins until the first anniversary. `src/lib/guestbook/moderation.ts` only flags entries (forces pending). The keepsake print page and the live wall sit in the shell-less `src/app/admin/(bare)` group.
 
+### Music
+
+`/muzyka` (guest) and `/admin/muzyka` (tabs: requests, `momenty`, `dj`). Access rules in `src/lib/music/access.ts` reuse the photo viewer; settings `music_enabled`, `music_moderation`, `music_public`, `music_request_limit` (per invitation) and `music_request_deadline`. `song_requests.kind` is `request | must_play | do_not_play` (guests can't add must-play), with moderation `status` and a separate `dj_status` (`new | planned | played | rejected`). Pasted streaming links are parsed server-side by `src/lib/music/links.ts` into `link_platform` + `link_id` (the URL is never stored or fetched; canonical links are rebuilt for display). `normalized_key` (`songKey()`) spots duplicates: a household re-requesting a song gets a vote instead, and admins merge duplicates (votes and requesters move to the most-voted row). Votes (`song_votes`) are one per household; requesters auto-vote their own request. The DJ list is printable at `/admin/muzyka/druk` and shared read-only at `/dj/[token]` (`settings.dj_share_token`, null = off, regenerate to revoke, `djLookup` rate limit).
+
 ### PWA
 
-`src/app/manifest.ts` and the hand-written `public/sw.js`: network-first for pages with a `/offline` fallback, cache-first for `/_next/static`, icons and thumbnails. It never caches `/admin`, `/api`, `/g`, `/w` or non-GET requests. Bump `VERSION` in `sw.js` when its caching logic changes. It is registered only in production.
+`src/app/manifest.ts` and the hand-written `public/sw.js`: network-first for pages with a `/offline` fallback, cache-first for `/_next/static`, icons and thumbnails. It never caches `/admin`, `/api`, `/g`, `/w`, `/ekipa`, `/dj` or non-GET requests. Bump `VERSION` in `sw.js` when its caching logic changes. It is registered only in production.
 
 ### Deployment
 

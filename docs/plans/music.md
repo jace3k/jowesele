@@ -4,17 +4,24 @@ Branch: `worktree-agent-ae20097af4bb49084`. Owner: autonomous run (2026-12-08).
 
 ## Status
 
-- [ ] 1. Schema: song request kind/status/DJ status/link/dedication/requester, votes, key moments, music settings + migrations
-- [ ] 2. Shared lib: link parser (Spotify/YouTube/Tidal/Apple Music → platform + id), validation, access rules, queries
-- [ ] 3. Settings: music toggles (`under`), request limit, request deadline; DJ share token
-- [ ] 4. Guest page `/muzyka`: key moments, request form, own requests, public list with votes
-- [ ] 5. Guest Server Actions (zod, rate limit, limit/deadline, ownership checks, dedupe into a vote)
-- [ ] 6. Admin `/admin/muzyka`: stats, filters, search, sort, moderation (bulk), DJ status, merge duplicates, manual add
-- [ ] 7. Admin key moments `/admin/muzyka/momenty` (add/edit/delete/reorder, surprise toggle)
-- [ ] 8. CSV export for the DJ
-- [ ] 9. Printable DJ list `/admin/muzyka/druk` ((bare) group)
-- [ ] 10. Read-only DJ share link `/dj/[token]` + admin card to create/regenerate/turn off
-- [ ] 11. Seed, CLAUDE.md section, lint + typecheck, screenshots, curl smoke tests
+- [x] 1. Schema: song request kind/status/DJ status/link/dedication/requester, votes, key moments, music settings + migrations
+- [x] 2. Shared lib: link parser (Spotify/YouTube/Tidal/Apple Music → platform + id), validation, access rules, queries
+- [x] 3. Settings: music toggles (`under`), request limit, request deadline; DJ share token
+- [x] 4. Guest page `/muzyka`: key moments, request form, own requests, public list with votes
+- [x] 5. Guest Server Actions (zod, rate limit, limit/deadline, ownership checks, dedupe into a vote)
+- [x] 6. Admin `/admin/muzyka`: stats, filters, search, sort, moderation (bulk), DJ status, merge duplicates, manual add
+- [x] 7. Admin key moments `/admin/muzyka/momenty` (add/edit/delete/reorder, surprise toggle)
+- [x] 8. CSV export for the DJ
+- [x] 9. Printable DJ list `/admin/muzyka/druk` ((bare) group)
+- [x] 10. Read-only DJ share link `/dj/[token]` + admin card to create/regenerate/turn off
+- [x] 11. Seed, CLAUDE.md section, lint + typecheck, screenshots, curl smoke tests
+
+Done notes:
+
+- Migrations: `0013_music` (add-only, backfills `normalized_key` for older rows) and `0014_music_drop_url` (drops the old free-text `url`; any value in it is lost, there was no data). Two steps because drizzle-kit asks interactively about rename vs drop.
+- Guest Server Actions were exercised over HTTP with real invitation and table-QR cookies (invalid link, Apple Music link, dedupe into a vote, do-not-play, per-invitation limit, deadline, voting on own/others, deleting others'/own, no session). Admin actions likewise with an admin session (merge duplicates, bad link, add + reorder a moment, DJ link create / regenerate / disable, guest cookie rejected). No browser driver on guest pages (CLAUDE.md); the client-side interactions (optimistic votes, sort switch, dialogs) were reviewed but not clicked through.
+- Admin pages were screenshotted (light/dark, 1440 and 390 wide).
+- Guest list hides do-not-play wishes, the couple's must-play list, pending/hidden requests and DJ-rejected songs; the DJ sheet shows only approved rows.
 
 ## What the market offers (and what we take)
 

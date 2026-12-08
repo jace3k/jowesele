@@ -374,7 +374,7 @@ export const pl = {
     lead: "Pomóżcie nam ułożyć playlistę! Zaproponujcie piosenkę, przy której ruszycie na parkiet, i głosujcie na propozycje innych gości.",
     disabled: "Propozycje muzyczne są teraz zamknięte. Zajrzyj tu później!",
     deadlinePassed: (date: string) =>
-      `Propozycje przyjmowaliśmy do ${date}. Dziękujemy! Na liście nadal możesz głosować.`,
+      `Propozycje przyjmowaliśmy do ${date}. Dziękujemy za wszystkie!`,
     deadlineInfo: (date: string) => `Propozycje przyjmujemy do ${date}.`,
     limitInfo: (left: number) =>
       `Możesz dodać jeszcze ${left} ${plural(left, ["propozycję", "propozycje", "propozycji"])}.`,
