@@ -10,7 +10,7 @@ import { hashPassword } from "@/lib/auth/password";
  * Create or reset an admin account (no public sign-up exists).
  *   pnpm admin:create                                  (interactive)
  *   pnpm admin:create --email a@b.pl --name Ola        (password asked interactively)
- * Production: docker compose run --rm app node dist/create-admin.mjs
+ * Production: docker compose run --rm wesele-app node dist/create-admin.mjs
  * Writes rows in the Better Auth shape: admin_users + admin_accounts (provider_id='credential').
  */
 const args = Object.fromEntries(

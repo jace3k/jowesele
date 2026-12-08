@@ -103,7 +103,7 @@ export async function refund(name: LimiterName, key: string): Promise<void> {
   await limiters[name].reward(key, 1);
 }
 
-/** Client IP behind Caddy (Caddy sets X-Forwarded-For; app is not exposed directly). */
+/** Client IP behind the shared edge Caddy (it overwrites X-Forwarded-For; the app publishes no port). */
 export function clientIp(headers: Headers): string {
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }

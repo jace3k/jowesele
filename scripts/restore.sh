@@ -2,10 +2,10 @@
 # Restore a restic snapshot: database dump and/or uploads. DESTRUCTIVE.
 # Run from the VPS host (see README "Restoring backups"):
 #
-#   docker compose stop app worker
+#   docker compose stop wesele-app worker
 #   docker compose run -T --rm -v wesele_uploads:/restore/uploads backup \
 #     restore.sh --yes [--snapshot <id>|latest] [--db-only|--uploads-only]
-#   docker compose start app worker
+#   docker compose start wesele-app worker
 #
 # List snapshots: docker compose run -T --rm backup restic snapshots
 # The uploads volume is mounted read-write at /restore/uploads via -v above

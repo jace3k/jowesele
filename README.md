@@ -20,7 +20,7 @@ UI language: **Polish**. Code and docs: English. Conventions and architecture ar
 | Images      | sharp + heic-decode (iPhone HEIC), EXIF stripped from derivatives      |
 | Email / SMS | Resend + React Email / SMSAPI.pl (opt-in); `console` drivers in dev    |
 | PWA         | `app/manifest.ts` + hand-written `public/sw.js`                        |
-| Hosting     | Single VPS, Docker Compose, Caddy (automatic HTTPS)                    |
+| Hosting     | Single VPS shared with Fitak, Docker Compose, behind its edge Caddy    |
 | Backups     | restic → Cloudflare R2, scheduled by supercronic                       |
 
 Why Better Auth rather than Auth.js? Auth.js v5 never left beta and is now maintained by the Better Auth team. Why bookworm-slim rather than Alpine? sharp and argon2 ship reliable glibc prebuilt binaries.
@@ -50,7 +50,12 @@ pnpm lint && pnpm typecheck
 
 Changing the schema: edit `src/db/schema/*`, run `pnpm db:generate --name <change>`, review the SQL in `src/db/migrations/`, then commit it.
 
-## Deployment on a fresh Ubuntu VPS
+## Deployment (on the server shared with Fitak)
+
+This stack does not terminate TLS itself. It runs next to the Fitak stacks, whose edge Caddy (container `fitak-proxy`, from the Fitak repository) owns ports 80/443 and every certificate on the server. `wesele-app` joins the edge's `fitak-edge` network and publishes no port. `scripts/edge-site.sh install` gives the edge this app's site block, `docker/edge/wesele.caddy` with `DOMAIN` filled in, as a drop-in file in `/srv/edge-sites`. The Fitak repository is untouched by any of it.
+
+Prerequisite: the Fitak edge is running on the server (`./devops.sh deploy edge` in the Fitak checkout creates the `fitak-edge` network and `/srv/edge-sites`). Step 1 is only needed once per server; skip what Fitak's setup already did.
+
 
 ### 1. Server basics
 
@@ -67,13 +72,13 @@ ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp
 ufw enable
 ```
 
-> Docker's published ports bypass ufw rules. That is fine here, because only Caddy publishes ports (80/443) and Postgres is never published.
+> Docker's published ports bypass ufw rules. That is fine here, because only the Fitak edge Caddy publishes ports (80/443); this stack publishes none and Postgres is never published.
 
 Install Docker Engine and the Compose plugin from the [official instructions](https://docs.docker.com/engine/install/ubuntu/), then `usermod -aG docker deploy`.
 
 ### 2. DNS
 
-Create `A` (and `AAAA` if the VPS has IPv6) records for the apex domain and `www`, both pointing to the VPS. Caddy obtains certificates automatically as soon as DNS resolves.
+Create `A` (and `AAAA` if the VPS has IPv6) records for the apex domain and `www`, both pointing to the VPS. The edge Caddy obtains certificates automatically on the first request once DNS resolves.
 
 ### 3. Email domain (Resend)
 
@@ -91,9 +96,14 @@ openssl rand -hex 24 > secrets/postgres_password.txt   # must be URL-safe (hex)
 chmod 600 .env secrets/postgres_password.txt
 
 docker compose up -d --build
-docker compose run --rm app node dist/create-admin.mjs   # create the admin accounts
-curl -fsS https://<DOMAIN>/api/health                    # {"status":"ok"}
+scripts/edge-site.sh install                                    # route DOMAIN (+ www) through the edge
+docker compose run --rm wesele-app node dist/create-admin.mjs   # create the admin accounts
+curl -fsS https://<DOMAIN>/api/health                           # {"status":"ok"}
 ```
+
+If `/srv/edge-sites` is not writable by the deploy user: `sudo chown deploy: /srv/edge-sites`. `scripts/edge-site.sh remove` takes the domain off the edge again (the containers keep running).
+
+**Moving an existing install behind the edge** (it used to run its own Caddy on 80/443): `git pull`, then `docker compose up -d --build --remove-orphans` (removes the old `caddy` and `app` containers; volumes are kept, and the old `wesele_caddy_*` volumes can be deleted afterwards), start the Fitak edge, and run `scripts/edge-site.sh install`.
 
 `DATABASE_URL` in `.env` is ignored in production: the containers build it from `POSTGRES_*` and the secret file.
 
@@ -101,7 +111,8 @@ curl -fsS https://<DOMAIN>/api/health                    # {"status":"ok"}
 
 ```bash
 git pull
-docker compose up -d --build      # migrate runs first; app and worker start after it succeeds
+docker compose up -d --build      # migrate runs first; wesele-app and worker start after it succeeds
+scripts/edge-site.sh install      # only if docker/edge/wesele.caddy or DOMAIN changed
 docker image prune -f
 ```
 
@@ -109,7 +120,8 @@ docker image prune -f
 
 ```bash
 docker compose ps
-docker compose logs -f app worker
+docker compose logs -f wesele-app worker
+docker logs -f fitak-proxy        # the edge (TLS, routing) — shared with Fitak
 ```
 
 ## Backups (restic → Cloudflare R2)
@@ -135,10 +147,10 @@ docker compose run -T --rm backup restic snapshots
 ### Restoring backups
 
 ```bash
-docker compose stop app worker
+docker compose stop wesele-app worker
 docker compose run -T --rm -v wesele_uploads:/restore/uploads backup \
   restore.sh --yes [--snapshot <id>] [--db-only | --uploads-only]
-docker compose start app worker
+docker compose start wesele-app worker
 ```
 
 This restores the latest snapshot by default. The database is **dropped and recreated** from the dump, and uploads are copied back into the volume.
@@ -151,16 +163,17 @@ Do this once before the invitations go out, and again before the wedding day.
 
 ```bash
 docker compose -f docker-compose.dev.yml --profile backup up -d s3
-docker compose -p wesele-test up -d app worker           # local prod-like stack
+docker network create fitak-edge 2>/dev/null || true     # the stack expects the edge network
+docker compose -p wesele-test up -d wesele-app worker    # local prod-like stack
 docker network connect wesele-test_default wesele-dev-s3-1
 export B="docker compose -p wesele-test run -T --rm --no-deps \
   -e RESTIC_REPOSITORY=s3:http://wesele-dev-s3-1:8333/wesele-backup/restic \
   -e RESTIC_PASSWORD=test -e AWS_ACCESS_KEY_ID=x -e AWS_SECRET_ACCESS_KEY=x"
 $B backup backup.sh                                       # 1. back up
 docker compose -p wesele-test exec db psql -U wesele -c "delete from admin_users"   # 2. "lose" data
-docker compose -p wesele-test stop app worker
+docker compose -p wesele-test stop wesele-app worker
 $B -v wesele-test_uploads:/restore/uploads backup restore.sh --yes   # 3. restore
-docker compose -p wesele-test start app worker            # 4. verify the data is back, then:
+docker compose -p wesele-test start wesele-app worker     # 4. verify the data is back, then:
 docker compose -p wesele-test down -v
 ```
 
@@ -171,7 +184,7 @@ docker compose -p wesele-test down -v
 - [ ] **Hourly backups:** set `BACKUP_CRON="0 * * * *"` the day before, run `docker compose up -d backup`, and revert after the poprawiny.
 - [ ] Run one manual backup in the morning and confirm a new snapshot appears in `restic snapshots`.
 - [ ] Uptime monitor (e.g. healthchecks.io / UptimeRobot) on `https://<DOMAIN>/api/health`, plus the backup healthcheck URL.
-- [ ] Photo uploads: `photo_upload_enabled` on in `/admin/ustawienia`, `MAX_UPLOAD_MB` matches Caddy's `request_body max_size`, worker running (`docker compose ps`), enough disk space (`df -h`).
+- [ ] Photo uploads: `photo_upload_enabled` on in `/admin/ustawienia`, `MAX_UPLOAD_MB` matches `request_body max_size` in `docker/edge/wesele.caddy`, worker running (`docker compose ps`), enough disk space (`df -h`).
 - [ ] Table QR: generated from the current `table_qr_token`, printed, and tested on a phone at the venue.
 - [ ] **Test-scan the printed invitation QR codes on paper** with an old Android and an iPhone, in dim light.
 - [ ] Test-upload an iPhone HEIC photo and confirm it shows up in the gallery.
@@ -183,4 +196,4 @@ docker compose -p wesele-test down -v
 
 - Send the thank-you email with the gallery link.
 - Download all photo originals (`/admin/zdjecia` → ZIP).
-- Run `pnpm data:purge` (in production: `docker compose run --rm app node dist/data-purge.mjs`) to see what would be anonymized, then again with `--apply` (flags: `--force`, `--originals`, `--crew`; see the script header).
+- Run `pnpm data:purge` (in production: `docker compose run --rm wesele-app node dist/data-purge.mjs`) to see what would be anonymized, then again with `--apply` (flags: `--force`, `--originals`, `--crew`; see the script header).

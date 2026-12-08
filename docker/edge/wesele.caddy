@@ -1,0 +1,46 @@
+# The wedding app's site block, served by the host's shared edge (the Caddy
+# container `fitak-proxy` from the Fitak repository, which owns 80/443 and every
+# certificate on this server). Not used as is: `scripts/edge-site.sh install`
+# replaces __DOMAIN__ with DOMAIN from .env and writes the result into the edge's
+# drop-in directory (/srv/edge-sites/wesele.caddy), then validates and reloads.
+# The edge's environment does not carry this app's variables, which is why the
+# hostname is filled in here rather than read as {$DOMAIN}.
+#
+# Upstream: the `wesele-app` service of docker-compose.yml, reached over the
+# shared `fitak-edge` network. Certificates are obtained on the first request
+# once DNS for both names points at the server.
+
+www.__DOMAIN__ {
+	redir https://__DOMAIN__{uri} permanent
+}
+
+__DOMAIN__ {
+	encode zstd gzip
+
+	# Keep in sync with MAX_UPLOAD_MB (+ multipart overhead). One photo per request.
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy wesele-app:3000 {
+		# Overwrite (not append) so clients cannot spoof their IP for rate limiting.
+		header_up X-Forwarded-For {remote_host}
+		# Large uploads on slow mobile connections.
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

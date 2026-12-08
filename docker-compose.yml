@@ -1,5 +1,12 @@
 # Production stack. On the VPS:  docker compose up -d --build
 # Requires .env (see .env.example) and secrets/postgres_password.txt.
+#
+# This stack publishes no ports. It runs on a server shared with the Fitak
+# stacks, whose edge Caddy (container `fitak-proxy`) owns 80/443 and every
+# certificate. `wesele-app` joins that edge's external `fitak-edge` network, and
+# scripts/edge-site.sh installs this app's site block (docker/edge/wesele.caddy)
+# into the edge. Nothing else joins that network: the database, worker and
+# backup stay on this project's own `default` network.
 name: wesele
 
 x-logging: &logging
@@ -20,7 +27,11 @@ x-app-env: &app-env
     - postgres_password
 
 services:
-  app:
+  # Named for the shared network: Docker registers every service name as a
+  # hostname on each network the service joins, and `fitak-edge` carries other
+  # stacks' services. A generic `app` or `web` would collide with theirs and
+  # split their traffic. Keep this name unique on the server.
+  wesele-app:
     <<: *app-env
     build: .
     image: wesele-app:latest
@@ -29,6 +40,9 @@ services:
       - "3000"
     volumes:
       - uploads:/app/uploads
+    networks:
+      - default
+      - edge
     depends_on:
       db:
         condition: service_healthy
@@ -91,23 +105,6 @@ services:
     shm_size: 256mb
     logging: *logging
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      DOMAIN: ${DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - app
-    logging: *logging
-
   backup:
     build: ./docker/backup
     image: wesele-backup:latest
@@ -130,6 +127,14 @@ services:
         condition: service_healthy
     logging: *logging
 
+networks:
+  # Created by the Fitak deployment (./devops.sh), owned by none of the stacks.
+  # Without it `docker compose up` refuses to start; for a local prod-like run:
+  #   docker network create fitak-edge
+  edge:
+    external: true
+    name: fitak-edge
+
 secrets:
   postgres_password:
     file: ./secrets/postgres_password.txt
@@ -137,5 +142,3 @@ secrets:
 volumes:
   db_data:
   uploads:
-  caddy_data:
-  caddy_config:

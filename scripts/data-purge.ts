@@ -24,7 +24,7 @@ import { resolveUploadPath } from "@/lib/storage";
  *     --originals   also delete photo originals (EXIF, maybe GPS) that have a
  *                   processed display copy; the copy becomes the "original"
  *     --crew        also clear helpers' phone, e-mail and admin notes
- * Production: docker compose run --rm app node dist/data-purge.mjs [flags]
+ * Production: docker compose run --rm wesele-app node dist/data-purge.mjs [flags]
  *
  * Always purged: guest e-mail/phone/consents, last name → initial, diet →
  * standard, allergies and preference notes, RSVP notes, the couple's household

@@ -14,4 +14,3 @@ secrets
 *.md
 !README.md
 docker-compose*.yml
-Caddyfile
