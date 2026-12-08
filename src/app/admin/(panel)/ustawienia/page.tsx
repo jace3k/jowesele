@@ -14,7 +14,7 @@ export const metadata = { title: pl.admin.nav.settings };
 export default async function Page() {
   await requireAdmin();
   const s = await db.query.settings.findFirst();
-  if (!s) throw new Error("Settings row missing: run db:seed or db:migrate");
+  if (!s) throw new Error("Settings row missing: run the migrate service (docker compose run --rm migrate, or pnpm db:migrate)");
 
   return (
     <AdminPage
