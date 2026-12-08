@@ -4,6 +4,7 @@ import { CateringSummary } from "@/components/admin/dashboard/catering-summary";
 import { DashboardSection } from "@/components/admin/dashboard/dashboard-section";
 import { GeneratedTodos } from "@/components/admin/dashboard/generated-todos";
 import { HotelList } from "@/components/admin/dashboard/hotel-list";
+import { NotesList } from "@/components/admin/dashboard/notes-list";
 import { pl } from "@/content/pl";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDashboard, type DashboardData } from "@/lib/admin/dashboard";
@@ -57,6 +58,7 @@ export default async function Page() {
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <AwaitingList awaiting={data.awaiting} />
+        <NotesList notes={data.notes} />
       </div>
 
       <HotelList hotel={data.hotel} />
