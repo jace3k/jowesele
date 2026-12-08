@@ -25,7 +25,7 @@ The repo is currently a **skeleton**: infrastructure, schema, auth and core libr
 - **Route handlers that mutate state** (e.g. `POST /api/photos`) must check `Origin` against `APP_URL`. Server Actions get this check from Next.
 - **Dates:** stored as `timestamptz` (UTC); displayed in `Europe/Warsaw` via `src/lib/dates.ts` (`Intl` `pl-PL`).
 - **No third-party runtime requests:** no analytics, and fonts only through `next/font` (self-hosted at build time).
-- Native/wasm packages (`sharp`, `@node-rs/argon2`, `heic-convert`) stay external: they're listed in `next.config.ts` `serverExternalPackages` and in `external` in `scripts/build-node.mjs`. A new native dependency must be added to both.
+- Native/wasm packages (`sharp`, `@node-rs/argon2`, `heic-decode`) stay external: they're listed in `next.config.ts` `serverExternalPackages` and in `external` in `scripts/build-node.mjs`. A new native dependency must be added to both.
 - Before using a Next.js API, check the bundled docs in `node_modules/next/dist/docs/` (Next 16: `middleware` is now `proxy.ts`, `params` are Promises, typed `PageProps` / `LayoutProps` / `RouteContext` globals come from `next typegen`).
 
 ## Commands
@@ -87,7 +87,7 @@ Outgoing email and SMS always go through a `notification.send` job, never direct
 
 ### Photos
 
-Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served statically**: `originals/{yyyy}/{uuid}.{ext}` (private, EXIF intact), plus `display/` and `thumbs/` WebP derivatives with EXIF stripped. The DB stores paths relative to `UPLOADS_DIR`; resolve them with `resolveUploadPath()`, which blocks path traversal. Derived files are served only by `/media/[...path]` after a session check. sharp's prebuilt binaries can't decode HEIC, so HEIC goes through `heic-convert` first. A real iPhone HEIC fixture is expected at `tests/fixtures/` (to be added by the user).
+Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served statically**: `originals/{yyyy}/{uuid}.{ext}` (private, EXIF intact), plus `display/` and `thumbs/` WebP derivatives with EXIF stripped. The DB stores paths relative to `UPLOADS_DIR`; resolve them with `resolveUploadPath()`, which blocks path traversal. Derived files are served only by `/media/[...path]` after a session check. sharp's prebuilt binaries can't decode HEIC, so HEIC is decoded to raw RGBA by `heic-decode` (libheif wasm) first; its Display P3 ICC profile is spliced back in so colours convert correctly to sRGB. A real iPhone HEIC fixture (iOS 18, HDR gain map) is at `tests/fixtures/IMG_9420.heic` for manual checks.
 
 ### Guestbook
 

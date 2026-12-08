@@ -1,11 +1,11 @@
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
-import convertHeic from "heic-convert";
 import sharp from "sharp";
 import { db } from "@/db";
 import { photos } from "@/db/schema";
 import { deletePhotoFiles } from "@/lib/photos/files";
+import { heicToJpeg } from "@/lib/photos/heic";
 import { derivedRelPath, resolveUploadPath } from "@/lib/storage";
 import type { JobPayload } from "./definitions";
 
@@ -20,7 +20,8 @@ const THUMB_PX = 480;
 /**
  * Photo pipeline (runs in the worker):
  *  1. load the photo row; skip unless status=processing (deleted, retried twice…)
- *  2. HEIC/HEIF → JPEG with heic-convert (sharp prebuilt binaries can't decode HEIC)
+ *  2. HEIC/HEIF → JPEG with heicToJpeg (sharp's prebuilt binaries can't
+ *     decode HEVC; the Display P3 profile is kept so colours convert right)
  *  3. sharp: .rotate() (EXIF orientation); metadata is stripped because
  *     .withMetadata() is never called — derived files carry no EXIF/GPS
  *  4. display: ≤2048px long edge, WebP q80; thumb: ≤480px WebP q72
@@ -42,9 +43,7 @@ export async function processPhoto(
     if (!originalAbs) throw new Error("invalid original path");
     let input: Buffer = await readFile(originalAbs);
     if (row.mime === "image/heic" || row.mime === "image/heif") {
-      input = Buffer.from(
-        await convertHeic({ buffer: input, format: "JPEG", quality: 0.92 }),
-      );
+      input = await heicToJpeg(input);
     }
 
     const displayPath = derivedRelPath("display", row.originalPath);

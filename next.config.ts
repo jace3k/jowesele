@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     "sharp",
     "@node-rs/argon2",
-    "heic-convert",
+    "heic-decode",
     "file-type",
   ],
   // Read from disk at runtime by the printable-invitation PDF routes.
