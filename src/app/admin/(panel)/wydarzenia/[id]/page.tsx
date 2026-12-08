@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { pl } from "@/content/pl";
 import { eventWhen, getEventDetail } from "@/lib/admin/events";
 import { toWarsawLocalInput } from "@/lib/dates";
+import { requireAdmin } from "@/lib/auth/session";
 
 const t = pl.admin.events;
 
@@ -48,6 +49,7 @@ export default async function Page({
   params,
   searchParams,
 }: PageProps<"/admin/wydarzenia/[id]">) {
+  await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [detail, sp] = await Promise.all([getEventDetail(id), searchParams]);

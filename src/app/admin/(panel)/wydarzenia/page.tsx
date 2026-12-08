@@ -12,6 +12,7 @@ import {
   type EventOverviewRow,
 } from "@/lib/admin/events";
 import type { EventTotals } from "@/lib/admin/events";
+import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: pl.admin.nav.events };
 
@@ -156,6 +157,7 @@ function EventCard({
 }
 
 export default async function Page() {
+  await requireAdmin();
   const { events, invitationCount } = await listEventsOverview();
 
   const addButton = (

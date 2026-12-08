@@ -27,6 +27,7 @@ import { parseNights } from "@/lib/accommodation-nights";
 import { formatDateTime, warsawIsoDay } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { formatPhone } from "@/lib/phone";
+import { requireAdmin } from "@/lib/auth/session";
 
 const t = pl.admin.invitations;
 
@@ -36,6 +37,7 @@ export default async function Page({
   params,
   searchParams,
 }: PageProps<"/admin/zaproszenia/[id]">) {
+  await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [inv, events, hotels, sp] = await Promise.all([

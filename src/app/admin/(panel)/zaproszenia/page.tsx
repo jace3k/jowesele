@@ -36,6 +36,7 @@ import {
 } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
 import { env } from "@/lib/env";
+import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: pl.admin.nav.invitations };
 
@@ -141,6 +142,7 @@ function Opened({ row }: { row: InvitationListRow }) {
 export default async function Page({
   searchParams,
 }: PageProps<"/admin/zaproszenia">) {
+  await requireAdmin();
   const query = parseInvitationQuery(await searchParams);
   const [all, events] = await Promise.all([listInvitations(), listEvents()]);
   const rows = applyInvitationQuery(all, query);
