@@ -188,18 +188,16 @@ export async function listInvitations() {
       householdNote: inv.logistics?.notes?.trim() || null,
       notesUpdatedAt: inv.logistics?.notesUpdatedAt ?? null,
       notesHandledAt: inv.logistics?.notesHandledAt ?? null,
-      guestDetails: inv.guests.map(
-        (g, i): GuestDetail => ({
-          name: guestNames[i]!,
-          isChild: g.isChild,
-          diet: g.preferences?.diet ?? "standard",
-          allergies: g.preferences?.allergies?.trim() || null,
-          needsHighChair: g.preferences?.needsHighChair ?? false,
-          statusByEvent: Object.fromEntries(
-            g.rsvps.map((r) => [r.eventId, r.status]),
-          ),
-        }),
-      ),
+      guestDetails: inv.guests.map((g, i): GuestDetail => ({
+        name: guestNames[i]!,
+        isChild: g.isChild,
+        diet: g.preferences?.diet ?? "standard",
+        allergies: g.preferences?.allergies?.trim() || null,
+        needsHighChair: g.preferences?.needsHighChair ?? false,
+        statusByEvent: Object.fromEntries(
+          g.rsvps.map((r) => [r.eventId, r.status]),
+        ),
+      })),
       searchText: foldText(
         [
           inv.displayName,

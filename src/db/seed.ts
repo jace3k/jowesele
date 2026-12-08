@@ -409,9 +409,11 @@ async function seedAnswers(invs: { id: string; displayName: string }[]) {
       const status = opts.attends(g.firstName)
         ? ("attending" as const)
         : ("declined" as const);
-      await db.insert(rsvpResponses).values(
-        invited.map((e) => ({ guestId: g.id, eventId: e.eventId, status })),
-      );
+      await db
+        .insert(rsvpResponses)
+        .values(
+          invited.map((e) => ({ guestId: g.id, eventId: e.eventId, status })),
+        );
       const p = opts.prefs?.[g.firstName];
       await db.insert(guestPreferences).values({
         guestId: g.id,

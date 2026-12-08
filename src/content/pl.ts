@@ -1284,6 +1284,101 @@ export const pl = {
       deleteConfirm: "Usuń",
       actionFailed: "Nie udało się. Spróbuj ponownie.",
     },
+    dashboard: {
+      rsvpProgress: (done: number, all: number) =>
+        `Odpowiedziało ${done} z ${all} ${plural(all, ["gospodarstwa", "gospodarstw", "gospodarstw"])}`,
+      deadline: {
+        daysLeft: (n: number) =>
+          `${n} ${plural(n, ["dzień", "dni", "dni"])} do terminu odpowiedzi`,
+        today: "Termin odpowiedzi mija dziś",
+        past: "Termin odpowiedzi minął",
+      },
+      todo: {
+        title: "Do zrobienia",
+        allDone: "Wszystko zrobione. Nic na Was nie czeka.",
+        items: {
+          awaiting: (n: number) =>
+            `${n} ${plural(n, ["gospodarstwo", "gospodarstwa", "gospodarstw"])} bez odpowiedzi`,
+          guestbook: (n: number) =>
+            `${n} ${plural(n, ["wpis", "wpisy", "wpisów"])} w księdze ${plural(n, ["czeka", "czekają", "czeka"])} na akceptację`,
+          songs: (n: number) =>
+            `${n} ${plural(n, ["prośba", "prośby", "próśb"])} o piosenkę ${plural(n, ["czeka", "czekają", "czeka"])} na akceptację`,
+          notes: (n: number) =>
+            `${n} ${plural(n, ["pytanie", "pytania", "pytań"])} od gości bez odpowiedzi`,
+          photos: (n: number) =>
+            `${n} ${plural(n, ["zdjęcie", "zdjęcia", "zdjęć"])} z błędem przetwarzania`,
+          hotel: (n: number) =>
+            `${n} ${plural(n, ["gospodarstwo", "gospodarstwa", "gospodarstw"])} bez przydzielonego noclegu`,
+          siteReady: "Strona dla gości nie jest jeszcze oznaczona jako gotowa",
+          seating: "Plan stołów nie jest jeszcze widoczny dla gości",
+        },
+        deadlineSuffix: (date: string) => `termin ${date}`,
+      },
+      tasks: {
+        add: "Dodaj zadanie",
+        titleLabel: "Zadanie",
+        titlePlaceholder: "Np. potwierdzić degustację tortu",
+        dueLabel: "Termin",
+        assigneeLabel: "Kto",
+        both: "Oboje",
+        save: "Zapisz",
+        cancel: "Anuluj",
+        edit: (title: string) => `Edytuj: ${title}`,
+        editTitle: "Edytuj zadanie",
+        remove: (title: string) => `Usuń: ${title}`,
+        deleteTitle: "Usunąć zadanie?",
+        deleteBody: (title: string) =>
+          `„${title}” zniknie z listy. Tej operacji nie można cofnąć.`,
+        deleteConfirm: "Usuń",
+        markDone: (title: string) => `Oznacz jako zrobione: ${title}`,
+        undo: "Cofnij",
+        done: (n: number) => `Zrobione (${n})`,
+        overdue: (date: string) => `po terminie · ${date}`,
+        today: "dziś",
+        tomorrow: "jutro",
+        titleRequired: "Wpisz, co trzeba zrobić.",
+        failed: "Nie udało się zapisać. Spróbuj ponownie.",
+      },
+      awaiting: {
+        title: "Nie odpowiedzieli",
+        never: "Jeszcze nie otworzyli zaproszenia",
+        opened: (n: number, date: string) => `Otwarte ${n}× · ostatnio ${date}`,
+        call: (name: string) => `Zadzwoń: ${name}`,
+        all: (n: number) => `Wszystkie (${n})`,
+        empty: "Wszyscy odpowiedzieli.",
+      },
+      notes: {
+        title: "Pytania i notatki od gości",
+        handle: "Załatwione",
+        unhandle: "Przywróć",
+        handled: (n: number) => `Załatwione (${n})`,
+        empty: "Brak pytań od gości.",
+        failed: "Nie udało się. Spróbuj ponownie.",
+      },
+      hotel: {
+        title: "Noclegi",
+        summary: (households: number, people: number) =>
+          `${households} ${plural(households, ["gospodarstwo", "gospodarstwa", "gospodarstw"])} · ${people} ${plural(people, ["osoba", "osoby", "osób"])}`,
+        people: (n: number) => `${n} ${plural(n, ["osoba", "osoby", "osób"])}`,
+        unassigned: "Brak noclegu",
+        noNights: "Brak nocy",
+        preset: "Domyślnie, bez odpowiedzi",
+        manage: "Przydziel noclegi",
+        empty: "Nikt nie potrzebuje noclegu.",
+      },
+      catering: {
+        title: "Dla kuchni i sali",
+        attending: (adults: number, children: number) =>
+          `Będą: ${adults + children} (dorośli ${adults}, dzieci ${children})`,
+        declined: (n: number) => `nie będą: ${n}`,
+        pending: (n: number) => `bez odpowiedzi: ${n}`,
+        diets: "Diety",
+        allergies: "Alergie",
+        noAllergies: "Brak zgłoszonych alergii.",
+        highChairs: (n: number) => `Krzesełka do karmienia: ${n}`,
+        noEvents: "Brak wydarzeń.",
+      },
+    },
     invitations: {
       add: "Dodaj zaproszenie",
       newTitle: "Nowe zaproszenie",

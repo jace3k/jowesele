@@ -151,8 +151,7 @@ export function generatedTodos(input: {
     },
     {
       key: "seating",
-      count:
-        !input.seatingVisible && daysLeft !== null && daysLeft < 0 ? 1 : 0,
+      count: !input.seatingVisible && daysLeft !== null && daysLeft < 0 ? 1 : 0,
       href: "/admin/stoly",
       urgent: false,
     },
@@ -203,9 +202,7 @@ export async function getDashboard(
   ]);
 
   const deadlineAt = settings?.rsvpDeadline ?? null;
-  const daysLeft = deadlineAt
-    ? daysUntil(warsawIsoDay(deadlineAt), now)
-    : null;
+  const daysLeft = deadlineAt ? daysUntil(warsawIsoDay(deadlineAt), now) : null;
 
   const awaitingAll = invitations
     .filter((r) => r.status === "notOpened" || r.status === "opened")
