@@ -18,6 +18,17 @@ const DISPLAY_PX = 2048;
 const THUMB_PX = 480;
 
 /**
+ * Serializes HEIC decoding: a 48 MP iPhone photo needs a few hundred MB while
+ * it decodes, and the worker container is capped at 1 GB.
+ */
+let heicChain: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(task: () => Promise<T>): Promise<T> {
+  const run = heicChain.then(task, task);
+  heicChain = run.catch(() => {});
+  return run;
+}
+
+/**
  * Photo pipeline (runs in the worker):
  *  1. load the photo row; skip unless status=processing (deleted, retried twice…)
  *  2. HEIC/HEIF → JPEG with heicToJpeg (sharp's prebuilt binaries can't
@@ -41,10 +52,15 @@ export async function processPhoto(
   try {
     const originalAbs = resolveUploadPath(row.originalPath);
     if (!originalAbs) throw new Error("invalid original path");
-    let input: Buffer = await readFile(originalAbs);
-    if (row.mime === "image/heic" || row.mime === "image/heif") {
-      input = await heicToJpeg(input);
-    }
+    // JPEG/PNG/WebP: libvips reads the file itself, sequentially (shrink-on-
+    // load keeps even 50 MP photos small in memory). HEIC is decoded in JS/
+    // wasm into one big buffer, so only one of those runs at a time.
+    const input: string | Buffer =
+      row.mime === "image/heic" || row.mime === "image/heif"
+        ? await oneAtATime(async () =>
+            heicToJpeg(await readFile(originalAbs)),
+          )
+        : originalAbs;
 
     const displayPath = derivedRelPath("display", row.originalPath);
     const thumbPath = derivedRelPath("thumbs", row.originalPath);
@@ -54,7 +70,7 @@ export async function processPhoto(
     await mkdir(path.dirname(displayAbs), { recursive: true });
     await mkdir(path.dirname(thumbAbs), { recursive: true });
 
-    const base = sharp(input).rotate();
+    const base = sharp(input, { sequentialRead: true }).rotate();
     const display = await base
       .clone()
       .resize(DISPLAY_PX, DISPLAY_PX, {

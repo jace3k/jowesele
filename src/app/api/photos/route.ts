@@ -16,13 +16,21 @@ import {
   getPhotoSettings,
   getPhotoViewer,
 } from "@/lib/photos/viewer";
-import { clientIp, consume } from "@/lib/rate-limit";
+import {
+  acquireUploadSlot,
+  BUSY_RETRY_AFTER_S,
+  hasRoomForUpload,
+} from "@/lib/photos/upload-guard";
+import { clientIp, consume, type RateLimitResult } from "@/lib/rate-limit";
 import { newOriginalRelPath, resolveUploadPath } from "@/lib/storage";
 import {
   isPhotoMime,
   PHOTO_TYPES,
   uploaderNameSchema,
 } from "@/lib/validation/photos";
+
+/** No bytes for this long → the upload is dropped and its slot freed. */
+const IDLE_TIMEOUT_MS = 60_000;
 
 /**
  * POST /api/photos — one photo per request, multipart/form-data with an
@@ -41,19 +49,6 @@ export async function POST(request: Request) {
     return error("disabled", 403);
   }
 
-  if (viewer.kind !== "admin") {
-    const limit =
-      viewer.kind === "invitation"
-        ? await consume("photoUpload", viewer.invitationId)
-        : await consume("photoUploadTable", clientIp(request.headers));
-    if (!limit.ok) {
-      return Response.json(
-        { error: "rate_limited", retryAfterS: limit.retryAfterS },
-        { status: 429, headers: { "Retry-After": String(limit.retryAfterS) } },
-      );
-    }
-  }
-
   const maxBytes = env.MAX_UPLOAD_MB * 1024 * 1024;
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > maxBytes + 64 * 1024) return error("too_large", 413);
@@ -62,13 +57,48 @@ export async function POST(request: Request) {
     return error("bad_request", 400);
   }
 
+  // A full disk would take Postgres down too: refuse early.
+  if (!(await hasRoomForUpload())) return error("storage_full", 507);
+
+  // Wedding-day rush: cap uploads in flight; the client waits and retries.
+  // Taken before the rate limit so a busy server doesn't burn guests' quota.
+  const release = acquireUploadSlot();
+  if (!release) {
+    return Response.json(
+      { error: "busy", retryAfterS: BUSY_RETRY_AFTER_S },
+      { status: 503, headers: { "Retry-After": String(BUSY_RETRY_AFTER_S) } },
+    );
+  }
+
+  if (viewer.kind !== "admin") {
+    const ip = clientIp(request.headers);
+    let limit: RateLimitResult;
+    if (viewer.kind === "invitation") {
+      limit = await consume("photoUpload", viewer.invitationId);
+    } else {
+      // Per phone, plus a generous per-IP ceiling against session minting.
+      limit = await consume("photoUploadTableIp", ip);
+      if (limit.ok) limit = await consume("photoUploadTable", viewer.sessionId);
+    }
+    if (!limit.ok) {
+      release();
+      return Response.json(
+        { error: "rate_limited", retryAfterS: limit.retryAfterS },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterS) } },
+      );
+    }
+  }
+
   const { id, rel: partRel } = newOriginalRelPath("part");
   const partAbs = resolveUploadPath(partRel);
-  if (!partAbs) return error("bad_request", 400);
-  await mkdir(path.dirname(partAbs), { recursive: true });
+  if (!partAbs) {
+    release();
+    return error("bad_request", 400);
+  }
 
   let finalAbs: string | null = null;
   try {
+    await mkdir(path.dirname(partAbs), { recursive: true });
     let name: string | undefined;
     let gotFile = false;
     let truncated = false;
@@ -88,12 +118,30 @@ export async function POST(request: Request) {
       stream.on("data", (chunk: Buffer) => (size += chunk.length));
       stream.on("limit", () => (truncated = true));
       written = pipeline(stream, createWriteStream(partAbs));
+      // Awaited below on success; when the request aborts first, its
+      // rejection must not surface as an unhandled one.
+      written.catch(() => {});
     });
-    await pipeline(
-      Readable.fromWeb(request.body as WebReadableStream<Uint8Array>),
-      bb,
+    // A phone that stalls on bad venue Wi-Fi must not hold a slot for long.
+    const source = Readable.fromWeb(
+      request.body as WebReadableStream<Uint8Array>,
     );
-    await written;
+    let idle: NodeJS.Timeout | undefined;
+    const arm = () => {
+      clearTimeout(idle);
+      idle = setTimeout(
+        () => source.destroy(new Error("upload idle timeout")),
+        IDLE_TIMEOUT_MS,
+      );
+    };
+    source.on("data", arm);
+    arm();
+    try {
+      await pipeline(source, bb);
+      await written;
+    } finally {
+      clearTimeout(idle);
+    }
 
     if (!gotFile || size === 0) return error("bad_request", 400);
     if (truncated) return error("too_large", 413);
@@ -141,6 +189,7 @@ export async function POST(request: Request) {
     if (finalAbs) await rm(finalAbs, { force: true });
     return error("upload_failed", 400);
   } finally {
+    release();
     await rm(partAbs, { force: true });
   }
 }

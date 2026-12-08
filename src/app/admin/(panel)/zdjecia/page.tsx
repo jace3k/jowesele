@@ -12,6 +12,7 @@ import { db } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { getAdminPhotos } from "@/lib/photos/queries";
+import { freeUploadBytes } from "@/lib/photos/upload-guard";
 import { tableQrUrl } from "@/lib/qr";
 import {
   ADMIN_PHOTO_FILTERS,
@@ -34,7 +35,7 @@ export default async function Page({
     : "visible";
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
-  const [{ photos, stats, pages }, settings] = await Promise.all([
+  const [{ photos, stats, pages }, settings, freeBytes] = await Promise.all([
     getAdminPhotos(filter, page),
     db.query.settings.findFirst({
       columns: {
@@ -43,6 +44,7 @@ export default async function Page({
         tableQrToken: true,
       },
     }),
+    freeUploadBytes(),
   ]);
   const total = stats.ready + stats.hidden + stats.processing + stats.failed;
   const notes = [
@@ -81,7 +83,11 @@ export default async function Page({
         </div>
       )}
 
-      <PhotoStats stats={stats} />
+      <PhotoStats
+        stats={stats}
+        freeBytes={freeBytes}
+        lowDiskBytes={env.PHOTO_MIN_FREE_DISK_MB * 1024 * 1024 * 2}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0 space-y-2">
