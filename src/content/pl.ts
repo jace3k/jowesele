@@ -1868,6 +1868,118 @@ export const pl = {
     legendYours: "Wasze miejsca",
   },
 
+  privacyPage: {
+    title: "Prywatność i dane osobowe",
+    lead: "Krótko i po ludzku: jakie dane zbieramy na tej stronie, po co i jak długo je trzymamy.",
+    updated: "Ostatnia aktualizacja: 8 grudnia 2026 r.",
+    summaryTitle: "W skrócie",
+    summary: (purgeDate: string) => [
+      "Dane służą wyłącznie organizacji naszego wesela.",
+      "Nie sprzedajemy ich, nie pokazujemy reklam i nie używamy narzędzi analitycznych ani śledzących ciasteczek.",
+      `Kontakt, dietę i alergie usuniemy najpóźniej ${purgeDate}.`,
+      "W każdej chwili możesz poprosić o wgląd w swoje dane, ich poprawienie lub usunięcie.",
+    ],
+    controller: {
+      title: "Kto odpowiada za dane",
+      body: (couple: string) =>
+        `Administratorem danych są ${couple}, czyli para młoda, która prowadzi tę stronę prywatnie, dla swoich gości.`,
+      contactLead: "W sprawie danych możesz się z nami skontaktować:",
+      contactFallback:
+        "W sprawie danych porozmawiaj z nami osobiście albo zadzwoń pod numer podany na zaproszeniu.",
+      call: (name: string, phone: string) => `${name}: ${phone}`,
+    },
+    data: {
+      title: "Jakie dane przetwarzamy",
+      items: [
+        {
+          term: "Imiona i nazwiska",
+          desc: "wpisane przez nas na podstawie listy gości, żeby przygotować zaproszenia.",
+        },
+        {
+          term: "Odpowiedź na zaproszenie",
+          desc: "obecność na poszczególnych częściach uroczystości, osoba towarzysząca, dzieci i ich wiek, nocleg, dojazd oraz uwagi do nas.",
+        },
+        {
+          term: "Dieta i alergie",
+          desc: "jeśli je podasz. Informacja o alergii lub nietolerancji może dotyczyć zdrowia, dlatego traktujemy ją szczególnie ostrożnie.",
+        },
+        {
+          term: "E-mail i numer telefonu",
+          desc: "tylko jeśli je podasz, żeby dostawać powiadomienia. Zapisujemy też, kiedy wyrażono zgodę.",
+        },
+        {
+          term: "Zdjęcia, wpisy w księdze gości i propozycje piosenek",
+          desc: "jeśli je dodasz, razem z imieniem lub podpisem. Oryginały zdjęć mogą zawierać dane z aparatu (np. datę i miejsce wykonania). Na stronie pokazujemy wyłącznie kopie bez tych danych.",
+        },
+        {
+          term: "Dane techniczne",
+          desc: "kiedy i ile razy otwarto zaproszenie (żebyśmy wiedzieli, że dotarło) oraz adres IP, który serwer przetwarza chwilowo, by chronić stronę przed nadużyciami.",
+        },
+      ],
+    },
+    purposes: {
+      title: "Po co i na jakiej podstawie",
+      items: [
+        "Organizacja przyjęcia i kontakt z gośćmi (lista gości, potwierdzenia, rozsadzenie, noclegi, dojazd): nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).",
+        "Powiadomienia e-mail i SMS: Twoja zgoda (art. 6 ust. 1 lit. a RODO).",
+        "Dieta i alergie: Twoja wyraźna zgoda, którą wyrażasz, wpisując te informacje (art. 9 ust. 2 lit. a RODO). Używamy ich tylko po to, by przygotować bezpieczny posiłek.",
+        "Zdjęcia, księga gości i muzyka: Twoja zgoda, wyrażona przez dodanie treści (art. 6 ust. 1 lit. a RODO).",
+      ],
+      voluntary:
+        "Podanie danych jest dobrowolne. Bez odpowiedzi na zaproszenie trudniej nam będzie wszystko przygotować, ale zawsze możesz ustalić szczegóły z nami osobiście.",
+    },
+    recipients: {
+      title: "Komu przekazujemy dane",
+      venue:
+        "Obsłudze sali i kateringowi: liczbę gości, imiona potrzebne do rozsadzenia oraz informacje o diecie i alergiach, bez danych kontaktowych.",
+      hotels:
+        "Hotelom: imiona i nazwiska osób, dla których rezerwujemy nocleg.",
+      dj: "DJ-owi: listę propozycji piosenek z imieniem osoby, która je zgłosiła.",
+      hosting:
+        "Firmie hostingowej, na której serwerze działa strona, wyłącznie jako miejscu przechowywania danych.",
+      email:
+        "Firmie Resend (USA), która wysyła nasze e-maile, tylko adresy osób, które się na nie zgodziły. Przekazanie danych poza Europejski Obszar Gospodarczy odbywa się z zabezpieczeniami wymaganymi przez RODO.",
+      sms: "Operatorowi bramki SMSAPI.pl (Polska), który wysyła nasze SMS-y, tylko numery osób, które się na nie zgodziły.",
+      guests:
+        "Innym gościom: tylko to, co dodajesz do wspólnych miejsc, czyli zdjęcia, wpisy w księdze gości i propozycje piosenek. Twojej odpowiedzi, diety ani kontaktu inni goście nie widzą.",
+      noThirdParty:
+        "Strona nie łączy się z zewnętrznymi serwisami: nie ma na niej reklam, analityki ani wtyczek mediów społecznościowych, a czcionki są na naszym serwerze.",
+    },
+    retention: {
+      title: "Jak długo przechowujemy dane",
+      contact: (purgeDate: string, days: number) =>
+        `E-mail, telefon, dietę, alergie, uwagi z odpowiedzi i historię wysłanych powiadomień usuniemy najpóźniej ${purgeDate}, czyli ${days} dni po weselu.`,
+      names:
+        "Z listy gości zostawimy tylko imię i inicjał nazwiska, na pamiątkę i do podziękowań.",
+      keepsakes:
+        "Zdjęcia, wpisy w księdze gości i propozycje piosenek zostają jako pamiątka z wesela, dopóki nie poprosisz o ich usunięcie. Wpisy z „kapsuły czasu” otworzymy w pierwszą rocznicę ślubu.",
+      backups:
+        "Kopie zapasowe strony (zaszyfrowane) nadpisują się same, więc usunięte dane znikają także z nich, w ciągu około pół roku.",
+    },
+    rights: {
+      title: "Twoje prawa",
+      items: [
+        "dostępu do swoich danych i otrzymania ich kopii,",
+        "poprawienia danych (większość zmienisz samodzielnie w odpowiedzi na zaproszenie),",
+        "usunięcia danych,",
+        "ograniczenia przetwarzania,",
+        "przeniesienia danych,",
+        "sprzeciwu wobec przetwarzania opartego na naszym uzasadnionym interesie,",
+        "cofnięcia zgody w dowolnym momencie, np. usuwając e-mail lub numer w „Powiadomieniach” na zaproszeniu. Nie wpływa to na to, co zrobiliśmy wcześniej.",
+      ],
+      lead: "Masz prawo do:",
+      howTo:
+        "Wystarczy, że napiszesz lub zadzwonisz do nas. Nie podejmujemy decyzji w sposób zautomatyzowany i nikogo nie profilujemy.",
+      complaint:
+        "Jeśli uznasz, że przetwarzamy dane niezgodnie z prawem, możesz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).",
+      uodoLink: "uodo.gov.pl",
+    },
+    cookies: {
+      title: "Ciasteczka i pamięć przeglądarki",
+      body: "Używamy jednego niezbędnego ciasteczka, które po zeskanowaniu kodu QR pamięta Twoje zaproszenie, żeby nie trzeba było się logować. Strona może też zapisać część treści w pamięci przeglądarki, żeby działała bez internetu. Nie używamy ciasteczek reklamowych ani analitycznych, więc nie prosimy o zgodę na nie.",
+    },
+  },
+
   musicSheet: {
     title: "Lista dla DJ-a",
     metaTitle: "Lista dla DJ-a",
