@@ -65,6 +65,17 @@ export const settings = pgTable(
       .notNull()
       .default(true),
     seatingVisible: boolean("seating_visible").notNull().default(false),
+    musicEnabled: boolean("music_enabled").notNull().default(true),
+    /** On = guest requests wait for approval; off = listed at once (flagged ones still wait). */
+    musicModeration: boolean("music_moderation").notNull().default(false),
+    /** Approved requests visible (and votable) for all guests; off = each household sees its own. */
+    musicPublic: boolean("music_public").notNull().default(true),
+    /** Max requests per household (do-not-play wishes included). */
+    musicRequestLimit: integer("music_request_limit").notNull().default(5),
+    /** After this instant guests can no longer add requests (null = open). */
+    musicRequestDeadline: tstz("music_request_deadline"),
+    /** Secret for the read-only DJ list (/dj/[token]); null = link off, regenerate to revoke. */
+    djShareToken: text("dj_share_token"),
     /** Secret for the shared table QR (/w/[token]); regenerate to revoke. */
     tableQrToken: text("table_qr_token").notNull(),
     ...timestamps,

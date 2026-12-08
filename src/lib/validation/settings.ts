@@ -15,6 +15,20 @@ const contactSchema = z
     message: "Podaj imię i numer telefonu",
   });
 
+/** `datetime-local` value in Europe/Warsaw; "" = none. */
+const localDateTime = z
+  .string()
+  .trim()
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    const d = fromWarsawLocalInput(v);
+    if (!d) {
+      ctx.addIssue({ code: "custom", message: "Nieprawidłowa data" });
+      return z.NEVER;
+    }
+    return d;
+  });
+
 export const settingsSchema = z.object({
   coupleNames: z
     .string()
@@ -23,18 +37,7 @@ export const settingsSchema = z.object({
     .max(80, "Maksymalnie 80 znaków"),
   weddingDate: z.iso.date("Podaj datę"),
   /** `datetime-local` value in Europe/Warsaw; "" = no deadline. */
-  rsvpDeadline: z
-    .string()
-    .trim()
-    .transform((v, ctx) => {
-      if (v === "") return null;
-      const d = fromWarsawLocalInput(v);
-      if (!d) {
-        ctx.addIssue({ code: "custom", message: "Nieprawidłowa data" });
-        return z.NEVER;
-      }
-      return d;
-    }),
+  rsvpDeadline: localDateTime,
   contacts: z
     .array(contactSchema)
     .max(MAX_CONTACTS)
@@ -51,6 +54,17 @@ export const settingsSchema = z.object({
   guestbookTableWriting: z.boolean(),
   galleryPublicToGuests: z.boolean(),
   seatingVisible: z.boolean(),
+  musicEnabled: z.boolean(),
+  musicModeration: z.boolean(),
+  musicPublic: z.boolean(),
+  /** Text input value; a whole number of requests per household. */
+  musicRequestLimit: z
+    .string()
+    .trim()
+    .regex(/^\d{1,2}$/, "Podaj liczbę od 1 do 50")
+    .transform(Number)
+    .refine((n) => n >= 1 && n <= 50, "Podaj liczbę od 1 do 50"),
+  musicRequestDeadline: localDateTime,
 });
 
 export type SettingsInput = z.input<typeof settingsSchema>;

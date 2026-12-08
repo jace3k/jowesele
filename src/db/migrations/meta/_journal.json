@@ -92,6 +92,20 @@
       "when": 1796684594717,
       "tag": "0012_guestbook_drop_approved",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796695584109,
+      "tag": "0013_music",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796695591483,
+      "tag": "0014_music_drop_url",
+      "breakpoints": true
     }
   ]
 }

@@ -39,6 +39,13 @@ export default async function Page() {
             guestbookTableWriting: s.guestbookTableWriting,
             galleryPublicToGuests: s.galleryPublicToGuests,
             seatingVisible: s.seatingVisible,
+            musicEnabled: s.musicEnabled,
+            musicModeration: s.musicModeration,
+            musicPublic: s.musicPublic,
+            musicRequestLimit: String(s.musicRequestLimit),
+            musicRequestDeadline: s.musicRequestDeadline
+              ? toWarsawLocalInput(s.musicRequestDeadline)
+              : "",
           }}
         />
         <TableQrSection />
