@@ -104,5 +104,12 @@ export const invitationLogistics = pgTable("invitation_logistics", {
   transport: transportMode("transport"),
   rideSeatsOffered: smallint("ride_seats_offered"),
   notes: text("notes"),
+  /**
+   * When the household last changed `notes` (set by saveRsvp only when the
+   * text changes; `updated_at` moves on every autosave).
+   */
+  notesUpdatedAt: tstz("notes_updated_at"),
+  /** When an admin marked the note handled; cleared when the note changes. */
+  notesHandledAt: tstz("notes_handled_at"),
   ...timestamps,
 });

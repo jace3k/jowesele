@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import { adminUsers } from "./auth";
 import { accommodations } from "./content";
 import { crewMembers, scheduleItemCrew } from "./crew";
 import {
@@ -14,6 +15,14 @@ import {
   invitations,
 } from "./invitations";
 import { seatAssignments, tablePieces, tables } from "./seating";
+import { adminTasks } from "./system";
+
+export const adminTasksRelations = relations(adminTasks, ({ one }) => ({
+  assignee: one(adminUsers, {
+    fields: [adminTasks.assigneeId],
+    references: [adminUsers.id],
+  }),
+}));
 
 export const invitationsRelations = relations(invitations, ({ many, one }) => ({
   guests: many(guests),

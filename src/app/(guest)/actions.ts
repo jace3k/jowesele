@@ -250,12 +250,19 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
         ? (logistics.notes ?? null)
         : (stored?.notes ?? null),
     };
+    // A changed note gets a fresh date and is back on the couple's list;
+    // other autosaves leave both untouched.
+    const noteChanged =
+      (logisticsRow.notes ?? "").trim() !== (stored?.notes ?? "").trim();
+    const noteTracking = noteChanged
+      ? { notesUpdatedAt: now, notesHandledAt: null }
+      : {};
     await tx
       .insert(invitationLogistics)
-      .values({ invitationId: invitation.id, ...logisticsRow })
+      .values({ invitationId: invitation.id, ...logisticsRow, ...noteTracking })
       .onConflictDoUpdate({
         target: invitationLogistics.invitationId,
-        set: { ...logisticsRow, updatedAt: now },
+        set: { ...logisticsRow, ...noteTracking, updatedAt: now },
       });
 
     await tx
