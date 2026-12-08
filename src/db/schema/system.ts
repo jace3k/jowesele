@@ -42,6 +42,14 @@ export const settings = pgTable(
     coupleNames: text("couple_names").notNull(),
     weddingDate: date("wedding_date", { mode: "string" }).notNull(),
     rsvpDeadline: tstz("rsvp_deadline"),
+    /**
+     * Days before rsvp_deadline on which households without an answer get a
+     * reminder (opted-in guests only), e.g. {7,2}; empty = no reminders.
+     */
+    rsvpReminderDays: integer("rsvp_reminder_days")
+      .array()
+      .notNull()
+      .default(sql`'{}'::integer[]`),
     /** Contact numbers printed on the invitation card, e.g. one per partner. */
     contactPhones: jsonb("contact_phones")
       .$type<{ name: string; phone: string }[]>()

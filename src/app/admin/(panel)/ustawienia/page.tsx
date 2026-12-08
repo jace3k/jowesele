@@ -27,6 +27,7 @@ export default async function Page() {
             rsvpDeadline: s.rsvpDeadline
               ? toWarsawLocalInput(s.rsvpDeadline)
               : "",
+            rsvpReminderDays: s.rsvpReminderDays.join(", "),
             contacts: s.contactPhones.map((c) => ({
               name: c.name,
               phone: formatPhone(c.phone),

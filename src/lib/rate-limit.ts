@@ -31,6 +31,12 @@ const limiters = {
     points: 20,
     duration: 60 * 60,
   }),
+  /** Contact details + notification consent on the invitation page. */
+  contactSave: new RateLimiterMemory({
+    keyPrefix: "contact",
+    points: 20,
+    duration: 60 * 60,
+  }),
   photoUpload: new RateLimiterMemory({
     keyPrefix: "photo",
     points: 60,

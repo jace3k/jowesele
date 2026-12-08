@@ -5,6 +5,9 @@ import { phoneSchema } from "@/lib/validation/rsvp";
 /** Admin settings form: shared by the client form (UX) and the Server Action (authoritative). */
 export const MAX_CONTACTS = 4;
 
+const REMINDER_DAYS_MESSAGE =
+  "Podaj liczby dni od 1 do 60, oddzielone przecinkami";
+
 const contactSchema = z
   .object({
     name: z.string().trim().max(40, "Maksymalnie 40 znaków"),
@@ -38,6 +41,22 @@ export const settingsSchema = z.object({
   weddingDate: z.iso.date("Podaj datę"),
   /** `datetime-local` value in Europe/Warsaw; "" = no deadline. */
   rsvpDeadline: localDateTime,
+  /** Text input, e.g. "7, 2": days before the deadline; "" = no reminders. */
+  rsvpReminderDays: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      const parts = v.split(/[\s,;]+/).filter(Boolean);
+      const days = parts.map(Number);
+      if (
+        parts.length > 5 ||
+        days.some((d) => !Number.isInteger(d) || d < 1 || d > 60)
+      ) {
+        ctx.addIssue({ code: "custom", message: REMINDER_DAYS_MESSAGE });
+        return z.NEVER;
+      }
+      return [...new Set(days)].sort((a, b) => b - a);
+    }),
   contacts: z
     .array(contactSchema)
     .max(MAX_CONTACTS)

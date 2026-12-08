@@ -11,6 +11,8 @@ import {
   rsvpResponses,
 } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { enqueue } from "@/jobs/boss";
+import { RSVP_CONFIRMATION_DELAY_S } from "@/jobs/definitions";
 import {
   getCurrentInvitation,
   openInvitationByToken,
@@ -24,7 +26,10 @@ import { clearGuestSession } from "@/lib/guest-session";
 import { clientIp, consume } from "@/lib/rate-limit";
 import { isRsvpOpen } from "@/lib/rsvp-deadline";
 import { invitationCodeSchema } from "@/lib/validation/invitation-code";
-import { rsvpSubmissionSchema } from "@/lib/validation/rsvp";
+import {
+  contactsSubmissionSchema,
+  rsvpSubmissionSchema,
+} from "@/lib/validation/rsvp";
 
 export type OpenInvitationState = { error: "invalid" | "limited" } | null;
 
@@ -259,5 +264,70 @@ export async function saveRsvp(input: unknown): Promise<SaveRsvpResult> {
       .where(eq(invitations.id, invitation.id));
   });
 
+  // Confirmation for the household's opted-in guests, sent once the
+  // autosaves settle (one queued job per invitation). A queue hiccup must
+  // not fail the saved answer.
+  await enqueue(
+    "rsvp.confirmation",
+    { invitationId: invitation.id },
+    { startAfter: RSVP_CONFIRMATION_DELAY_S, singletonKey: invitation.id },
+  ).catch((err: unknown) =>
+    console.error("[rsvp] could not queue confirmation", err),
+  );
+
   return { ok: true, savedAt: now.toISOString() };
+}
+
+export type SaveContactsResult =
+  { ok: true } | { ok: false; error: "session" | "invalid" | "limited" };
+
+/**
+ * Contact details and notification consent of the household's adults
+ * (children never get a contact form). Independent of the RSVP: works before
+ * answering and after the deadline. `sms_opt_in_at` records when SMS consent
+ * was given for the current number (RODO).
+ */
+export async function saveContacts(
+  input: unknown,
+): Promise<SaveContactsResult> {
+  const invitation = await getCurrentInvitation();
+  if (!invitation) return { ok: false, error: "session" };
+  if (!(await consume("contactSave", invitation.id)).ok) {
+    return { ok: false, error: "limited" };
+  }
+
+  const parsed = contactsSubmissionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+
+  const own = new Map(
+    invitation.guests.filter((g) => !g.isChild).map((g) => [g.id, g]),
+  );
+  const ids = parsed.data.guests.map((g) => g.guestId);
+  if (new Set(ids).size !== ids.length || ids.some((id) => !own.has(id))) {
+    return { ok: false, error: "invalid" };
+  }
+
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    for (const c of parsed.data.guests) {
+      const prev = own.get(c.guestId)!;
+      const smsOptInAt = !c.smsOptIn
+        ? null
+        : prev.smsOptIn && prev.phoneE164 === c.phone
+          ? (prev.smsOptInAt ?? now)
+          : now;
+      await tx
+        .update(guestsTable)
+        .set({
+          email: c.email,
+          phoneE164: c.phone,
+          emailOptIn: c.emailOptIn,
+          smsOptIn: c.smsOptIn,
+          smsOptInAt,
+          updatedAt: now,
+        })
+        .where(eq(guestsTable.id, c.guestId));
+    }
+  });
+  return { ok: true };
 }

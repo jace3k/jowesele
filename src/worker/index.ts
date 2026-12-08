@@ -3,6 +3,11 @@ import { getBoss } from "@/jobs/boss";
 import { jobs } from "@/jobs/definitions";
 import { sendNotification } from "@/jobs/notification-send";
 import { processPhoto } from "@/jobs/photo-process";
+import {
+  fanOutRsvpConfirmation,
+  sendRsvpReminders,
+} from "@/jobs/rsvp-notifications";
+import { APP_TIME_ZONE } from "@/lib/dates";
 import { env } from "@/lib/env";
 
 /**
@@ -38,6 +43,21 @@ async function main() {
         );
     },
   );
+
+  await boss.work("rsvp.confirmation", { batchSize: 1 }, async ([job]) => {
+    if (job)
+      await fanOutRsvpConfirmation(
+        jobs["rsvp.confirmation"].schema.parse(job.data),
+      );
+  });
+
+  await boss.work("rsvp.reminders", { batchSize: 1 }, async () => {
+    await sendRsvpReminders();
+  });
+  // Daily, mid-morning Warsaw time: a polite hour for an SMS.
+  await boss.schedule("rsvp.reminders", "0 10 * * *", null, {
+    tz: APP_TIME_ZONE,
+  });
 
   console.info("[worker] started");
 

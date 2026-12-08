@@ -196,6 +196,26 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             </p>
             <Err id="rsvpDeadline-error" msg={errors.rsvpDeadline} />
           </div>
+          <div className="grid content-start gap-1.5 md:col-span-2">
+            <Label htmlFor="rsvpReminderDays">{t.rsvpReminderDays}</Label>
+            <Input
+              id="rsvpReminderDays"
+              inputMode="numeric"
+              placeholder="7, 2"
+              className={`${adminControl} md:max-w-48`}
+              value={v.rsvpReminderDays}
+              aria-invalid={!!errors.rsvpReminderDays}
+              aria-describedby="rsvpReminderDays-hint"
+              onChange={(e) => set("rsvpReminderDays", e.target.value)}
+            />
+            <p
+              id="rsvpReminderDays-hint"
+              className="text-sm text-muted-foreground"
+            >
+              {t.rsvpReminderDaysHint}
+            </p>
+            <Err id="rsvpReminderDays-error" msg={errors.rsvpReminderDays} />
+          </div>
         </div>
       </Section>
 

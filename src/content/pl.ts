@@ -190,6 +190,26 @@ export const pl = {
       "np. alergia na orzechy, potrzebny nocleg z soboty na niedzielę, krzesełko dla dziecka, dojedziemy dopiero na wesele…",
     saveNotes: "Zapisz",
     notesSaved: "Zapisane. Dziękujemy!",
+    contacts: {
+      open: "Powiadomienia e-mailem lub SMS-em",
+      hintOff: (many: boolean) =>
+        many
+          ? "Chcecie dostać potwierdzenie odpowiedzi i przypomnienie przed terminem? Zostawcie kontakt."
+          : "Chcesz dostać potwierdzenie odpowiedzi i przypomnienie przed terminem? Zostaw kontakt.",
+      hintOn: (who: string) => `Powiadomienia włączone: ${who}.`,
+      channelEmail: "e-mail",
+      channelSms: "SMS",
+      title: "Powiadomienia",
+      lead: "Wyślemy potwierdzenie odpowiedzi, przypomnienie przed terminem i ważne informacje organizacyjne. Danych nie przekażemy nikomu poza dostawcą wysyłki.",
+      privacy: "Jak przetwarzamy dane",
+      email: "Adres e-mail",
+      phone: "Telefon komórkowy",
+      emailRequired: "Podaj adres e-mail, aby otrzymywać e-maile.",
+      save: "Zapisz",
+      saving: "Zapisywanie…",
+      saved: "Zapisane. Dziękujemy!",
+      close: "Zamknij",
+    },
   },
 
   rsvp: {
@@ -513,6 +533,9 @@ export const pl = {
       rsvpDeadline: "Termin potwierdzenia obecności",
       rsvpDeadlineHint:
         "Czas warszawski. Zostaw puste, aby nie ustawiać terminu.",
+      rsvpReminderDays: "Przypomnienia o odpowiedzi",
+      rsvpReminderDaysHint:
+        "Ile dni przed terminem przypomnieć zaproszeniom bez odpowiedzi, np. „7, 2”. Tylko goście, którzy zgodzili się na e-maile lub SMS-y. Zostaw puste, aby nie wysyłać.",
       contacts: "Kontakt na zaproszeniu",
       contactsHint:
         "Numery drukowane na zaproszeniu (PDF). Puste wiersze są pomijane.",
@@ -1687,6 +1710,50 @@ export const pl = {
       "Ten link do planu dnia już nie działa. Poproś parę młodą o nowy.",
     limitedTitle: "Spróbuj za chwilę",
     limitedBody: "Zbyt wiele prób otwarcia linku. Spróbuj ponownie później.",
+  },
+
+  /**
+   * Outgoing e-mails and SMS (rendered by the worker). SMS texts stay within
+   * GSM-7 once diacritics are stripped (plain "-", no "–"), or each message
+   * costs 70-char UCS-2 segments.
+   */
+  notifications: {
+    attending: "będzie",
+    declined: "nie będzie",
+    pending: "brak odpowiedzi",
+    guestLine: (name: string, answers: string) => `${name}: ${answers}`,
+    eventAnswer: (event: string, answer: string) => `${event} – ${answer}`,
+    signOff: "Do zobaczenia!",
+    footer:
+      "Dostajesz tę wiadomość, bo zgodziłeś(-aś) się na powiadomienia na stronie zaproszenia. Możesz to zmienić tam w każdej chwili.",
+    openInvitation: "Otwórz zaproszenie",
+    confirmation: {
+      subject: (couple: string) => `Dziękujemy za odpowiedź – ${couple}`,
+      preview: "Dziękujemy za potwierdzenie obecności",
+      intro: "dziękujemy za odpowiedź! Oto, co zapisaliśmy:",
+      changeUntil: (date: string) =>
+        `Odpowiedź możecie zmienić do ${date} na stronie zaproszenia:`,
+      change: "Odpowiedź możecie zmienić na stronie zaproszenia:",
+      sms: (couple: string, link: string) =>
+        `Dziękujemy za odpowiedź na zaproszenie! Podgląd i zmiany: ${link} - ${couple}`,
+    },
+    reminder: {
+      subject: (date: string) =>
+        `Przypomnienie: prosimy o odpowiedź do ${date}`,
+      preview: "Czekamy na Waszą odpowiedź",
+      body: (weddingDate: string, deadline: string) =>
+        `nie mamy jeszcze Waszej odpowiedzi na zaproszenie na nasz ślub ${weddingDate}. Prosimy o potwierdzenie obecności do ${deadline}. Wystarczy jedno kliknięcie:`,
+      sms: (couple: string, deadline: string, link: string) =>
+        `Przypominamy o potwierdzeniu obecności na naszym ślubie do ${deadline}: ${link} - ${couple}`,
+    },
+    thankYou: {
+      subject: (couple: string) => `Dziękujemy! – ${couple}`,
+      preview: "Dziękujemy, że byliście z nami",
+      body: "dziękujemy, że byliście z nami w tym wyjątkowym dniu. Zdjęcia i księgę gości znajdziecie na stronie:",
+      signOff: "Ściskamy,",
+      sms: (couple: string, link: string) =>
+        `Dziękujemy, że byliście z nami! Zdjęcia i księga gości: ${link} - ${couple}`,
+    },
   },
 
   common: {

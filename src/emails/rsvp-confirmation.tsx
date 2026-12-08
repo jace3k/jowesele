@@ -1,52 +1,44 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from "react-email";
+import { Text } from "react-email";
+import { pl } from "../content/pl";
+import { GuestEmail, textStyle } from "./_components/layout";
 
 export interface RsvpConfirmationProps {
   salutation: string;
   coupleNames: string;
   summaryLines: string[];
-  appUrl: string;
+  /** Formatted RSVP deadline, or null when there is none. */
+  deadline: string | null;
+  /** The household's own invitation link (/g/[token]). */
+  link: string;
 }
 
-/** Polish RSVP confirmation email. Rendered with @react-email/render in the worker. */
+const t = pl.notifications.confirmation;
+
+/** Polish RSVP confirmation email. Rendered with react-email in the worker. */
 export default function RsvpConfirmation({
   salutation,
   coupleNames,
   summaryLines,
-  appUrl,
+  deadline,
+  link,
 }: RsvpConfirmationProps) {
   return (
-    <Html lang="pl">
-      <Head />
-      <Preview>Dziękujemy za potwierdzenie obecności</Preview>
-      <Body
-        style={{ fontFamily: "Georgia, serif", backgroundColor: "#faf7f2" }}
-      >
-        <Container style={{ padding: "24px", maxWidth: "560px" }}>
-          <Heading as="h1">{salutation},</Heading>
-          <Text>dziękujemy za odpowiedź! Oto, co zapisaliśmy:</Text>
-          {summaryLines.map((line) => (
-            <Text key={line}>• {line}</Text>
-          ))}
-          <Text>
-            Odpowiedź możesz zmienić do terminu podanego na stronie:{" "}
-            <a href={appUrl}>{appUrl}</a>
-          </Text>
-          <Text>
-            Do zobaczenia!
-            <br />
-            {coupleNames}
-          </Text>
-        </Container>
-      </Body>
-    </Html>
+    <GuestEmail
+      preview={t.preview}
+      salutation={salutation}
+      link={link}
+      coupleNames={coupleNames}
+    >
+      <Text style={textStyle}>{t.intro}</Text>
+      {summaryLines.map((line) => (
+        <Text key={line} style={{ ...textStyle, margin: "4px 0 4px 12px" }}>
+          • {line}
+        </Text>
+      ))}
+      <Text style={textStyle}>
+        {deadline ? t.changeUntil(deadline) : t.change}
+      </Text>
+    </GuestEmail>
   );
 }
 
@@ -54,10 +46,9 @@ RsvpConfirmation.PreviewProps = {
   salutation: "Drodzy Anno i Piotrze",
   coupleNames: "Ola i Kuba",
   summaryLines: [
-    "Anna – ślub i wesele: będzie",
-    "Piotr – ślub i wesele: będzie",
+    "Anna: Ślub – będzie, Wesele – będzie",
+    "Piotr: Ślub – będzie, Wesele – nie będzie",
   ],
-  appUrl: "http://localhost:3000",
+  deadline: "15 maja 2027",
+  link: "http://localhost:3000/g/AAAAAAAAAAAAAAAAAAAAAA",
 } satisfies RsvpConfirmationProps;
-
-// TODO(emails): rsvp-reminder.tsx, thank-you.tsx
