@@ -46,3 +46,33 @@ export const guestbookSource = pgEnum("guestbook_source", [
   "table",
   "admin",
 ]);
+/** Guest wish ("please play"), the couple's must-play, or a "please don't play". */
+export const songKind = pgEnum("song_kind", [
+  "request",
+  "must_play",
+  "do_not_play",
+]);
+export const songSource = pgEnum("song_source", [
+  "invitation",
+  "table",
+  "admin",
+]);
+export const songStatus = pgEnum("song_status", [
+  "pending",
+  "approved",
+  "hidden",
+]);
+/** What the DJ / couple decided; independent of moderation. */
+export const songDjStatus = pgEnum("song_dj_status", [
+  "new",
+  "planned",
+  "played",
+  "rejected",
+]);
+/** Streaming link parsed server-side into platform + id (lib/music/links.ts). */
+export const songPlatform = pgEnum("song_platform", [
+  "spotify",
+  "youtube",
+  "tidal",
+  "apple_music",
+]);

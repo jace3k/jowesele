@@ -10,7 +10,16 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { id, timestamps, tstz } from "./_shared";
-import { guestbookSource, guestbookStatus, photoStatus } from "./enums";
+import {
+  guestbookSource,
+  guestbookStatus,
+  photoStatus,
+  songDjStatus,
+  songKind,
+  songPlatform,
+  songSource,
+  songStatus,
+} from "./enums";
 import { invitations } from "./invitations";
 
 /**
@@ -88,13 +97,67 @@ export const guestbookHearts = pgTable(
   (t) => [primaryKey({ columns: [t.entryId, t.invitationId] })],
 );
 
-export const songRequests = pgTable("song_requests", {
+/**
+ * Music wishes. `link_platform` + `link_id` come from a pasted streaming link
+ * (parsed server-side, the URL itself is not stored); `normalized_key` is the
+ * folded "title|artist" used to spot duplicates.
+ */
+export const songRequests = pgTable(
+  "song_requests",
+  {
+    id: id(),
+    invitationId: uuid("invitation_id").references(() => invitations.id, {
+      onDelete: "set null",
+    }),
+    kind: songKind("kind").notNull().default("request"),
+    source: songSource("source").notNull().default("invitation"),
+    title: text("title").notNull(),
+    artist: text("artist"),
+    linkPlatform: songPlatform("link_platform"),
+    linkId: text("link_id"),
+    requesterName: text("requester_name"),
+    dedication: text("dedication"),
+    status: songStatus("status").notNull().default("approved"),
+    djStatus: songDjStatus("dj_status").notNull().default("new"),
+    normalizedKey: text("normalized_key").notNull().default(""),
+    flagged: boolean("flagged").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    index("song_requests_status_kind_idx").on(t.status, t.kind),
+    index("song_requests_invitation_idx").on(t.invitationId),
+    index("song_requests_key_idx").on(t.normalizedKey),
+  ],
+);
+
+/** One vote per household per request. */
+export const songVotes = pgTable(
+  "song_votes",
+  {
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => songRequests.id, { onDelete: "cascade" }),
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => invitations.id, { onDelete: "cascade" }),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.requestId, t.invitationId] })],
+);
+
+/**
+ * The couple's key moments (entrance, first dance, cake…), shown to guests in
+ * `position` order. `surprise` hides the song from guests (label only).
+ */
+export const musicMoments = pgTable("music_moments", {
   id: id(),
-  invitationId: uuid("invitation_id").references(() => invitations.id, {
-    onDelete: "set null",
-  }),
-  title: text("title").notNull(),
+  position: integer("position").notNull().default(0),
+  label: text("label").notNull(),
+  title: text("title"),
   artist: text("artist"),
-  url: text("url"),
+  linkPlatform: songPlatform("link_platform"),
+  linkId: text("link_id"),
+  note: text("note"),
+  surprise: boolean("surprise").notNull().default(false),
   ...timestamps,
 });

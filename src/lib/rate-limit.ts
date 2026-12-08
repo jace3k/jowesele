@@ -20,6 +20,12 @@ const limiters = {
     points: 20,
     duration: 15 * 60,
   }),
+  /** /dj/[token] read-only DJ list: brute-force protection. */
+  djLookup: new RateLimiterMemory({
+    keyPrefix: "dj",
+    points: 20,
+    duration: 15 * 60,
+  }),
   rsvpSubmit: new RateLimiterMemory({
     keyPrefix: "rsvp",
     points: 20,

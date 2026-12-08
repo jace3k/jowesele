@@ -4,12 +4,12 @@
  *  - HTML navigations: network-first, fall back to cached copy, then /offline
  *    (so plan, venues and accommodation keep working with weak signal at the venue)
  *  - /_next/static/*, /icons/*, /media/thumbs/*: cache-first (immutable)
- *  - never cached: /admin*, /api/*, /g/*, /w/*, /ekipa/* (secret links),
+ *  - never cached: /admin*, /api/*, /g/*, /w/*, /ekipa/*, /dj/* (secret links),
  *    non-GET requests, /media/display|originals
  * Bump VERSION on any change to this file's caching logic.
  * TODO(pwa): verify in production build; add app-shell routes to PRECACHE if useful.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const PRECACHE = ["/offline"];
@@ -49,7 +49,8 @@ self.addEventListener("fetch", (event) => {
     p.startsWith("/api/") ||
     p.startsWith("/g/") ||
     p.startsWith("/w/") ||
-    p.startsWith("/ekipa/")
+    p.startsWith("/ekipa/") ||
+    p.startsWith("/dj/")
   )
     return;
 

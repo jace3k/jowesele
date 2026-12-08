@@ -45,7 +45,10 @@ type Toggle =
   | "guestbookPublic"
   | "guestbookTableWriting"
   | "galleryPublicToGuests"
-  | "seatingVisible";
+  | "seatingVisible"
+  | "musicEnabled"
+  | "musicModeration"
+  | "musicPublic";
 
 /** `under`: a sub-option shown indented and disabled while its parent is off. */
 const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
@@ -67,6 +70,9 @@ const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
     label: t.guestbookTableWriting,
     under: "guestbookEnabled",
   },
+  { key: "musicEnabled", label: t.music },
+  { key: "musicModeration", label: t.musicModeration, under: "musicEnabled" },
+  { key: "musicPublic", label: t.musicPublic, under: "musicEnabled" },
   { key: "seatingVisible", label: t.seating },
 ];
 
@@ -306,6 +312,45 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section title={t.musicSection} hint={t.musicSectionHint}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid content-start gap-1.5">
+            <Label htmlFor="musicRequestLimit">{t.musicLimit}</Label>
+            <Input
+              id="musicRequestLimit"
+              inputMode="numeric"
+              className={adminControl}
+              value={v.musicRequestLimit}
+              aria-invalid={!!errors.musicRequestLimit}
+              onChange={(e) => set("musicRequestLimit", e.target.value)}
+            />
+            <Err id="musicRequestLimit-error" msg={errors.musicRequestLimit} />
+          </div>
+          <div className="grid content-start gap-1.5">
+            <Label htmlFor="musicRequestDeadline">{t.musicDeadline}</Label>
+            <Input
+              id="musicRequestDeadline"
+              type="datetime-local"
+              className={adminControl}
+              value={v.musicRequestDeadline}
+              aria-invalid={!!errors.musicRequestDeadline}
+              aria-describedby="musicRequestDeadline-hint"
+              onChange={(e) => set("musicRequestDeadline", e.target.value)}
+            />
+            <p
+              id="musicRequestDeadline-hint"
+              className="text-sm text-muted-foreground"
+            >
+              {t.musicDeadlineHint}
+            </p>
+            <Err
+              id="musicRequestDeadline-error"
+              msg={errors.musicRequestDeadline}
+            />
+          </div>
+        </div>
       </Section>
     </form>
   );
