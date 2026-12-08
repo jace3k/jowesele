@@ -128,6 +128,38 @@ immutable` caching.
 - Shared server code in `src/lib/photos/` (queries, access, file deletion).
 - `<img>` (not the Next optimizer, which would fetch `/media` without cookies).
 
+## Wedding-day load (added 2026-12-08)
+
+The rush: ~150 phones on one venue Wi-Fi / carrier-NAT IP, many uploading at
+once. Layers, from the phone inward:
+
+1. **Phone queue.** Two uploads per phone. 503 (busy) and 429 (rate limit)
+   carry `Retry-After`; the phone waits ("Czeka na swoją kolej…") and retries
+   with exponential backoff + jitter (up to 40 tries), network drops and
+   gateway errors up to 8. Leaving the page mid-queue asks first.
+2. **Upload cap.** At most `PHOTO_UPLOAD_MAX_CONCURRENT` (16) uploads stream
+   into the app at once; the rest get 503 before any quota is spent. A phone
+   that sends nothing for 60 s is dropped so it can't hold a slot.
+3. **Disk guard.** Uploads stop (507) when free space under `UPLOADS_DIR`
+   would fall below `PHOTO_MIN_FREE_DISK_MB` (2 GB): Postgres shares the disk.
+   Free space is shown in the admin stats.
+4. **Rate limits per phone, not per IP.** Each table-QR scan gets its own
+   session id; uploads are limited per household / per phone (60 / 10 min),
+   with a generous per-IP ceiling (2000 / 10 min). Invitation and table-QR
+   lookups count failed attempts only, so valid scans never lock each other out.
+5. **Processing queue.** pg-boss + worker container (1.5 CPU, 1 GB) at
+   `PHOTO_WORKER_CONCURRENCY` (2); a rush only lengthens the backlog. HEIC
+   decoding (whole image in JS memory) runs one at a time; other formats are
+   read from disk sequentially by libvips.
+6. **Cheap gallery polling.** While own photos process, phones ask how many
+   are left (one query) with 5 → 30 s backoff for up to 20 min, and re-render
+   only when some are ready. Photo settings are cached in-process for 5 s
+   (invalidated on save) because every thumbnail request reads them.
+
+Measured locally (dev server, cap lowered to 3): 30 simultaneous 9.7 MB
+12 MP uploads all accepted within 15 s (45 transparent 503 retries); the
+worker drained them in ~72 s; peak worker RSS 356 MB.
+
 ## Left to the builder
 
 Exact copy, icons, breakpoints, and the toast wording.

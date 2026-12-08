@@ -12,20 +12,39 @@ export function formatBytes(bytes: number): string {
 }
 
 /** Headline figures above the photo grid. */
-export function PhotoStats({ stats }: { stats: AdminPhotoStats }) {
+export function PhotoStats({
+  stats,
+  freeBytes,
+  lowDiskBytes,
+}: {
+  stats: AdminPhotoStats;
+  /** Free space on the uploads volume; null when unknown. */
+  freeBytes: number | null;
+  /** Below this the free-space figure turns red (uploads stop at half). */
+  lowDiskBytes: number;
+}) {
   const items = [
     { label: s.visible, value: String(stats.ready) },
     { label: s.hidden, value: String(stats.hidden) },
     { label: s.processing, value: String(stats.processing) },
     { label: s.failed, value: String(stats.failed), warn: stats.failed > 0 },
     { label: s.size, value: formatBytes(stats.bytes) },
+    ...(freeBytes === null
+      ? []
+      : [
+          {
+            label: s.free,
+            value: formatBytes(freeBytes),
+            warn: freeBytes < lowDiskBytes,
+          },
+        ]),
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-xl border bg-card px-4 py-3 shadow-xs last:col-span-2 sm:last:col-span-1"
+          className="rounded-xl border bg-card px-4 py-3 shadow-xs"
         >
           <dt className="text-sm text-muted-foreground">{item.label}</dt>
           <dd

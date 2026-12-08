@@ -3,15 +3,21 @@
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { deleteOwnPhoto, loadMorePhotos } from "@/app/(guest)/zdjecia/actions";
+import {
+  countStillProcessing,
+  deleteOwnPhoto,
+  loadMorePhotos,
+} from "@/app/(guest)/zdjecia/actions";
 import { pl } from "@/content/pl";
 import type { GalleryPage, GalleryPhoto } from "@/lib/photos/queries";
 import type { GalleryCursor } from "@/lib/validation/photos";
 import { PhotoViewer, viewerAction } from "./photo-viewer";
 
 const t = pl.photos;
-const POLL_MS = 4000;
-const MAX_POLLS = 30;
+/** Poll backoff while own photos are processing: 5 s → 30 s, for 20 min. */
+const POLL_FIRST_MS = 5000;
+const POLL_MAX_MS = 30_000;
+const POLL_FOR_MS = 20 * 60_000;
 
 /** Shown while the household's own uploads are still in the worker. */
 function ProcessingTile() {
@@ -56,17 +62,37 @@ export function GuestGallery({
   );
   const cursor = next === undefined ? initial.next : next;
 
-  // Own photos still processing: refresh until the worker is done.
-  const processing = list.some((p) => p.status === "processing");
+  // Own photos still in the worker queue: ask cheaply (one query, no page
+  // render) with backoff, and re-render only once some are ready. At peak
+  // the queue may take a while, and a hundred phones re-rendering the page
+  // every few seconds would compete with the worker for the same server.
+  const processingKey = list
+    .filter((p) => p.status === "processing")
+    .map((p) => p.id)
+    .join(",");
   useEffect(() => {
-    if (!processing) return;
-    let polls = 0;
-    const id = setInterval(() => {
-      if (++polls > MAX_POLLS) clearInterval(id);
-      else router.refresh();
-    }, POLL_MS);
-    return () => clearInterval(id);
-  }, [processing, router]);
+    if (!processingKey) return;
+    const ids = processingKey.split(",").slice(0, 200);
+    const until = Date.now() + POLL_FOR_MS;
+    let delay = POLL_FIRST_MS;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const tick = async () => {
+      if (stopped || Date.now() > until) return;
+      if (!document.hidden) {
+        const left = await countStillProcessing(ids).catch(() => ids.length);
+        if (stopped) return;
+        if (left < ids.length) return router.refresh();
+      }
+      delay = Math.min(POLL_MAX_MS, delay * 1.5);
+      timer = setTimeout(tick, delay);
+    };
+    timer = setTimeout(tick, delay);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [processingKey, router]);
 
   if (list.length === 0) {
     return <p className="text-lg text-dwor-ink/80">{emptyText}</p>;

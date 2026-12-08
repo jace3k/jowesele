@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
+import { invalidatePhotoSettings } from "@/lib/photos/viewer";
 import { generateToken } from "@/lib/tokens";
 import { fieldErrors } from "@/lib/validation/invitation-admin";
 import { settingsSchema } from "@/lib/validation/settings";
@@ -23,6 +24,7 @@ export async function saveSettings(
     .update(settings)
     .set({ ...rest, contactPhones: contacts })
     .where(eq(settings.id, 1));
+  invalidatePhotoSettings();
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -34,5 +36,6 @@ export async function regenerateTableQrToken(): Promise<void> {
     .update(settings)
     .set({ tableQrToken: generateToken() })
     .where(eq(settings.id, 1));
+  invalidatePhotoSettings();
   revalidatePath("/admin/ustawienia");
 }

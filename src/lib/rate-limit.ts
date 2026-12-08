@@ -8,7 +8,12 @@ import { RateLimiterMemory, type RateLimiterRes } from "rate-limiter-flexible";
  * Admin login is throttled by Better Auth itself (see lib/auth/server.ts).
  */
 const limiters = {
-  /** /g/[token] and manual code entry — brute-force protection. */
+  /**
+   * /g/[token], manual code entry and /w/[tableToken] — brute-force
+   * protection. Counts FAILED lookups only (see `refund`): at the venue
+   * dozens of guests share one Wi-Fi / carrier-NAT IP, and valid scans must
+   * never lock each other out.
+   */
   tokenLookup: new RateLimiterMemory({
     keyPrefix: "token",
     points: 20,
@@ -42,10 +47,19 @@ const limiters = {
     points: 60,
     duration: 10 * 60,
   }),
-  /** Stricter: anonymous table-QR uploads share one secret. */
+  /** Per table-QR session (one phone), same budget as a household. */
   photoUploadTable: new RateLimiterMemory({
     keyPrefix: "photo-table",
-    points: 30,
+    points: 60,
+    duration: 10 * 60,
+  }),
+  /**
+   * Abuse ceiling per IP for table-QR uploads (re-scanning mints new
+   * sessions). Generous: the whole venue may share one IP.
+   */
+  photoUploadTableIp: new RateLimiterMemory({
+    keyPrefix: "photo-table-ip",
+    points: 2000,
     duration: 10 * 60,
   }),
   guestbook: new RateLimiterMemory({
@@ -78,6 +92,15 @@ export async function consume(
       retryAfterS: Math.ceil((e as RateLimiterRes).msBeforeNext / 1000),
     };
   }
+}
+
+/**
+ * Gives a consumed point back, for limits that count failed attempts only:
+ * callers `consume` before trying (atomic, so a parallel burst can't slip past
+ * the limit) and `refund` when the attempt succeeds.
+ */
+export async function refund(name: LimiterName, key: string): Promise<void> {
+  await limiters[name].reward(key, 1);
 }
 
 /** Client IP behind Caddy (Caddy sets X-Forwarded-For; app is not exposed directly). */

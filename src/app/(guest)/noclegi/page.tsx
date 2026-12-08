@@ -1,11 +1,10 @@
 import { BedDouble, ExternalLink, MapPin, Phone } from "lucide-react";
-import { redirect } from "next/navigation";
 import { GuestLink, GuestPage, guestCard } from "@/components/guest/guest-page";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
 import { cn } from "cn";
 import { describeNights } from "@/lib/accommodation-nights";
-import { readGuestSession } from "@/lib/guest-session";
+import { requireInfoAccess } from "@/lib/guest-access";
 import { getCurrentInvitation } from "@/lib/invitation-access";
 import { googleMapsHref } from "@/lib/maps";
 import { formatPhone, normalizePhone } from "@/lib/phone";
@@ -29,16 +28,14 @@ type Place = {
 
 /**
  * Places to stay, in the couple's order. The household's assigned place comes
- * first, with the nights it asked for. Needs a guest session: the list holds
- * discount codes.
+ * first, with the nights it asked for. Closed to visitors without a session
+ * until the public window; even then discount codes stay with guests.
  */
 export default async function Page() {
+  const viewer = await requireInfoAccess();
   const invitation = await getCurrentInvitation();
-  if (!invitation && (await readGuestSession())?.kind !== "table") {
-    redirect("/");
-  }
 
-  const places = await db.query.accommodations.findMany({
+  const rows = await db.query.accommodations.findMany({
     columns: {
       id: true,
       name: true,
@@ -51,6 +48,10 @@ export default async function Page() {
     },
     orderBy: (a, { asc }) => [asc(a.sortOrder), asc(a.name)],
   });
+
+  const places = viewer
+    ? rows
+    : rows.map((p) => ({ ...p, discountCode: null }));
 
   const yours = places.find((p) => p.id === invitation?.accommodationId);
   const others = places.filter((p) => p !== yours);

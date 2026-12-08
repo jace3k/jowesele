@@ -9,12 +9,14 @@ import { tableSessionVersion } from "@/lib/tokens";
 
 /**
  * Who is looking at photos. Guest cookies are verified against the DB
- * (invitation session version), so a revoked invitation link loses access.
+ * (invitation session version / current table token), so a revoked link
+ * loses access.
  */
 export type PhotoViewer =
   | { kind: "admin"; name: string }
   | { kind: "invitation"; invitationId: string; displayName: string }
-  | { kind: "table" };
+  /** `sessionId` is per phone (set by /w/[tableToken]). */
+  | { kind: "table"; sessionId: string };
 
 export const getPhotoViewer = cache(async (): Promise<PhotoViewer | null> => {
   const session = await readGuestSession();
@@ -35,12 +37,9 @@ export const getPhotoViewer = cache(async (): Promise<PhotoViewer | null> => {
   const admin = await getAdminSession();
   if (admin) return { kind: "admin", name: admin.user.name };
   if (session?.kind === "table") {
-    const row = await db.query.settings.findFirst({
-      columns: { tableQrToken: true },
-      where: eq(settings.id, 1),
-    });
-    if (row && tableSessionVersion(row.tableQrToken) === session.ver) {
-      return { kind: "table" };
+    const { tableQrToken } = await getPhotoSettings();
+    if (tableQrToken && tableSessionVersion(tableQrToken) === session.ver) {
+      return { kind: "table", sessionId: session.sub };
     }
   }
   return null;
@@ -55,17 +54,49 @@ export async function getAdminViewer(): Promise<PhotoViewer | null> {
 export type PhotoSettings = {
   photoUploadEnabled: boolean;
   galleryPublicToGuests: boolean;
+  tableQrToken: string | null;
 };
 
-export async function getPhotoSettings(): Promise<PhotoSettings> {
-  const row = await db.query.settings.findFirst({
-    columns: { photoUploadEnabled: true, galleryPublicToGuests: true },
-    where: eq(settings.id, 1),
-  });
-  return {
-    photoUploadEnabled: row?.photoUploadEnabled ?? false,
-    galleryPublicToGuests: row?.galleryPublicToGuests ?? false,
-  };
+/**
+ * Every thumbnail request needs these, so they are cached in-process for a
+ * few seconds (one app instance). Saving settings invalidates immediately.
+ * The cache sits on globalThis because the production build loads this module
+ * separately for Server Actions and for route handlers.
+ */
+const SETTINGS_TTL_MS = 5000;
+const shared = globalThis as typeof globalThis & {
+  photoSettingsCache?: { at: number; value: Promise<PhotoSettings> };
+};
+
+export function getPhotoSettings(): Promise<PhotoSettings> {
+  const now = Date.now();
+  let cached = shared.photoSettingsCache;
+  if (!cached || now - cached.at > SETTINGS_TTL_MS) {
+    const value = db.query.settings
+      .findFirst({
+        columns: {
+          photoUploadEnabled: true,
+          galleryPublicToGuests: true,
+          tableQrToken: true,
+        },
+        where: eq(settings.id, 1),
+      })
+      .then((row) => ({
+        photoUploadEnabled: row?.photoUploadEnabled ?? false,
+        galleryPublicToGuests: row?.galleryPublicToGuests ?? false,
+        tableQrToken: row?.tableQrToken ?? null,
+      }));
+    // A failed query must not stick in the cache.
+    value.catch(() => (shared.photoSettingsCache = undefined));
+    cached = { at: now, value };
+    shared.photoSettingsCache = cached;
+  }
+  return cached.value;
+}
+
+/** Call after changing photo toggles or the table token. */
+export function invalidatePhotoSettings(): void {
+  shared.photoSettingsCache = undefined;
 }
 
 /**

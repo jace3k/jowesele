@@ -41,7 +41,7 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
           </Link>
         </div>
       )}
-      <SiteMenu visible={links} />
+      {links.length > 0 && <SiteMenu visible={links} />}
       <main id={MAIN_ID} className="flex-1">
         {children}
       </main>

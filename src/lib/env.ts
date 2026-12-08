@@ -36,6 +36,13 @@ const schema = z.object({
     .positive()
     .max(8)
     .default(2),
+  PHOTO_UPLOAD_MAX_CONCURRENT: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(200)
+    .default(16),
+  PHOTO_MIN_FREE_DISK_MB: z.coerce.number().int().nonnegative().default(2048),
 
   EMAIL_DRIVER: z.enum(["resend", "console"]).default("console"),
   RESEND_API_KEY: z.string().optional(),

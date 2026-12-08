@@ -4,7 +4,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import { invitations } from "@/db/schema";
 import { readGuestSession, setGuestSession } from "@/lib/guest-session";
-import { consume } from "@/lib/rate-limit";
+import { consume, refund } from "@/lib/rate-limit";
 import { isWellFormedToken, normalizeInvitationCode } from "@/lib/tokens";
 
 export type OpenResult = "ok" | "invalid" | "limited";
@@ -19,14 +19,16 @@ export async function openInvitationByToken(
   ip: string,
 ): Promise<OpenResult> {
   const token = normalizeInvitationCode(rawToken);
+  // Only failures count: guests at the venue share one IP.
   if (!(await consume("tokenLookup", ip)).ok) return "limited";
-  if (!isWellFormedToken(token)) return "invalid";
-
-  const invitation = await db.query.invitations.findFirst({
-    columns: { id: true, sessionVersion: true },
-    where: eq(invitations.token, token),
-  });
+  const invitation = isWellFormedToken(token)
+    ? await db.query.invitations.findFirst({
+        columns: { id: true, sessionVersion: true },
+        where: eq(invitations.token, token),
+      })
+    : undefined;
   if (!invitation) return "invalid";
+  await refund("tokenLookup", ip);
 
   await setGuestSession("invitation", invitation.id, invitation.sessionVersion);
   await db

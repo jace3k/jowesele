@@ -1,4 +1,5 @@
 import { ExternalLink, Phone } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { GuestLink, GuestPage, guestCard } from "@/components/guest/guest-page";
 import { pl } from "@/content/pl";
@@ -162,6 +163,14 @@ export default async function Page() {
       </div>
 
       <p className="text-sm text-dwor-ink/70">{t.updated}</p>
+
+      {/* Visitors without access have no menu to get back with. */}
+      <Link
+        href="/"
+        className="inline-flex min-h-11 items-center text-lg underline underline-offset-4"
+      >
+        {pl.nav.home}
+      </Link>
     </GuestPage>
   );
 }
