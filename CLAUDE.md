@@ -15,6 +15,7 @@ The guest and admin features are built. Mark any new gap with a `TODO(<area>)` c
 - No automated tests: don't write any (the test suites were removed on purpose).
 - Visual checks of `/admin` are allowed: after UI changes there, screenshot the affected pages with `pnpm admin:shot [--themes light,dark] [--sizes 1440x900,390x844] /admin/<page> ...` (needs `pnpm dev` running) and look at the PNGs in `.impeccable/review/shots/`. It logs in as the local dev-only admin `visual-check@example.invalid`, whose credentials live in the gitignored `.env.dev-admin` (keep that account; recreate it with `ADMIN_PASSWORD=<value from .env.dev-admin> pnpm admin:create --email visual-check@example.invalid --name "Visual check"` if the dev DB is reset). Other browser-driver checks only when the user asks.
 - Keep answers short and concrete.
+- Work done in a worktree is merged into local `main` at the end, without asking. Commit in the worktree (after `pnpm lint && pnpm typecheck`), leave it with `ExitWorktree` (`action: "keep"`), then run `git merge --no-ff <branch>` in the main checkout. If the work is unfinished, checks fail, the merge conflicts in a way you can't safely resolve, or the main checkout isn't on `main`, don't merge; say why. This does not cover pushing `main`.
 
 ## Hard rules
 
