@@ -1,18 +1,23 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { warsawIsoDay } from "@/lib/dates";
 import { songKey } from "@/lib/music/normalize";
 import { generateInvitationCode, generateToken } from "@/lib/tokens";
 import { env } from "@/lib/env";
 import { db, pgClient } from "./index";
 import {
   accommodations,
+  adminTasks,
   crewMembers,
   events,
   guestbookEntries,
   guestbookHearts,
+  guestPreferences,
   guests,
   invitationEvents,
+  invitationLogistics,
   invitations,
   musicMoments,
+  rsvpResponses,
   scheduleItemCrew,
   scheduleItems,
   settings,
@@ -41,7 +46,7 @@ async function main() {
   await db.execute(sql`
     TRUNCATE invitations, events, accommodations,
              photos, guestbook_entries, song_requests, music_moments, tables, notification_log, settings,
-             crew_members
+             crew_members, admin_tasks
     RESTART IDENTITY CASCADE`);
 
   await db.insert(settings).values({
@@ -352,10 +357,147 @@ async function main() {
     },
   ]);
 
+  await seedAnswers(seededInvitations);
   await seedGuestbook(seededInvitations);
   await seedMusic(seededInvitations);
+  await seedAdminTasks();
 
   console.info("Seed complete.");
+}
+
+/**
+ * RSVP answers for the dashboard: two households answered (one with a hotel
+ * place, diets, an allergy and a long open note; one partly declining with a
+ * handled note), one declined, two not answered (one opened, one never).
+ */
+async function seedAnswers(invs: { id: string; displayName: string }[]) {
+  const [kowalscy, halina, , zielinscy, tomasz] = invs;
+  if (!kowalscy || !halina || !zielinscy || !tomasz) return;
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+  const hotel = await db.query.accommodations.findFirst({
+    columns: { id: true },
+  });
+  const firstNight = nextDay(weddingDate);
+
+  async function answer(
+    invitationId: string,
+    opts: {
+      attends: (firstName: string) => boolean;
+      prefs?: Record<
+        string,
+        {
+          diet?: "vegetarian" | "vegan" | "gluten_free" | "other";
+          allergies?: string;
+          needsHighChair?: boolean;
+        }
+      >;
+      hotelNights?: string[];
+      notes?: string;
+      handled?: boolean;
+      answeredDaysAgo: number;
+    },
+  ) {
+    const invited = await db.query.invitationEvents.findMany({
+      where: (ie, { eq }) => eq(ie.invitationId, invitationId),
+      columns: { eventId: true },
+    });
+    const household = await db.query.guests.findMany({
+      where: (g, { eq }) => eq(g.invitationId, invitationId),
+      columns: { id: true, firstName: true },
+    });
+    for (const g of household) {
+      const status = opts.attends(g.firstName)
+        ? ("attending" as const)
+        : ("declined" as const);
+      await db.insert(rsvpResponses).values(
+        invited.map((e) => ({ guestId: g.id, eventId: e.eventId, status })),
+      );
+      const p = opts.prefs?.[g.firstName];
+      await db.insert(guestPreferences).values({
+        guestId: g.id,
+        diet: p?.diet ?? "standard",
+        allergies: p?.allergies ?? null,
+        needsHighChair: p?.needsHighChair ?? false,
+      });
+    }
+    const answeredAt = daysAgo(opts.answeredDaysAgo);
+    await db.insert(invitationLogistics).values({
+      invitationId,
+      needsAccommodation: !!opts.hotelNights,
+      accommodationNights: opts.hotelNights?.join(",") ?? null,
+      notes: opts.notes ?? null,
+      notesUpdatedAt: opts.notes ? answeredAt : null,
+      notesHandledAt: opts.handled ? daysAgo(1) : null,
+    });
+    await db
+      .update(invitations)
+      .set({
+        rsvpSubmittedAt: answeredAt,
+        lastOpenedAt: answeredAt,
+        openCount: 3,
+      })
+      .where(eq(invitations.id, invitationId));
+  }
+
+  await answer(kowalscy.id, {
+    attends: () => true,
+    prefs: {
+      Anna: { allergies: "Orzechy włoskie i laskowe" },
+      Zosia: { diet: "vegetarian" },
+      Staś: { needsHighChair: true },
+    },
+    hotelNights: [weddingDate, firstNight],
+    notes:
+      "Czy Staś może spać z nami w pokoju? Potrzebujemy łóżeczka.\n\n" +
+      "Zosia nie je mięsa & ryb, a menu dla dzieci <do 10 lat> " +
+      "chętnie zobaczymy wcześniej. Dojedziemy dopiero w sobotę rano, " +
+      "bo w piątek pracujemy do późna.",
+    answeredDaysAgo: 4,
+  });
+  if (hotel) {
+    await db
+      .update(invitations)
+      .set({ accommodationId: hotel.id })
+      .where(eq(invitations.id, kowalscy.id));
+  }
+  await answer(zielinscy.id, {
+    attends: (name) => name !== "Ewa",
+    prefs: { Krzysztof: { diet: "gluten_free" } },
+    hotelNights: [weddingDate],
+    notes: "Czy przy sali jest parking?",
+    handled: true,
+    answeredDaysAgo: 9,
+  });
+  await answer(tomasz.id, {
+    attends: () => false,
+    notes: "Bardzo przepraszam, w tym terminie jestem za granicą.",
+    answeredDaysAgo: 2,
+  });
+
+  // Not answered: Halina opened the link twice and left a phone number.
+  await db
+    .update(invitations)
+    .set({ lastOpenedAt: daysAgo(6), openCount: 2 })
+    .where(eq(invitations.id, halina.id));
+  await db
+    .update(guests)
+    .set({ phoneE164: "+48600123456" })
+    .where(eq(guests.invitationId, halina.id));
+}
+
+/** The couple's own tasks: one overdue, one due today, one done. */
+async function seedAdminTasks() {
+  const today = warsawIsoDay(new Date());
+  const shift = (n: number) =>
+    new Date(Date.parse(`${today}T12:00:00Z`) + n * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+  await db.insert(adminTasks).values([
+    { title: "Potwierdzić degustację tortu", dueOn: shift(-2) },
+    { title: "Wysłać DJ-owi listę piosenek", dueOn: today },
+    { title: "Zamówić winietki", dueOn: shift(10) },
+    { title: "Zarezerwować fotografa", doneAt: new Date() },
+  ]);
 }
 
 /** A few guestbook entries in every state: approved, pinned, pending, flagged, capsule. */

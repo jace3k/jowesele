@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { id, timestamps, tstz } from "./_shared";
+import { adminUsers } from "./auth";
 import { notificationChannel, notificationStatus } from "./enums";
 import { guests } from "./invitations";
 
@@ -89,4 +90,26 @@ export const settings = pgTable(
     ...timestamps,
   },
   (t) => [check("settings_singleton", sql`${t.id} = 1`)],
+);
+
+/**
+ * The couple's own to-do list on the admin dashboard, shared by both admins.
+ * `due_on` is a calendar day (not an instant); null assignee = both.
+ */
+export const adminTasks = pgTable(
+  "admin_tasks",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    dueOn: date("due_on", { mode: "string" }),
+    assigneeId: uuid("assignee_id").references(() => adminUsers.id, {
+      onDelete: "set null",
+    }),
+    doneAt: tstz("done_at"),
+    createdBy: uuid("created_by").references(() => adminUsers.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps,
+  },
+  (t) => [index("admin_tasks_done_due_idx").on(t.doneAt, t.dueOn)],
 );
