@@ -108,6 +108,8 @@ Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served s
 
 `SiteMenu` gets its links from `visibleGuestLinks()` (`src/lib/guest-nav.ts`), called in the guest layout: switched-off features, seating before `seating_visible`, and the RSVP card for table sessions are hidden (admins see all). This is UX only; each page still checks access itself.
 
+Visitors without a session get no menu until the public window opens, 2 Warsaw calendar days before `settings.wedding_date` (`src/lib/guest-access.ts`); it stays open afterwards. Then `/plan` and `/noclegi` (without discount codes) open to everyone; both use `requireInfoAccess()`. `/miejsca` is always public. `site_ready` still gates everything.
+
 ### PWA
 
 `src/app/manifest.ts` and the hand-written `public/sw.js`: network-first for pages with a `/offline` fallback, cache-first for `/_next/static`, icons and thumbnails. It never caches `/admin`, `/api`, `/g`, `/w`, `/ekipa`, `/dj` or non-GET requests. Bump `VERSION` in `sw.js` when its caching logic changes. It is registered only in production.
