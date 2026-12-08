@@ -27,7 +27,7 @@ export const entries = {
 export const external = [
   "sharp",
   "@node-rs/argon2",
-  "heic-convert",
+  "heic-decode",
   "pg-native",
 ];
 

@@ -17,7 +17,7 @@ UI language: **Polish**. Code and docs: English. Conventions and architecture ar
 | Guest auth  | Invitation token in the QR → HMAC-signed httpOnly cookie               |
 | Admin auth  | Better Auth (email + password, argon2id, no sign-up)                   |
 | Jobs        | pg-boss (Postgres-backed) in a separate `worker` container             |
-| Images      | sharp + heic-convert (iPhone HEIC), EXIF stripped from derivatives     |
+| Images      | sharp + heic-decode (iPhone HEIC), EXIF stripped from derivatives      |
 | Email / SMS | Resend + React Email / SMSAPI.pl (opt-in); `console` drivers in dev    |
 | PWA         | `app/manifest.ts` + hand-written `public/sw.js`                        |
 | Hosting     | Single VPS, Docker Compose, Caddy (automatic HTTPS)                    |

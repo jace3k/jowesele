@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, ImagePlus, Loader2, RotateCw, X } from "lucide-react";
+import { Check, ImagePlus, ImageUp, Loader2, RotateCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { toast } from "sonner";
 import { adminButton } from "@/components/admin/controls";
+import { useFileDrop } from "@/components/photos/use-file-drop";
 import {
   PHOTO_ACCEPT,
   usePhotoUpload,
@@ -15,7 +16,10 @@ import { pl } from "@/content/pl";
 const t = pl.admin.photos;
 const g = pl.photos;
 
-/** "Dodaj zdjęcia" button plus a floating progress panel while uploading. */
+/**
+ * "Dodaj zdjęcia" button plus a floating progress panel while uploading. On
+ * desktop, files dragged over the window show a full-page drop overlay.
+ */
 export function AdminUploader({ maxMb }: { maxMb: number }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -26,9 +30,24 @@ export function AdminUploader({ maxMb }: { maxMb: number }) {
       router.refresh();
     },
   });
+  const { dragging } = useFileDrop(addFiles, { anywhere: true });
 
   return (
     <>
+      {dragging && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm"
+        >
+          <div className="flex size-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary text-center">
+            <ImageUp className="size-12 text-primary" />
+            <p className="text-xl font-semibold">{t.dropOverlay}</p>
+            <p className="text-sm text-muted-foreground">
+              {t.dropOverlayHint} · {g.maxSize(maxMb)}
+            </p>
+          </div>
+        </div>
+      )}
       <input
         ref={input}
         type="file"
@@ -43,6 +62,7 @@ export function AdminUploader({ maxMb }: { maxMb: number }) {
       <Button
         type="button"
         className={adminButton}
+        title={t.uploadDropHint}
         onClick={() => input.current?.click()}
       >
         {busy ? (

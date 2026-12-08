@@ -1,6 +1,7 @@
 "use client";
 
-import { Camera, Check, RotateCw } from "lucide-react";
+import { cn } from "cn";
+import { Camera, Check, ImageUp, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { guestCard } from "@/components/guest/guest-page";
@@ -10,6 +11,7 @@ import {
   type UploadItem,
   usePhotoUpload,
 } from "./use-photo-upload";
+import { useFileDrop } from "./use-file-drop";
 
 const t = pl.photos;
 const CAPTION_KEY = "wesele-photo-caption";
@@ -19,7 +21,8 @@ const cta =
 
 /**
  * Guest upload card. Table-QR guests have no household name, so they may type
- * a caption, remembered on this device for the rest of the evening.
+ * a caption, remembered on this device for the rest of the evening. On
+ * devices with a mouse the button sits in a drag-and-drop area.
  */
 export function GuestUploader({
   maxMb,
@@ -46,6 +49,12 @@ export function GuestUploader({
       caption.current.value = localStorage.getItem(CAPTION_KEY) ?? "";
     }
   }, [askCaption]);
+
+  const add = (files: Iterable<File>) => {
+    setThanks(false);
+    addFiles(files, caption.current?.value ?? "");
+  };
+  const { dragging, over, zoneProps } = useFileDrop(add);
 
   const total = items.length;
 
@@ -75,24 +84,49 @@ export function GuestUploader({
         multiple
         hidden
         onChange={(e) => {
-          if (e.target.files?.length) {
-            setThanks(false);
-            addFiles(e.target.files, caption.current?.value ?? "");
-          }
+          if (e.target.files?.length) add(e.target.files);
           e.target.value = "";
         }}
       />
-      <button
-        type="button"
-        className={cta}
-        onClick={() => input.current?.click()}
+      <div
+        {...zoneProps}
+        className={cn(
+          "space-y-4 rounded-2xl transition-colors pointer-fine:border-2 pointer-fine:border-dashed pointer-fine:border-dwor-ink/30 pointer-fine:px-6 pointer-fine:py-8",
+          dragging &&
+            "pointer-fine:border-dwor-moss pointer-fine:bg-dwor-moss/5",
+          over && "pointer-fine:border-solid pointer-fine:bg-dwor-moss/10",
+        )}
       >
-        <Camera aria-hidden className="size-6" />
-        {busy ? t.uploading : t.upload}
-      </button>
-      <p className="text-center text-base text-dwor-ink/70">
-        {t.uploadHint} {t.maxSize(maxMb)}
-      </p>
+        <div
+          aria-hidden
+          className="hidden flex-col items-center gap-2 text-center pointer-fine:flex"
+        >
+          <ImageUp
+            className={cn(
+              "size-10 text-dwor-moss transition-transform",
+              over && "-translate-y-1",
+            )}
+          />
+          <p className="text-lg font-semibold">
+            {over ? t.dropRelease : t.dropTitle}
+          </p>
+          <p className="text-base text-dwor-ink/70">{t.dropOr}</p>
+        </div>
+        <button
+          type="button"
+          className={cn(
+            cta,
+            "pointer-fine:mx-auto pointer-fine:flex pointer-fine:w-fit",
+          )}
+          onClick={() => input.current?.click()}
+        >
+          <Camera aria-hidden className="size-6" />
+          {busy ? t.uploading : t.upload}
+        </button>
+        <p className="text-center text-base text-dwor-ink/70">
+          {t.uploadHint} {t.maxSize(maxMb)}
+        </p>
+      </div>
 
       <p
         aria-live="polite"
