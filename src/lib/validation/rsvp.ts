@@ -32,33 +32,45 @@ export const phoneSchema = z
     return e164;
   });
 
-export const guestRsvpSchema = z
+export const guestRsvpSchema = z.object({
+  guestId: z.uuid(),
+  events: z.array(
+    z.object({
+      eventId: z.uuid(),
+      status: z.enum(["attending", "declined"]),
+    }),
+  ),
+  diet: dietSchema,
+  allergies: optionalText(500),
+  needsHighChair: z.boolean().default(false),
+});
+
+/** One guest's contact details and notification consent (guest page). */
+export const guestContactSchema = z
   .object({
     guestId: z.uuid(),
-    events: z.array(
-      z.object({
-        eventId: z.uuid(),
-        status: z.enum(["attending", "declined"]),
-      }),
-    ),
-    diet: dietSchema,
-    allergies: optionalText(500),
-    needsHighChair: z.boolean().default(false),
     email: z
       .union([
         z.literal(""),
-        z.email({ message: "Nieprawidłowy adres e-mail" }),
+        z.email({ message: "Nieprawidłowy adres e-mail" }).max(254),
       ])
-      .transform((v) => (v === "" ? null : v.toLowerCase()))
-      .optional(),
-    phone: phoneSchema.optional(),
-    emailOptIn: z.boolean().default(false),
-    smsOptIn: z.boolean().default(false),
+      .transform((v) => (v === "" ? null : v.toLowerCase())),
+    phone: phoneSchema,
+    emailOptIn: z.boolean(),
+    smsOptIn: z.boolean(),
+  })
+  .refine((g) => !g.emailOptIn || !!g.email, {
+    path: ["email"],
+    message: "Podaj adres e-mail, aby otrzymywać e-maile",
   })
   .refine((g) => !g.smsOptIn || !!g.phone, {
     path: ["phone"],
     message: "Podaj numer telefonu, aby otrzymywać SMS-y",
   });
+
+export const contactsSubmissionSchema = z.object({
+  guests: z.array(guestContactSchema).min(1).max(20),
+});
 
 /** The companion a guest may bring (invitation.allow_plus_one). */
 export const plusOneSchema = z.object({

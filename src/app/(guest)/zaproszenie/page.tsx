@@ -11,6 +11,7 @@ import {
   RsvpProvider,
   type RsvpFormGuest,
 } from "@/components/invitation/rsvp-context";
+import { ContactPreferences } from "@/components/invitation/contact-preferences";
 import { RsvpAnswer } from "@/components/invitation/rsvp-answer";
 import "@/components/invitation/invitation.css";
 import { pl } from "@/content/pl";
@@ -24,6 +25,7 @@ import {
   warsawIsoDay,
 } from "@/lib/dates";
 import { getCurrentInvitation } from "@/lib/invitation-access";
+import { formatPhone } from "@/lib/phone";
 import { isRsvpOpen } from "@/lib/rsvp-deadline";
 
 export const metadata = { title: pl.invitation.pageTitle };
@@ -235,6 +237,19 @@ export default async function Page() {
                   deadline={
                     deadline ? pl.rsvp.deadline(formatDate(deadline)) : null
                   }
+                />
+
+                <ContactPreferences
+                  guests={invitation.guests
+                    .filter((g) => !g.isChild)
+                    .map((g) => ({
+                      id: g.id,
+                      name: [g.firstName, g.lastName].filter(Boolean).join(" "),
+                      email: g.email ?? "",
+                      phone: g.phoneE164 ? formatPhone(g.phoneE164) : "",
+                      emailOptIn: g.emailOptIn,
+                      smsOptIn: g.smsOptIn,
+                    }))}
                 />
 
                 <footer className="mt-6 border-t border-dwor-gold/40 pt-4">

@@ -1,4 +1,4 @@
-import { PgBoss } from "pg-boss";
+import { PgBoss, type SendOptions } from "pg-boss";
 import { env } from "@/lib/env";
 import { jobNames, jobs, type JobName, type JobPayload } from "./definitions";
 
@@ -27,11 +27,15 @@ export function getBoss(): Promise<PgBoss> {
   return globalForBoss.boss;
 }
 
-/** Type-safe enqueue with payload validation. */
+/**
+ * Type-safe enqueue with payload validation. Resolves to the job id, or null
+ * when a singleton key rejected it as a duplicate.
+ */
 export async function enqueue<N extends JobName>(
   name: N,
   payload: JobPayload<N>,
+  options: SendOptions = {},
 ) {
   const data = jobs[name].schema.parse(payload);
-  return (await getBoss()).send(name, data);
+  return (await getBoss()).send(name, data, options);
 }

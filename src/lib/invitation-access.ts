@@ -74,6 +74,11 @@ export const getCurrentInvitation = cache(async () => {
           lastName: true,
           isChild: true,
           isPlusOne: true,
+          email: true,
+          phoneE164: true,
+          emailOptIn: true,
+          smsOptIn: true,
+          smsOptInAt: true,
         },
         with: {
           preferences: {
