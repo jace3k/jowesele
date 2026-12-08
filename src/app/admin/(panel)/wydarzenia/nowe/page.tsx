@@ -5,12 +5,14 @@ import { EventForm } from "@/components/admin/events/event-form";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
 import { invitations } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth/session";
 
 const t = pl.admin.events;
 
 export const metadata = { title: t.newTitle };
 
 export default async function Page() {
+  await requireAdmin();
   const [[row], s] = await Promise.all([
     db.select({ n: count() }).from(invitations),
     db.query.settings.findFirst({ columns: { weddingDate: true } }),

@@ -7,10 +7,12 @@ import { pl } from "@/content/pl";
 import { db } from "@/db";
 import { toWarsawLocalInput } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
+import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: pl.admin.nav.settings };
 
 export default async function Page() {
+  await requireAdmin();
   const s = await db.query.settings.findFirst();
   if (!s) throw new Error("Settings row missing: run db:seed or db:migrate");
 

@@ -5,12 +5,14 @@ import { InvitationForm } from "@/components/admin/invitations/invitation-form";
 import { pl } from "@/content/pl";
 import { listEvents, listHotels } from "@/lib/admin/invitations";
 import { formatDateTime, warsawIsoDay } from "@/lib/dates";
+import { requireAdmin } from "@/lib/auth/session";
 
 const t = pl.admin.invitations;
 
 export const metadata = { title: t.newTitle };
 
 export default async function Page() {
+  await requireAdmin();
   const [events, hotels] = await Promise.all([listEvents(), listHotels()]);
   return (
     <AdminPage title={t.newTitle}>
