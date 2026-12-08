@@ -39,3 +39,18 @@ export async function enqueue<N extends JobName>(
   const data = jobs[name].schema.parse(payload);
   return (await getBoss()).send(name, data, options);
 }
+
+/** Validated batch enqueue in one round trip (e.g. an admin broadcast). */
+export async function enqueueMany<N extends JobName>(
+  name: N,
+  payloads: JobPayload<N>[],
+) {
+  if (payloads.length === 0) return;
+  const schema = jobs[name].schema;
+  await (
+    await getBoss()
+  ).insert(
+    name,
+    payloads.map((p) => ({ data: schema.parse(p) as object })),
+  );
+}

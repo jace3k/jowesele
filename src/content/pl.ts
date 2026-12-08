@@ -578,6 +578,111 @@ export const pl = {
       cancel: "Anuluj",
       confirm: "Wygeneruj",
     },
+    notifications: {
+      description:
+        "E-maile i SMS-y do gości: wysyłka ręczna, automatyczne wiadomości i historia.",
+      testMode: (channels: string) =>
+        `Tryb testowy (${channels}): wiadomości trafiają tylko do logów workera, nic nie jest wysyłane.`,
+      stats: {
+        emailConsent: "Zgoda na e-maile",
+        smsConsent: "Zgoda na SMS-y",
+        unanswered: "Bez odpowiedzi, z kontaktem",
+        sent: "Wysłane",
+        failed: "Błędy",
+      },
+      auto: {
+        title: "Automatyczne wiadomości",
+        hint: "Wysyła je worker, tylko do gości, którzy wyrazili zgodę.",
+        confirmation:
+          "Potwierdzenie odpowiedzi: 10 minut po zapisaniu odpowiedzi na zaproszeniu.",
+        reminders: (days: string, deadline: string) =>
+          `Przypomnienia o odpowiedzi: ${days} dni przed terminem (${deadline}), o 10:00.`,
+        remindersOff: "Przypomnienia o odpowiedzi są wyłączone.",
+        noDeadline:
+          "Brak terminu odpowiedzi, więc przypomnienia nie są wysyłane.",
+        siteNotReady:
+          "Strona dla gości nie jest gotowa, więc przypomnienia czekają.",
+        change: "Zmień w ustawieniach",
+      },
+      compose: {
+        title: "Wyślij wiadomość",
+        hint: "Trafi do gości, którzy zgodzili się na wybrany kanał. Podgląd pokazuje treść dla pierwszego odbiorcy.",
+        template: "Wiadomość",
+        templates: {
+          "rsvp-reminder": "Przypomnienie o odpowiedzi",
+          "thank-you": "Podziękowanie po weselu",
+        },
+        audience: "Do kogo",
+        audiences: {
+          unanswered: "Zaproszenia bez odpowiedzi",
+          attending: "Goście obecni na wydarzeniu",
+          all: "Wszyscy goście",
+        },
+        reminderOnlyUnanswered:
+          "Przypomnienie trafia tylko do zaproszeń bez odpowiedzi.",
+        channels: "Kanały",
+        channelLabels: { email: "E-mail", sms: "SMS" },
+        recipients: (email: number, sms: number, households: number) =>
+          `Odbiorcy: e-mail ${email}, SMS ${sms} · ${households} ${plural(households, ["zaproszenie", "zaproszenia", "zaproszeń"])}`,
+        noRecipients:
+          "Nikt z tej grupy nie zgodził się na wybrane kanały, więc nie ma do kogo wysłać.",
+        counting: "Liczenie odbiorców…",
+        previewFor: (name: string) => `Podgląd dla: ${name}`,
+        emailPreview: "Podgląd e-maila",
+        subject: (s: string) => `Temat: ${s}`,
+        smsPreview: "Podgląd SMS-a",
+        smsStats: (length: number, segments: number, ucs2: boolean) =>
+          `${length} ${plural(length, ["znak", "znaki", "znaków"])} · ${segments} ${plural(segments, ["część", "części", "części"])}${ucs2 ? " · znaki spoza GSM skracają część do 70" : ""}`,
+        send: "Wyślij",
+        sending: "Wysyłanie…",
+        confirmTitle: "Wysłać wiadomość?",
+        confirmBody: (n: number, template: string) =>
+          `${n} ${plural(n, ["wiadomość", "wiadomości", "wiadomości"])} („${template}”) trafi do kolejki. Tego nie da się cofnąć.`,
+        confirm: "Wyślij",
+        cancel: "Anuluj",
+        queued: (n: number) =>
+          `Dodano do kolejki: ${n} ${plural(n, ["wiadomość", "wiadomości", "wiadomości"])}.`,
+      },
+      log: {
+        title: "Historia wysyłki",
+        filtersLabel: "Filtr statusu",
+        filters: {
+          all: "Wszystkie",
+          sent: "Wysłane",
+          failed: "Błędy",
+          skipped: "Pominięte",
+        },
+        columns: {
+          when: "Kiedy",
+          guest: "Gość",
+          template: "Wiadomość",
+          channel: "Kanał",
+          status: "Status",
+          recipient: "Odbiorca",
+        },
+        templates: {
+          "rsvp-confirmation": "Potwierdzenie odpowiedzi",
+          "rsvp-reminder": "Przypomnienie o odpowiedzi",
+          "thank-you": "Podziękowanie",
+        } as Record<string, string>,
+        status: {
+          queued: "W kolejce",
+          sent: "Wysłane",
+          failed: "Błąd",
+          skipped: "Pominięte",
+        },
+        reasons: {
+          "no consent or no address": "brak zgody lub adresu",
+          "already answered": "już odpowiedzieli",
+        } as Record<string, string>,
+        deletedGuest: "Gość usunięty",
+        empty: "Nic jeszcze nie wysłano.",
+        emptyFiltered: "Brak wpisów dla tego filtra.",
+        newer: "Nowsze",
+        older: "Starsze",
+        page: (p: number, n: number) => `Strona ${p} z ${n}`,
+      },
+    },
     navLabel: "Nawigacja panelu",
     breadcrumbLabel: "Ścieżka",
     subtitle: "Panel administracyjny",
