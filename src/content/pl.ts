@@ -490,6 +490,7 @@ export const pl = {
   pwa: {
     installHint:
       "Dodaj do ekranu głównego, aby mieć plan wesela zawsze pod ręką.",
+    installLabel: "Wskazówka: dodaj do ekranu głównego",
     dismiss: "Zamknij",
     offlineTitle: "Brak połączenia",
     offlineBody:

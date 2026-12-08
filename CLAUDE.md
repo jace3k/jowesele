@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A private wedding guest web app (~50–300 guests) running on a single Ubuntu VPS in Docker Compose. Each household gets a printed invitation with a unique QR code → `/g/[token]` → signed cookie → personalized app, with no login. Two admin accounts (the couple) manage everything under `/admin`.
 
-The guest and admin features are built. The few remaining gaps (PWA install hint…) are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
+The guest and admin features are built. The few remaining gaps are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
 
 ## Workflow rules
 

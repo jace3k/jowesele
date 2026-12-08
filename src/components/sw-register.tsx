@@ -16,5 +16,3 @@ export function ServiceWorkerRegister() {
   }, []);
   return null;
 }
-
-// TODO(pwa): dismissible "Dodaj do ekranu głównego" hint (pl.pwa.installHint) for mobile.
