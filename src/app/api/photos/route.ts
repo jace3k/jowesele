@@ -3,7 +3,6 @@ import { mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import busboy from "busboy";
 import { eq } from "drizzle-orm";
 import { fileTypeFromFile } from "file-type";
@@ -31,6 +30,35 @@ import {
 
 /** No bytes for this long → the upload is dropped and its slot freed. */
 const IDLE_TIMEOUT_MS = 60_000;
+
+/**
+ * Request body chunks, failing when a phone stalls on bad venue Wi-Fi so it
+ * can't hold an upload slot. Each read is raced against the timer because
+ * cancelling (or destroying a `Readable.fromWeb`) doesn't settle until the
+ * stalled phone sends again, so the cancel is never awaited.
+ */
+async function* readWithIdleTimeout(body: ReadableStream<Uint8Array>) {
+  const reader = body.getReader();
+  let done = false;
+  try {
+    while (!done) {
+      let timer: NodeJS.Timeout | undefined;
+      const chunk = await Promise.race([
+        reader.read(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error("upload idle timeout")),
+            IDLE_TIMEOUT_MS,
+          );
+        }),
+      ]).finally(() => clearTimeout(timer));
+      done = chunk.done;
+      if (chunk.value) yield chunk.value;
+    }
+  } finally {
+    if (!done) void reader.cancel().catch(() => {});
+  }
+}
 
 /**
  * POST /api/photos — one photo per request, multipart/form-data with an
@@ -122,26 +150,11 @@ export async function POST(request: Request) {
       // rejection must not surface as an unhandled one.
       written.catch(() => {});
     });
-    // A phone that stalls on bad venue Wi-Fi must not hold a slot for long.
-    const source = Readable.fromWeb(
-      request.body as WebReadableStream<Uint8Array>,
+    await pipeline(
+      Readable.from(readWithIdleTimeout(request.body), { objectMode: false }),
+      bb,
     );
-    let idle: NodeJS.Timeout | undefined;
-    const arm = () => {
-      clearTimeout(idle);
-      idle = setTimeout(
-        () => source.destroy(new Error("upload idle timeout")),
-        IDLE_TIMEOUT_MS,
-      );
-    };
-    source.on("data", arm);
-    arm();
-    try {
-      await pipeline(source, bb);
-      await written;
-    } finally {
-      clearTimeout(idle);
-    }
+    await written;
 
     if (!gotFile || size === 0) return error("bad_request", 400);
     if (truncated) return error("too_large", 413);
