@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ComingSoon } from "@/components/guest/coming-soon";
 import { MAIN_ID, SiteMenu } from "@/components/guest/site-menu";
+import { InstallHint } from "@/components/install-hint";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
@@ -41,6 +42,7 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
       <main id={MAIN_ID} className="flex-1">
         {children}
       </main>
+      <InstallHint />
     </>
   );
 }
