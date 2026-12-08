@@ -7,7 +7,12 @@
  *  - never cached: /admin*, /api/*, /g/*, /w/*, /ekipa/*, /dj/* (secret links),
  *    non-GET requests, /media/display|originals
  * Bump VERSION on any change to this file's caching logic.
- * TODO(pwa): verify in production build; add app-shell routes to PRECACHE if useful.
+ * Checked against a production build (2026-12-08, headless Chromium): visited
+ * guest pages render and hydrate offline, unvisited ones get /offline, secret
+ * and admin paths never reach the caches. Guest pages are deliberately not
+ * precached: they need the guest cookie, and a cached redirect would break
+ * navigations. Re-check after changing this file: next build, run
+ * .next/standalone/server.js with NODE_ENV=production, then go offline.
  */
 const VERSION = "v3";
 const PAGES = `pages-${VERSION}`;
