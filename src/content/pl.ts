@@ -1953,6 +1953,8 @@ export const pl = {
         "Z listy gości zostawimy tylko imię i inicjał nazwiska, na pamiątkę i do podziękowań.",
       keepsakes:
         "Zdjęcia, wpisy w księdze gości i propozycje piosenek zostają jako pamiątka z wesela, dopóki nie poprosisz o ich usunięcie. Wpisy z „kapsuły czasu” otworzymy w pierwszą rocznicę ślubu.",
+      backups:
+        "Kopie zapasowe strony (zaszyfrowane) nadpisują się same, więc usunięte dane znikają także z nich, w ciągu około pół roku.",
     },
     rights: {
       title: "Twoje prawa",

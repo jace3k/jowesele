@@ -137,6 +137,7 @@ export default async function Page() {
             )}
             <li>{t.retention.names}</li>
             <li>{t.retention.keepsakes}</li>
+            <li>{t.retention.backups}</li>
           </ul>
         </Section>
 
