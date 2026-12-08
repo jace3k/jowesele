@@ -4,7 +4,7 @@ A private web app for our wedding. Each household gets a printed invitation with
 
 UI language: **Polish**. Code and docs: English. Conventions and architecture are in [CLAUDE.md](CLAUDE.md).
 
-> **Status: skeleton.** Infrastructure, DB schema, admin login, core libraries, Docker and backups work. Most feature pages are placeholders marked `TODO(<area>)`.
+> **Status: feature-complete.** Guest pages (RSVP, plan, venues, accommodation, photos, guestbook, music, seating) and the admin panel are built. Any new gap gets a `TODO(<area>)` marker (`grep -rn "TODO(" src scripts public`).
 
 ## Stack
 
@@ -177,9 +177,10 @@ docker compose -p wesele-test down -v
 - [ ] Test-upload an iPhone HEIC photo and confirm it shows up in the gallery.
 - [ ] "Gdzie siedzę?" enabled (`seating_visible`) once the seating plan is final.
 - [ ] Phone number for problems on the info page; admin accounts logged in on both phones.
+- [ ] Final guest list (`/admin/zaproszenia` → "Lista gości (CSV)": head counts per event, diets, allergies, tables) sent to the caterer and the venue.
 
 ## After the wedding (RODO)
 
 - Send the thank-you email with the gallery link.
 - Download all photo originals (`/admin/zdjecia` → ZIP).
-- Run `pnpm data:purge` (in production: `docker compose run --rm app node dist/data-purge.mjs`) to anonymize guest personal data. Its internals are still a TODO.
+- Run `pnpm data:purge` (in production: `docker compose run --rm app node dist/data-purge.mjs`) to see what would be anonymized, then again with `--apply` (flags: `--force`, `--originals`, `--crew`; see the script header).

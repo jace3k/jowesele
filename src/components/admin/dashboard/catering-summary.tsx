@@ -1,3 +1,4 @@
+import { FileSpreadsheet } from "lucide-react";
 import { pl } from "@/content/pl";
 import type { CateringSummary as Summary } from "@/lib/admin/dashboard";
 import type { Diet } from "@/lib/admin/invitations";
@@ -15,7 +16,21 @@ const DIETS: Diet[] = [
 /** Compact figures for the caterer and the venue. */
 export function CateringSummary({ catering }: { catering: Summary }) {
   return (
-    <DashboardSection title={t.title}>
+    <DashboardSection
+      title={t.title}
+      action={
+        catering.events.length > 0 && (
+          <a
+            href="/admin/zaproszenia/eksport.csv"
+            download
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <FileSpreadsheet aria-hidden className="size-4" />
+            {pl.admin.invitations.export}
+          </a>
+        )
+      }
+    >
       {catering.events.length === 0 ? (
         <DashboardEmpty>{t.noEvents}</DashboardEmpty>
       ) : (

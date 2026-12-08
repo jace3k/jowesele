@@ -1,19 +1,10 @@
 import { pl } from "@/content/pl";
 import { requireAdmin } from "@/lib/auth/session";
+import { type CsvValue, csvResponse } from "@/lib/csv";
 import { formatDateTime, formatIsoDay, warsawIsoDay } from "@/lib/dates";
 import { getEntriesForExport } from "@/lib/guestbook/queries";
 
 const t = pl.admin.guestbook;
-
-/**
- * Semicolon-separated (what Polish Excel expects), quoted, and with
- * spreadsheet formula prefixes neutralised (CSV injection).
- */
-function cell(value: string | number | null): string {
-  let s = value === null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
-}
 
 /** GET /admin/ksiega-gosci/eksport.csv — every entry, oldest first. */
 export async function GET() {
@@ -22,7 +13,7 @@ export async function GET() {
   const c = t.csv;
   const yes = (b: boolean) => (b ? c.yes : c.no);
 
-  const lines = [
+  const lines: CsvValue[][] = [
     [
       c.createdAt,
       c.author,
@@ -55,13 +46,5 @@ export async function GET() {
       r.hearts,
     ]),
   ];
-  const body = `﻿${lines.map((l) => l.map(cell).join(";")).join("\r\n")}\r\n`;
-
-  return new Response(body, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="ksiega-gosci-${warsawIsoDay(new Date())}.csv"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return csvResponse(`ksiega-gosci-${warsawIsoDay(new Date())}.csv`, lines);
 }

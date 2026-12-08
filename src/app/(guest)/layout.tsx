@@ -6,6 +6,7 @@ import { ServiceWorkerRegister } from "@/components/sw-register";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
 import { getAdminSession } from "@/lib/auth/session";
+import { visibleGuestLinks } from "@/lib/guest-nav";
 
 export default async function GuestLayout({ children }: LayoutProps<"/">) {
   const row = await db.query.settings.findFirst({
@@ -20,6 +21,8 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
       <ComingSoon coupleNames={row?.coupleNames ?? pl.home.coupleFallback} />
     );
   }
+
+  const links = await visibleGuestLinks();
 
   return (
     <>
@@ -38,7 +41,7 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
           </Link>
         </div>
       )}
-      <SiteMenu />
+      <SiteMenu visible={links} />
       <main id={MAIN_ID} className="flex-1">
         {children}
       </main>

@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A private wedding guest web app (~50–300 guests) running on a single Ubuntu VPS in Docker Compose. Each household gets a printed invitation with a unique QR code → `/g/[token]` → signed cookie → personalized app, with no login. Two admin accounts (the couple) manage everything under `/admin`.
 
-The guest and admin features are built. The few remaining gaps are marked with `TODO(<area>)` comments or `PagePlaceholder`; find them with `grep -rn "TODO(" src scripts public`.
+The guest and admin features are built. Mark any new gap with a `TODO(<area>)` comment (or `PagePlaceholder` for an unbuilt page) so `grep -rn "TODO(" src scripts public` finds it; at the moment it finds none.
 
 ## Workflow rules
 
@@ -101,7 +101,11 @@ Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served s
 
 ### Admin dashboard
 
-`/admin` is loaded by `getDashboard()` (`src/lib/admin/dashboard.ts`). It reuses `listInvitations()` / `invitationTotals()` for RSVP figures and `getAdminAccommodation()` for hotel figures, so its numbers always match `/admin/zaproszenia` and `/admin/noclegi`; don't re-derive them. Generated to-do items (`generatedTodos()`) are counts that vanish at zero. Household notes have `notes_updated_at` / `notes_handled_at`: `saveRsvp` sets the first and clears the second only when the note text changes, so plain autosaves don't reopen a handled note. The couple's own tasks live in `admin_tasks`, whose `due_on` is a calendar `date` (not `timestamptz`), compared with `daysUntil()`. Actions are in `src/app/admin/(panel)/actions.ts`.
+`/admin` is loaded by `getDashboard()` (`src/lib/admin/dashboard.ts`). It reuses `listInvitations()` / `invitationTotals()` for RSVP figures and `getAdminAccommodation()` for hotel figures, so its numbers always match `/admin/zaproszenia` and `/admin/noclegi`; don't re-derive them. Generated to-do items (`generatedTodos()`) are counts that vanish at zero. Household notes have `notes_updated_at` / `notes_handled_at`: `saveRsvp` sets the first and clears the second only when the note text changes, so plain autosaves don't reopen a handled note. The couple's own tasks live in `admin_tasks`, whose `due_on` is a calendar `date` (not `timestamptz`), compared with `daysUntil()`. Actions are in `src/app/admin/(panel)/actions.ts`. CSV downloads (`/admin/zaproszenia/eksport.csv` guest list for the caterer and venue, plus the guestbook and music exports) are admin route handlers built on `csvResponse()` (`src/lib/csv.ts`: semicolons, BOM, formula-injection guard).
+
+### Guest menu
+
+`SiteMenu` gets its links from `visibleGuestLinks()` (`src/lib/guest-nav.ts`), called in the guest layout: switched-off features, seating before `seating_visible`, and the RSVP card for table sessions are hidden (admins see all). This is UX only; each page still checks access itself.
 
 ### PWA
 

@@ -1,6 +1,9 @@
 import { pl } from "@/content/pl";
 
-// TODO(guest-ui): hide links the guest can't use (e.g. seat before seating is published).
+/**
+ * Every guest menu entry, in menu order. The guest layout filters it down to
+ * what the viewer can use (`visibleGuestLinks()` in lib/guest-nav.ts).
+ */
 export const guestLinks = [
   ["/", pl.nav.home],
   ["/zaproszenie", pl.nav.rsvp],
@@ -12,3 +15,6 @@ export const guestLinks = [
   ["/muzyka", pl.nav.music],
   ["/stol", pl.nav.seat],
 ] as const;
+
+export type GuestLink = (typeof guestLinks)[number];
+export type GuestHref = GuestLink[0];

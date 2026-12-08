@@ -301,3 +301,83 @@ export async function getInvitationDetail(id: string) {
 export type InvitationDetail = NonNullable<
   Awaited<ReturnType<typeof getInvitationDetail>>
 >;
+
+/**
+ * Every guest, one row each, for the caterer and the venue: households in
+ * name order, guests in their invitation order. Answers per event, diet,
+ * allergies and table. Contact details are left out on purpose (RODO).
+ */
+export async function getGuestsForExport() {
+  const rows = await db.query.invitations.findMany({
+    columns: { displayName: true },
+    with: {
+      guests: {
+        orderBy: (g, { asc }) => [asc(g.sortOrder), asc(g.createdAt)],
+        columns: {
+          firstName: true,
+          lastName: true,
+          isChild: true,
+          childAge: true,
+          isPlusOne: true,
+        },
+        with: {
+          rsvps: { columns: { eventId: true, status: true } },
+          preferences: {
+            columns: {
+              diet: true,
+              allergies: true,
+              needsHighChair: true,
+              notes: true,
+            },
+          },
+          seat: {
+            columns: {},
+            with: {
+              piece: {
+                columns: {},
+                with: { table: { columns: { name: true, number: true } } },
+              },
+            },
+          },
+        },
+      },
+      events: { columns: { eventId: true } },
+      logistics: { columns: { needsAccommodation: true, notes: true } },
+    },
+  });
+
+  return rows
+    .sort((a, b) => collator.compare(a.displayName, b.displayName))
+    .flatMap((inv) => {
+      const invited = new Set(inv.events.map((e) => e.eventId));
+      return inv.guests.map((g) => {
+        const table = g.seat?.piece.table ?? null;
+        return {
+          invitationName: inv.displayName,
+          firstName: g.firstName,
+          lastName: g.lastName,
+          isChild: g.isChild,
+          childAge: g.childAge,
+          isPlusOne: g.isPlusOne,
+          status: guestStatus(g.rsvps),
+          /** Per event id: the answer, or null when not invited to it. */
+          statusByEvent: (eventId: string): GuestStatus | null =>
+            invited.has(eventId)
+              ? (g.rsvps.find((r) => r.eventId === eventId)?.status ??
+                "pending")
+              : null,
+          diet: g.preferences?.diet ?? "standard",
+          allergies: g.preferences?.allergies?.trim() || null,
+          needsHighChair: g.preferences?.needsHighChair ?? false,
+          guestNotes: g.preferences?.notes?.trim() || null,
+          table: table
+            ? table.number != null
+              ? `${table.number}. ${table.name}`
+              : table.name
+            : null,
+          needsHotel: inv.logistics ? inv.logistics.needsAccommodation : null,
+          householdNote: inv.logistics?.notes?.trim() || null,
+        };
+      });
+    });
+}
