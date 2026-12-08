@@ -5,6 +5,7 @@ import { DashboardSection } from "@/components/admin/dashboard/dashboard-section
 import { GeneratedTodos } from "@/components/admin/dashboard/generated-todos";
 import { HotelList } from "@/components/admin/dashboard/hotel-list";
 import { NotesList } from "@/components/admin/dashboard/notes-list";
+import { TaskList } from "@/components/admin/dashboard/task-list";
 import { pl } from "@/content/pl";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDashboard, type DashboardData } from "@/lib/admin/dashboard";
@@ -54,6 +55,11 @@ export default async function Page() {
             {t.todo.allDone}
           </p>
         )}
+        <TaskList
+          open={data.tasks.open}
+          done={data.tasks.done}
+          admins={data.admins}
+        />
       </DashboardSection>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
