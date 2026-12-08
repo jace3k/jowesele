@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { readGuestSession, setGuestSession } from "@/lib/guest-session";
 import { getCurrentInvitation } from "@/lib/invitation-access";
 import { getPhotoSettings } from "@/lib/photos/viewer";
-import { clientIp, consume, isLimited } from "@/lib/rate-limit";
+import { clientIp, consume, refund } from "@/lib/rate-limit";
 import {
   isWellFormedCrewToken,
   safeEqual,
@@ -24,7 +24,7 @@ export async function GET(req: Request, ctx: RouteContext<"/w/[tableToken]">) {
   if (await getCurrentInvitation()) redirect("/zdjecia");
 
   const ip = clientIp(req.headers);
-  if (!(await isLimited("tokenLookup", ip)).ok) redirect("/?kod=limit");
+  if (!(await consume("tokenLookup", ip)).ok) redirect("/?kod=limit");
 
   const { tableQrToken } = await getPhotoSettings();
   if (
@@ -32,9 +32,9 @@ export async function GET(req: Request, ctx: RouteContext<"/w/[tableToken]">) {
     !isWellFormedCrewToken(tableToken) ||
     !safeEqual(tableToken, tableQrToken)
   ) {
-    await consume("tokenLookup", ip);
     redirect("/?kod=blad");
   }
+  await refund("tokenLookup", ip);
 
   const ver = tableSessionVersion(tableQrToken);
   const current = await readGuestSession();

@@ -10,7 +10,7 @@ import { RateLimiterMemory, type RateLimiterRes } from "rate-limiter-flexible";
 const limiters = {
   /**
    * /g/[token], manual code entry and /w/[tableToken] — brute-force
-   * protection. Counts FAILED lookups only (see `isLimited`): at the venue
+   * protection. Counts FAILED lookups only (see `refund`): at the venue
    * dozens of guests share one Wi-Fi / carrier-NAT IP, and valid scans must
    * never lock each other out.
    */
@@ -95,19 +95,12 @@ export async function consume(
 }
 
 /**
- * Read-only check for failure-counting limits: callers `consume` only when an
- * attempt fails, and ask this before trying.
+ * Gives a consumed point back, for limits that count failed attempts only:
+ * callers `consume` before trying (atomic, so a parallel burst can't slip past
+ * the limit) and `refund` when the attempt succeeds.
  */
-export async function isLimited(
-  name: LimiterName,
-  key: string,
-): Promise<RateLimitResult> {
-  const limiter = limiters[name];
-  const res = await limiter.get(key);
-  if (res && res.consumedPoints >= limiter.points) {
-    return { ok: false, retryAfterS: Math.ceil(res.msBeforeNext / 1000) };
-  }
-  return { ok: true };
+export async function refund(name: LimiterName, key: string): Promise<void> {
+  await limiters[name].reward(key, 1);
 }
 
 /** Client IP behind Caddy (Caddy sets X-Forwarded-For; app is not exposed directly). */
