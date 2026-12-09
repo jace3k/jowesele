@@ -302,4 +302,11 @@
   html {
     @apply font-sans;
   }
+  /* iOS Safari's native date controls keep their intrinsic width and ignore
+     width: 100%, so they spill out of narrow cards unless reset. */
+  input:is([type="date"], [type="datetime-local"], [type="time"]) {
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
