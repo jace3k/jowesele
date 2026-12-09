@@ -1425,12 +1425,14 @@ export const pl = {
       stats: {
         invitations: "Zaproszenia",
         guests: "Goście",
+        guestsWithCompanions: "z os. tow.",
         attending: "Będą",
         declined: "Nie będą",
         pending: "Bez odpowiedzi",
         hotel: "Potrzebują noclegu",
-        hotelHint: (n: number) =>
-          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}`,
+        hotelHint: (n: number, preset: number) =>
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}` +
+          (preset > 0 ? ` + ${preset} wstępnie` : ""),
         responded: (n: number, total: number) =>
           `${n} z ${total} odpowiedziało`,
         opened: (n: number, total: number) => `${n} z ${total} otworzyło link`,
