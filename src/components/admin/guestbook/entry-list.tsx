@@ -136,7 +136,7 @@ export function EntryList({
     <div className="space-y-4">
       <div
         className={cn(
-          "sticky top-0 z-20 -mx-1 flex min-h-14 flex-wrap items-center gap-2 rounded-lg px-1 py-2",
+          "sticky top-14 z-20 -mx-1 flex min-h-14 flex-wrap items-center gap-2 rounded-lg px-1 py-2",
           chosen.length > 0 &&
             "border bg-background/95 px-3 shadow-sm backdrop-blur",
         )}

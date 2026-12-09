@@ -18,7 +18,7 @@ export function listHref(
   if (next.group) params.set("group", next.group);
   if (next.sort !== "name") params.set("sort", next.sort);
   if (next.dir !== "asc") params.set("dir", next.dir);
-  if (next.view === "groups") params.set("widok", "grupy");
+  if (next.view === "table") params.set("widok", "tabela");
   const qs = params.toString();
   return qs ? `/admin/zaproszenia?${qs}` : "/admin/zaproszenia";
 }

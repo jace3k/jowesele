@@ -12,9 +12,9 @@ import { cn } from "cn";
 import { pl } from "@/content/pl";
 import {
   type GroupColor,
-  groupColors,
+  groupPalette,
 } from "@/lib/validation/invitation-group";
-import { GroupDot, groupColorStyles } from "./group-colors";
+import { GroupDot, groupColorStyles, groupTick } from "./group-colors";
 
 const g = pl.admin.invitations.groups;
 
@@ -36,7 +36,7 @@ export function SubgroupColorItems({
     <DropdownMenuGroup aria-labelledby={id}>
       <DropdownMenuLabel id={id}>{label}</DropdownMenuLabel>
       <div className="grid grid-cols-4 justify-items-center">
-        {groupColors.map((c) => (
+        {groupPalette.map((c) => (
           <DropdownMenuItem
             key={c}
             aria-label={c === value ? g.colorChosen(g.colors[c]) : g.colors[c]}
@@ -50,9 +50,7 @@ export function SubgroupColorItems({
                 groupColorStyles[c].dot,
               )}
             >
-              {c === value && (
-                <Check aria-hidden className="text-white dark:text-black" />
-              )}
+              {c === value && <Check aria-hidden className={groupTick(c)} />}
             </span>
           </DropdownMenuItem>
         ))}

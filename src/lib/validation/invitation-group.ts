@@ -10,8 +10,36 @@ export const groupColors = [
   "rose",
   "amber",
   "slate",
+  "brown",
+  "orange",
+  "yellow",
+  "lime",
+  "cyan",
+  "blue",
+  "violet",
+  "pink",
 ] as const;
 export type GroupColor = (typeof groupColors)[number];
+
+/** The same colours ordered by hue, for pickers. */
+export const groupPalette: readonly GroupColor[] = [
+  "rose",
+  "pink",
+  "plum",
+  "violet",
+  "indigo",
+  "blue",
+  "sky",
+  "cyan",
+  "teal",
+  "sage",
+  "lime",
+  "yellow",
+  "amber",
+  "orange",
+  "brown",
+  "slate",
+];
 
 /** List filter value (`?group=none`) for invitations without a group. */
 export const NO_GROUP = "none";

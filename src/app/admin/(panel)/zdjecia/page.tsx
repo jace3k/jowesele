@@ -105,7 +105,7 @@ export default async function Page({
           />
         </div>
         {settings && (
-          <aside className="lg:sticky lg:top-6 lg:self-start">
+          <aside className="lg:sticky lg:top-20 lg:self-start">
             <TableQrCard url={tableQrUrl(settings.tableQrToken)} />
           </aside>
         )}
