@@ -60,6 +60,10 @@ export const adminInvitationSchema = z
     showAccommodation: z.boolean(),
     showNotes: z.boolean(),
     notesAdmin: optionalText(2000),
+    /** Admin-only group; "" or null = ungrouped. */
+    groupId: z
+      .union([z.uuid(), z.literal(""), z.null()])
+      .transform((v) => v || null),
     eventIds: z.array(z.uuid()).max(20),
     /** Hotel shown on the invitation; "" or null = none. */
     accommodationId: z

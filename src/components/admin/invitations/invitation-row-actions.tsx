@@ -2,6 +2,7 @@
 
 import {
   FileDown,
+  FolderInput,
   Link2,
   MoreHorizontal,
   Pencil,
@@ -10,13 +11,18 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { setInvitationsGroup } from "@/app/admin/(panel)/zaproszenia/group-actions";
 import { adminIconButton } from "@/components/admin/controls";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -24,8 +30,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { pl } from "@/content/pl";
+import type { InvitationGroup } from "@/lib/admin/invitations";
 import { copyText } from "./copy-button";
 import { DeleteDialog, QrDialog, RegenerateDialog } from "./invitation-dialogs";
+import { GroupDot } from "./group-colors";
 import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
 
 const t = pl.admin.invitations;
@@ -36,12 +44,37 @@ export function InvitationRowActions({
   displayName,
   token,
   link,
+  groups = [],
+  groupId = null,
 }: {
   id: string;
   displayName: string;
   token: string;
   link: string;
+  /** With groups, the menu can move the invitation to another group. */
+  groups?: InvitationGroup[];
+  groupId?: string | null;
 }) {
+  const router = useRouter();
+  const [moving, startMove] = useTransition();
+  const NONE = "none";
+  const moveTo = (value: string) => {
+    const target = value === NONE ? null : value;
+    if (target === groupId) return;
+    const name = groups.find((x) => x.id === target)?.name ?? t.noGroup;
+    startMove(async () => {
+      let ok = false;
+      try {
+        ok = (await setInvitationsGroup([id], target)).ok;
+      } catch {
+        ok = false;
+      }
+      if (ok) {
+        toast.success(t.groups.moved(1, name));
+        router.refresh();
+      } else toast.error(t.groups.moveFailed);
+    });
+  };
   const [dialog, setDialog] = useState<"qr" | "regenerate" | "delete" | null>(
     null,
   );
@@ -112,6 +145,43 @@ export function InvitationRowActions({
               )}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+          {groups.length > 0 && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger
+                className="min-h-11 gap-2 md:min-h-8"
+                disabled={moving}
+              >
+                <FolderInput
+                  aria-hidden
+                  className="size-4 text-muted-foreground"
+                />
+                {t.groups.moveTo}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="min-w-52">
+                <DropdownMenuRadioGroup
+                  value={groupId ?? NONE}
+                  onValueChange={moveTo}
+                >
+                  {groups.map((x) => (
+                    <DropdownMenuRadioItem
+                      key={x.id}
+                      value={x.id}
+                      className="min-h-11 md:min-h-8"
+                    >
+                      <GroupDot color={x.color} />
+                      {x.name}
+                    </DropdownMenuRadioItem>
+                  ))}
+                  <DropdownMenuRadioItem
+                    value={NONE}
+                    className="min-h-11 md:min-h-8"
+                  >
+                    {t.noGroup}
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="min-h-11 md:min-h-8"

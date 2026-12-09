@@ -11,7 +11,19 @@ import {
 } from "drizzle-orm/pg-core";
 import { id, timestamps, tstz } from "./_shared";
 import { accommodations } from "./content";
-import { diet, transportMode } from "./enums";
+import { diet, groupColor, transportMode } from "./enums";
+
+/**
+ * The couple's own grouping of households (e.g. "Rodzina Panny Młodej",
+ * "Znajomi ze studiów"), for the admin list only; guests never see it.
+ */
+export const invitationGroups = pgTable("invitation_groups", {
+  id: id(),
+  name: text("name").notNull(),
+  color: groupColor("color").notNull().default("sage"),
+  sortOrder: smallint("sort_order").notNull().default(0),
+  ...timestamps,
+});
 
 /** One per household / printed invitation. `token` is the bearer secret in the QR code. */
 export const invitations = pgTable("invitations", {
@@ -48,6 +60,10 @@ export const invitations = pgTable("invitations", {
   showAccommodation: boolean("show_accommodation").notNull().default(true),
   showNotes: boolean("show_notes").notNull().default(true),
   notesAdmin: text("notes_admin"),
+  /** Admin-only grouping; null = ungrouped. */
+  groupId: uuid("group_id").references(() => invitationGroups.id, {
+    onDelete: "set null",
+  }),
   rsvpSubmittedAt: tstz("rsvp_submitted_at"),
   lastOpenedAt: tstz("last_opened_at"),
   openCount: integer("open_count").notNull().default(0),

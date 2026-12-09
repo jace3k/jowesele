@@ -38,10 +38,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { pl } from "@/content/pl";
 import { nightsWindowFromDays } from "@/lib/accommodation-nights";
 import { formatDayMonth, formatWeekday } from "@/lib/dates";
+import type { InvitationGroup } from "@/lib/admin/invitations";
 import {
   adminInvitationSchema,
   fieldErrors,
 } from "@/lib/validation/invitation-admin";
+import { GroupDot } from "./group-colors";
 import {
   emptyGuest,
   type InvitationFormGuest,
@@ -52,6 +54,8 @@ const t = pl.admin.invitations;
 const f = t.form;
 /** Radix Select can't hold "": the "no hotel" option's value. */
 const NO_HOTEL = "none";
+/** Same for "no group". */
+const NO_GROUP_VALUE = "none";
 
 type Row = InvitationFormGuest & { key: string };
 
@@ -85,6 +89,7 @@ function toPayload(values: FormValues, withIds = true) {
     showAccommodation: values.showAccommodation,
     showNotes: values.showNotes,
     notesAdmin: values.notesAdmin,
+    groupId: values.groupId,
     eventIds: values.eventIds,
     accommodationId: values.accommodationId,
     defaultNeedsAccommodation: values.defaultNeedsAccommodation,
@@ -237,9 +242,12 @@ export function InvitationForm({
   initial,
   events,
   hotels,
+  groups,
   toolbar,
   answered = false,
 }: {
+  /** The couple's invitation groups (admin-only grouping). */
+  groups: InvitationGroup[];
   invitationId?: string;
   /** The guests already saved their own hotel answer: presets no longer apply. */
   answered?: boolean;
@@ -490,6 +498,44 @@ export function InvitationForm({
               </p>
             </div>
           </div>
+          <Field
+            id={fid("groupId")}
+            label={f.group}
+            hint={groups.length > 0 ? f.groupHint : f.noGroups}
+            error={err("groupId")}
+          >
+            {(a) => (
+              <Select
+                value={values.groupId || NO_GROUP_VALUE}
+                onValueChange={(v) =>
+                  set("groupId", v === NO_GROUP_VALUE ? "" : v, true)
+                }
+                disabled={groups.length === 0}
+              >
+                <SelectTrigger {...a} className={cn(adminControl, "w-full")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    value={NO_GROUP_VALUE}
+                    className="min-h-11 md:min-h-8"
+                  >
+                    {f.groupNone}
+                  </SelectItem>
+                  {groups.map((g) => (
+                    <SelectItem
+                      key={g.id}
+                      value={g.id}
+                      className="min-h-11 md:min-h-8"
+                    >
+                      <GroupDot color={g.color} />
+                      {g.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
         </div>
 
         <Field

@@ -15,6 +15,7 @@ import {
   guests,
   invitationEvents,
   invitationLogistics,
+  invitationGroups,
   invitations,
   musicMoments,
   rsvpResponses,
@@ -44,7 +45,7 @@ const nextDay = (day: string) => {
 
 async function main() {
   await db.execute(sql`
-    TRUNCATE invitations, events, accommodations,
+    TRUNCATE invitations, invitation_groups, events, accommodations,
              photos, guestbook_entries, song_requests, music_moments, tables, notification_log, settings,
              crew_members, admin_tasks
     RESTART IDENTITY CASCADE`);
@@ -237,6 +238,7 @@ async function main() {
     maxGuests: number;
     allowPlusOne?: boolean;
     poprawiny: boolean;
+    group?: "bride" | "groom" | "friends";
     people: {
       firstName: string;
       lastName: string;
@@ -246,6 +248,7 @@ async function main() {
   }[] = [
     {
       displayName: "Anna i Piotr Kowalscy",
+      group: "bride",
       salutation: "Drodzy Anno i Piotrze",
       maxGuests: 4,
       poprawiny: true,
@@ -263,6 +266,7 @@ async function main() {
     },
     {
       displayName: "Babcia Halina Nowak",
+      group: "bride",
       salutation: "Kochana Babciu",
       maxGuests: 1,
       poprawiny: true,
@@ -270,6 +274,7 @@ async function main() {
     },
     {
       displayName: "Marta Wiśniewska z osobą towarzyszącą",
+      group: "friends",
       salutation: "Droga Marto",
       maxGuests: 2,
       allowPlusOne: true,
@@ -278,6 +283,7 @@ async function main() {
     },
     {
       displayName: "Krzysztof i Ewa Zielińscy",
+      group: "groom",
       salutation: "Drodzy Krzysztofie i Ewo",
       maxGuests: 2,
       poprawiny: false,
@@ -294,6 +300,20 @@ async function main() {
       people: [{ firstName: "Tomasz", lastName: "Wójcik" }],
     },
   ];
+
+  const seededGroups = await db
+    .insert(invitationGroups)
+    .values([
+      { name: "Rodzina Panny Młodej", color: "rose" as const, sortOrder: 0 },
+      { name: "Rodzina Pana Młodego", color: "sky" as const, sortOrder: 1 },
+      { name: "Przyjaciele", color: "amber" as const, sortOrder: 2 },
+    ])
+    .returning({ id: invitationGroups.id });
+  const groupIds = {
+    bride: seededGroups[0]?.id,
+    groom: seededGroups[1]?.id,
+    friends: seededGroups[2]?.id,
+  };
 
   const usedCodes = new Set<string>();
   const freshCode = () => {
@@ -313,6 +333,7 @@ async function main() {
         salutation: h.salutation,
         maxGuests: h.maxGuests,
         allowPlusOne: h.allowPlusOne ?? false,
+        groupId: h.group ? groupIds[h.group] : null,
       })
       .returning();
     if (!inv) throw new Error("invitation seed failed");

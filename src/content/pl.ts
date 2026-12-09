@@ -1440,6 +1440,73 @@ export const pl = {
       statusLabel: "Status",
       eventLabel: "Wydarzenie",
       allEvents: "Wszystkie wydarzenia",
+      groupLabel: "Grupa",
+      allGroups: "Wszystkie grupy",
+      noGroup: "Bez grupy",
+      view: {
+        label: "Widok listy",
+        table: "Tabela",
+        groups: "Grupy",
+      },
+      groups: {
+        add: "Nowa grupa",
+        addTitle: "Nowa grupa",
+        editTitle: "Edycja grupy",
+        name: "Nazwa grupy",
+        nameHint: "Np. Rodzina Pana Młodego, Znajomi ze studiów",
+        color: "Kolor",
+        colors: {
+          sage: "Zielony",
+          teal: "Morski",
+          sky: "Błękitny",
+          indigo: "Granatowy",
+          plum: "Fioletowy",
+          rose: "Różowy",
+          amber: "Bursztynowy",
+          slate: "Szary",
+        },
+        save: "Zapisz",
+        create: "Utwórz grupę",
+        saving: "Zapisywanie…",
+        invalid: "Popraw zaznaczone pola.",
+        notFound: "Ta grupa już nie istnieje.",
+        edit: "Edytuj grupę",
+        moveUp: "Przenieś wyżej",
+        moveDown: "Przenieś niżej",
+        delete: "Usuń grupę",
+        deleteTitle: "Usunąć grupę?",
+        deleteBody: (name: string, n: number) =>
+          n === 0
+            ? `Grupa „${name}” jest pusta i zostanie usunięta.`
+            : `Grupa „${name}” zostanie usunięta. ${n} ${plural(n, ["zaproszenie trafi", "zaproszenia trafią", "zaproszeń trafi"])} do „Bez grupy”; same zaproszenia zostają.`,
+        deleteConfirm: "Tak, usuń grupę",
+        menu: (name: string) => `Akcje grupy: ${name}`,
+        summary: (invitations: number, guests: number) =>
+          `${invitations} ${plural(invitations, ["zaproszenie", "zaproszenia", "zaproszeń"])} · ${guests} ${plural(guests, ["gość", "gości", "gości"])}`,
+        progress: (attending: number, declined: number, pending: number) =>
+          `Będzie ${attending}, nie będzie ${declined}, bez odpowiedzi ${pending}`,
+        legendAttending: (n: number) => `${n} będzie`,
+        legendDeclined: (n: number) => `${n} nie będzie`,
+        legendPending: (n: number) => `${n} bez odpowiedzi`,
+        empty: "Ta grupa jest pusta.",
+        emptyHint:
+          "Zaznacz zaproszenia i przenieś je tutaj albo wybierz grupę w edycji zaproszenia.",
+        ungroupedHint: "Zaproszenia, którym nie przypisano jeszcze grupy.",
+        introTitle: "Podzielcie gości na grupy",
+        introBody:
+          "Np. rodzina Panny Młodej, rodzina Pana Młodego, przyjaciele, praca. Grupy widzicie tylko wy, w panelu.",
+        moveTo: "Przenieś do grupy",
+        selectInvitation: (name: string) => `Zaznacz: ${name}`,
+        selectSection: (name: string) => `Zaznacz wszystkie w grupie: ${name}`,
+        selected: (n: number) =>
+          `Zaznaczono ${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}`,
+        clearSelection: "Odznacz",
+        newAndMove: "Nowa grupa…",
+        moved: (n: number, group: string) =>
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} → ${group}`,
+        moveFailed:
+          "Nie udało się przenieść. Odśwież stronę i spróbuj ponownie.",
+      },
       clearFilters: "Wyczyść filtry",
       filters: {
         all: "Wszystkie",
@@ -1545,6 +1612,10 @@ export const pl = {
         noEvents: "Nie ma jeszcze żadnych wydarzeń.",
         notes: "Notatki pary młodej",
         notesHint: "Widoczne tylko w panelu.",
+        group: "Grupa",
+        groupHint: "Tylko do porządkowania listy w panelu.",
+        groupNone: "Bez grupy",
+        noGroups: "Grupy dodasz w widoku Grupy na liście zaproszeń.",
         prefs: "Preferencje gości",
         prefsHint:
           "Każda preferencja ma tu wszystkie swoje ustawienia. Wyłączona jest dla gości całkowicie niewidoczna.",

@@ -22,6 +22,8 @@ export type InvitationFormValues = {
   showAccommodation: boolean;
   showNotes: boolean;
   notesAdmin: string;
+  /** "" = no group. */
+  groupId: string;
   eventIds: string[];
   /** "" = no hotel on the invitation. */
   accommodationId: string;

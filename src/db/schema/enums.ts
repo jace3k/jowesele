@@ -76,3 +76,15 @@ export const songPlatform = pgEnum("song_platform", [
   "tidal",
   "apple_music",
 ]);
+
+/** Accent colour of an invitation group (admin list only). */
+export const groupColor = pgEnum("group_color", [
+  "sage",
+  "teal",
+  "sky",
+  "indigo",
+  "plum",
+  "rose",
+  "amber",
+  "slate",
+]);

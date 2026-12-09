@@ -20,6 +20,7 @@ import {
   getInvitationDetail,
   guestStatus,
   listEvents,
+  listGroups,
   listHotels,
   type InvitationStatus,
 } from "@/lib/admin/invitations";
@@ -40,10 +41,11 @@ export default async function Page({
   await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [inv, events, hotels, sp] = await Promise.all([
+  const [inv, events, hotels, groups, sp] = await Promise.all([
     getInvitationDetail(id),
     listEvents(),
     listHotels(),
+    listGroups(),
     searchParams,
   ]);
   if (!inv) notFound();
@@ -127,6 +129,7 @@ export default async function Page({
               invitationId={inv.id}
               answered={inv.logistics !== null && inv.logistics !== undefined}
               hotels={hotels}
+              groups={groups}
               toolbar={
                 <DeleteInvitationButton
                   id={inv.id}
@@ -148,6 +151,7 @@ export default async function Page({
                 showAccommodation: inv.showAccommodation,
                 showNotes: inv.showNotes,
                 notesAdmin: inv.notesAdmin ?? "",
+                groupId: inv.groupId ?? "",
                 eventIds: inv.events.map((e) => e.eventId),
                 accommodationId: inv.accommodationId ?? "",
                 defaultNeedsAccommodation: inv.defaultNeedsAccommodation,

@@ -86,7 +86,7 @@ export function QrDialog({
 }
 
 /** Confirmation wrapper that keeps the dialog open while the action runs. */
-function ConfirmDialog({
+export function ConfirmDialog({
   open,
   onOpenChange,
   title,

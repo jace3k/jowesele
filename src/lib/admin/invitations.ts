@@ -1,8 +1,15 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { accommodations, diet, events, invitations } from "@/db/schema";
+import {
+  accommodations,
+  diet,
+  events,
+  invitationGroups,
+  invitations,
+} from "@/db/schema";
 import { foldText } from "@/lib/text";
+import { NO_GROUP } from "@/lib/validation/invitation-group";
 
 export { foldText };
 
@@ -43,10 +50,16 @@ export const sortKeys = [
 export type SortKey = (typeof sortKeys)[number];
 export type SortDir = "asc" | "desc";
 
+export const invitationViews = ["table", "groups"] as const;
+export type InvitationView = (typeof invitationViews)[number];
+
 export type InvitationQuery = {
   q: string;
   status: StatusFilter;
   event: string | null;
+  /** A group id, NO_GROUP, or null for every invitation. */
+  group: string | null;
+  view: InvitationView;
   sort: SortKey;
   dir: SortDir;
 };
@@ -66,10 +79,19 @@ export function parseInvitationQuery(
 ): InvitationQuery {
   const q = Array.isArray(sp.q) ? sp.q[0] : sp.q;
   const event = Array.isArray(sp.event) ? sp.event[0] : sp.event;
+  const group = Array.isArray(sp.group) ? sp.group[0] : sp.group;
+  const isId = (v: string | undefined): v is string =>
+    !!v && /^[0-9a-f-]{36}$/i.test(v);
   return {
     q: (q ?? "").trim().slice(0, 100),
     status: pick(sp.status, statusFilters, "all"),
-    event: event && /^[0-9a-f-]{36}$/i.test(event) ? event : null,
+    event: isId(event) ? event : null,
+    group: group === NO_GROUP || isId(group) ? group : null,
+    // "grupy" in the URL, like the other Polish admin slugs.
+    view:
+      (Array.isArray(sp.widok) ? sp.widok[0] : sp.widok) === "grupy"
+        ? "groups"
+        : "table",
     sort: pick(sp.sort, sortKeys, "name"),
     dir: pick(sp.dir, ["asc", "desc"] as const, "asc"),
   };
@@ -101,6 +123,20 @@ export async function listHotels() {
     .orderBy(asc(accommodations.sortOrder), asc(accommodations.name));
 }
 
+/** The couple's invitation groups, in their chosen order. */
+export async function listGroups() {
+  return db
+    .select({
+      id: invitationGroups.id,
+      name: invitationGroups.name,
+      color: invitationGroups.color,
+    })
+    .from(invitationGroups)
+    .orderBy(asc(invitationGroups.sortOrder), asc(invitationGroups.createdAt));
+}
+
+export type InvitationGroup = Awaited<ReturnType<typeof listGroups>>[number];
+
 /** All invitations with derived RSVP figures (the list is small: ≤ ~150 rows). */
 export async function listInvitations() {
   const rows = await db.query.invitations.findMany({
@@ -111,6 +147,7 @@ export async function listInvitations() {
       maxGuests: true,
       allowPlusOne: true,
       notesAdmin: true,
+      groupId: true,
       rsvpSubmittedAt: true,
       lastOpenedAt: true,
       openCount: true,
@@ -168,6 +205,7 @@ export async function listInvitations() {
       maxGuests: inv.maxGuests,
       allowPlusOne: inv.allowPlusOne,
       notesAdmin: inv.notesAdmin,
+      groupId: inv.groupId,
       rsvpSubmittedAt: inv.rsvpSubmittedAt,
       lastOpenedAt: inv.lastOpenedAt,
       openCount: inv.openCount,
@@ -233,6 +271,7 @@ export function applyInvitationQuery(
   const filtered = rows.filter((r) => {
     if (terms.some((t) => !r.searchText.includes(t))) return false;
     if (query.event && !r.eventIds.includes(query.event)) return false;
+    if (query.group && (r.groupId ?? NO_GROUP) !== query.group) return false;
     switch (query.status) {
       case "all":
         return true;

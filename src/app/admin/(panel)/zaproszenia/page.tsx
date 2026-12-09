@@ -9,11 +9,17 @@ import {
 import Link from "next/link";
 import { adminButton } from "@/components/admin/controls";
 import { AdminPage } from "@/components/admin/admin-page";
+import {
+  GroupBoard,
+  type BoardInvitation,
+} from "@/components/admin/invitations/group-board";
+import { GroupChip } from "@/components/admin/invitations/group-colors";
 import { InvitationFilters } from "@/components/admin/invitations/invitation-filters";
 import { InvitationRowActions } from "@/components/admin/invitations/invitation-row-actions";
 import { InvitationsPdfMenu } from "@/components/admin/invitations/pdf-menu";
 import { SortHeader } from "@/components/admin/invitations/sort-header";
 import { InvitationStatusBadge } from "@/components/admin/invitations/status-badge";
+import { ViewSwitch } from "@/components/admin/invitations/view-switch";
 import { Frame, FramePanel } from "@/components/reui/frame";
 import { IconTile } from "@/components/reui/icon-tile";
 import { Button } from "@/components/ui/button";
@@ -28,10 +34,13 @@ import {
 import { pl } from "@/content/pl";
 import {
   applyInvitationQuery,
+  guestStatus,
   invitationTotals,
   listEvents,
+  listGroups,
   listInvitations,
   parseInvitationQuery,
+  type InvitationGroup,
   type InvitationListRow,
 } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
@@ -121,6 +130,21 @@ function Hotel({ row }: { row: InvitationListRow }) {
   );
 }
 
+function RowGroup({
+  group,
+  className,
+}: {
+  group: InvitationGroup | undefined;
+  className: string;
+}) {
+  if (!group) return null;
+  return (
+    <span className="block">
+      <GroupChip name={group.name} color={group.color} className={className} />
+    </span>
+  );
+}
+
 function Opened({ row }: { row: InvitationListRow }) {
   if (!row.lastOpenedAt)
     return <span className="text-muted-foreground">{t.never}</span>;
@@ -144,7 +168,12 @@ export default async function Page({
 }: PageProps<"/admin/zaproszenia">) {
   await requireAdmin();
   const query = parseInvitationQuery(await searchParams);
-  const [all, events] = await Promise.all([listInvitations(), listEvents()]);
+  const [all, events, groups] = await Promise.all([
+    listInvitations(),
+    listEvents(),
+    listGroups(),
+  ]);
+  const groupById = new Map(groups.map((g) => [g.id, g]));
   const rows = applyInvitationQuery(all, query);
   const totals = invitationTotals(all);
   const link = (token: string) => `${env.APP_URL}/g/${token}`;
@@ -155,14 +184,28 @@ export default async function Page({
       q: query.q,
       status: query.status === "all" ? "" : query.status,
       event: query.event ?? "",
+      group: query.group ?? "",
       sort: query.sort === "name" ? "" : query.sort,
       dir: query.dir === "asc" ? "" : query.dir,
     }).filter(([, v]) => v),
   ).toString();
 
+  const filtered =
+    query.q !== "" ||
+    query.status !== "all" ||
+    query.event !== null ||
+    query.group !== null;
+  const group = (id: string | null) => (id ? groupById.get(id) : undefined);
+
   const addButton = (
     <Button asChild className={adminButton}>
-      <Link href="/admin/zaproszenia/nowe">
+      <Link
+        href={
+          query.group && groupById.has(query.group)
+            ? `/admin/zaproszenia/nowe?group=${query.group}`
+            : "/admin/zaproszenia/nowe"
+        }
+      >
         <Plus aria-hidden />
         {t.add}
       </Link>
@@ -234,16 +277,53 @@ export default async function Page({
           <InvitationFilters
             query={query}
             events={events.map((e) => ({ id: e.id, name: e.name }))}
+            groups={groups}
           />
-          <p
-            id="inv-results"
-            aria-live="polite"
-            className="text-sm text-muted-foreground"
-          >
-            {t.results(rows.length, all.length)}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p
+              id="inv-results"
+              aria-live="polite"
+              className="text-sm text-muted-foreground"
+            >
+              {t.results(rows.length, all.length)}
+            </p>
+            <ViewSwitch query={query} />
+          </div>
 
-          {rows.length === 0 ? (
+          {query.view === "groups" && (rows.length > 0 || !filtered) ? (
+            <GroupBoard
+              groups={groups}
+              showEmptyGroups={!filtered}
+              groupSizes={Object.fromEntries(
+                groups.map((g) => [
+                  g.id,
+                  all.filter((r) => r.groupId === g.id).length,
+                ]),
+              )}
+              invitations={rows.map((r): BoardInvitation => ({
+                id: r.id,
+                displayName: r.displayName,
+                token: r.token,
+                link: link(r.token),
+                groupId: r.groupId,
+                status: r.status,
+                responded: r.rsvpSubmittedAt !== null,
+                guestCount: r.guestCount,
+                maxGuests: r.maxGuests,
+                attending: r.attending,
+                declined: r.declined,
+                pending: r.pending,
+                guests: r.guestDetails.map((g) => ({
+                  name: g.name,
+                  status: guestStatus(
+                    Object.values(g.statusByEvent).map((status) => ({
+                      status,
+                    })),
+                  ),
+                })),
+              }))}
+            />
+          ) : rows.length === 0 ? (
             <Frame spacing="lg" dense>
               <FramePanel className="flex flex-col items-center gap-3 py-12 text-center">
                 <IconTile variant="soft" size="lg" className="text-primary">
@@ -290,6 +370,10 @@ export default async function Page({
                             <p className="truncate text-xs text-muted-foreground">
                               {row.guestNames.join(", ")}
                             </p>
+                            <RowGroup
+                              group={group(row.groupId)}
+                              className="mt-1"
+                            />
                           </TableCell>
                           <TableCell>
                             <Hotel row={row} />
@@ -309,6 +393,8 @@ export default async function Page({
                               displayName={row.displayName}
                               token={row.token}
                               link={link(row.token)}
+                              groups={groups}
+                              groupId={row.groupId}
                             />
                           </TableCell>
                         </TableRow>
@@ -336,12 +422,18 @@ export default async function Page({
                         <p className="text-sm text-muted-foreground">
                           {row.guestNames.join(", ")}
                         </p>
+                        <RowGroup
+                          group={group(row.groupId)}
+                          className="mt-1.5"
+                        />
                       </div>
                       <InvitationRowActions
                         id={row.id}
                         displayName={row.displayName}
                         token={row.token}
                         link={link(row.token)}
+                        groups={groups}
+                        groupId={row.groupId}
                       />
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

@@ -16,10 +16,13 @@ import {
 } from "@/components/ui/select";
 import { pl } from "@/content/pl";
 import type {
+  InvitationGroup,
   InvitationQuery,
   SortKey,
   StatusFilter,
 } from "@/lib/admin/invitations";
+import { NO_GROUP } from "@/lib/validation/invitation-group";
+import { GroupDot } from "./group-colors";
 
 const t = pl.admin.invitations;
 
@@ -48,9 +51,11 @@ const ALL = "all";
 export function InvitationFilters({
   query,
   events,
+  groups,
 }: {
   query: InvitationQuery;
   events: { id: string; name: string }[];
+  groups: InvitationGroup[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -82,13 +87,18 @@ export function InvitationFilters({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `update` reads fresh params each call
   }, [q]);
 
-  const filtered = query.q !== "" || query.status !== "all" || query.event;
+  const filtered =
+    query.q !== "" || query.status !== "all" || query.event || query.group;
 
   return (
     <div
       role="search"
       aria-busy={pending}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
+      className={`grid gap-3 sm:grid-cols-2 lg:items-end ${
+        groups.length > 0
+          ? "lg:grid-cols-[minmax(0,1fr)_12rem_12rem_12rem_auto]"
+          : "lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto]"
+      }`}
     >
       <div className="grid content-start gap-1.5 sm:col-span-2 lg:col-span-1">
         <Label htmlFor="inv-search">{t.search}</Label>
@@ -160,6 +170,41 @@ export function InvitationFilters({
         </Select>
       </div>
 
+      {groups.length > 0 && (
+        <div className="grid content-start gap-1.5">
+          <Label id="inv-group-label">{t.groupLabel}</Label>
+          <Select
+            value={query.group ?? ALL}
+            onValueChange={(v) => update({ group: v })}
+          >
+            <SelectTrigger
+              aria-labelledby="inv-group-label"
+              className={`${adminControl} w-full`}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL} className="min-h-11 md:min-h-8">
+                {t.allGroups}
+              </SelectItem>
+              {groups.map((x) => (
+                <SelectItem
+                  key={x.id}
+                  value={x.id}
+                  className="min-h-11 md:min-h-8"
+                >
+                  <GroupDot color={x.color} />
+                  {x.name}
+                </SelectItem>
+              ))}
+              <SelectItem value={NO_GROUP} className="min-h-11 md:min-h-8">
+                {t.noGroup}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
       {/* Column headers sort on desktop; phones get this select instead. */}
       <div className="grid content-start gap-1.5 md:hidden">
         <Label id="inv-sort-label">{t.sortLabel}</Label>
@@ -206,7 +251,7 @@ export function InvitationFilters({
         onClick={() => {
           setQ("");
           lastPushed.current = "";
-          update({ q: null, status: null, event: null });
+          update({ q: null, status: null, event: null, group: null });
         }}
       >
         <X aria-hidden />

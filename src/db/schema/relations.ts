@@ -11,6 +11,7 @@ import {
 import {
   guestPreferences,
   guests,
+  invitationGroups,
   invitationLogistics,
   invitations,
 } from "./invitations";
@@ -28,11 +29,20 @@ export const invitationsRelations = relations(invitations, ({ many, one }) => ({
   guests: many(guests),
   events: many(invitationEvents),
   logistics: one(invitationLogistics),
+  group: one(invitationGroups, {
+    fields: [invitations.groupId],
+    references: [invitationGroups.id],
+  }),
   accommodation: one(accommodations, {
     fields: [invitations.accommodationId],
     references: [accommodations.id],
   }),
 }));
+
+export const invitationGroupsRelations = relations(
+  invitationGroups,
+  ({ many }) => ({ invitations: many(invitations) }),
+);
 
 export const guestsRelations = relations(guests, ({ one, many }) => ({
   invitation: one(invitations, {

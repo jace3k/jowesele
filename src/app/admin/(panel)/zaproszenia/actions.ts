@@ -10,6 +10,7 @@ import {
   guestPreferences,
   guests,
   invitationEvents,
+  invitationGroups,
   invitationLogistics,
   invitations,
   rsvpResponses,
@@ -90,6 +91,21 @@ async function parse(input: unknown) {
       };
     }
   }
+  if (data.groupId) {
+    const group = await db.query.invitationGroups.findFirst({
+      columns: { id: true },
+      where: eq(invitationGroups.id, data.groupId),
+    });
+    if (!group) {
+      return {
+        error: {
+          ok: false,
+          error: "invalid",
+          fields: { groupId: "Nieznana grupa" },
+        } as const,
+      };
+    }
+  }
   // Preset nights are kept only inside the invited events' window.
   const allowed = nightsWindow(found.map((e) => e.startsAt));
   const defaultAccommodationNights = data.defaultNeedsAccommodation
@@ -116,6 +132,7 @@ const invitationRow = (
   defaultNeedsAccommodation: d.defaultNeedsAccommodation,
   defaultAccommodationNights: d.defaultAccommodationNights,
   notesAdmin: d.notesAdmin,
+  groupId: d.groupId,
 });
 
 const guestRow = (g: AdminInvitationData["guests"][number], i: number) => ({
