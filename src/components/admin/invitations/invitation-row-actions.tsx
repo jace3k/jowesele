@@ -1,10 +1,13 @@
 "use client";
 
 import {
+  ArrowDown,
+  ArrowUp,
   FileDown,
   FolderInput,
   Link2,
   MoreHorizontal,
+  Palette,
   Pencil,
   QrCode,
   RefreshCw,
@@ -31,12 +34,31 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { pl } from "@/content/pl";
 import type { InvitationGroup } from "@/lib/admin/invitations";
+import type { GroupColor } from "@/lib/validation/invitation-group";
 import { copyText } from "./copy-button";
 import { DeleteDialog, QrDialog, RegenerateDialog } from "./invitation-dialogs";
 import { GroupDot } from "./group-colors";
+import { SubgroupItems, type SubgroupOption } from "./subgroup-menu";
 import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
 
 const t = pl.admin.invitations;
+
+/** Group view extras: the tile's subgroup and its place. */
+export type TileActions = {
+  /** Null when the tile has no group, so no subgroups either. */
+  subgroup: {
+    options: SubgroupOption[];
+    current: string | null;
+    onPick: (id: string | null) => void;
+    onCreate: (color: GroupColor) => void;
+  } | null;
+  /** Null while the list is filtered. */
+  order: {
+    first: boolean;
+    last: boolean;
+    onMove: (by: -1 | 1) => void;
+  } | null;
+};
 
 /** Per-row "⋯" menu; dialogs render outside the menu so focus returns cleanly. */
 export function InvitationRowActions({
@@ -46,6 +68,7 @@ export function InvitationRowActions({
   link,
   groups = [],
   groupId = null,
+  tile,
 }: {
   id: string;
   displayName: string;
@@ -54,6 +77,7 @@ export function InvitationRowActions({
   /** With groups, the menu can move the invitation to another group. */
   groups?: InvitationGroup[];
   groupId?: string | null;
+  tile?: TileActions;
 }) {
   const router = useRouter();
   const [moving, startMove] = useTransition();
@@ -181,6 +205,37 @@ export function InvitationRowActions({
                 </DropdownMenuRadioGroup>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
+          )}
+          {tile?.subgroup && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="min-h-11 gap-2 md:min-h-8">
+                <Palette aria-hidden className="size-4 text-muted-foreground" />
+                {t.groups.subgroup}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="min-w-52">
+                <SubgroupItems {...tile.subgroup} />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
+          {tile?.order && (
+            <>
+              <DropdownMenuItem
+                className="min-h-11 md:min-h-8"
+                disabled={tile.order.first}
+                onSelect={() => tile.order?.onMove(-1)}
+              >
+                <ArrowUp aria-hidden />
+                {t.groups.tileEarlier}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="min-h-11 md:min-h-8"
+                disabled={tile.order.last}
+                onSelect={() => tile.order?.onMove(1)}
+              >
+                <ArrowDown aria-hidden />
+                {t.groups.tileLater}
+              </DropdownMenuItem>
+            </>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem

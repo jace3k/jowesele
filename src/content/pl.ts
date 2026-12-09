@@ -1511,6 +1511,24 @@ export const pl = {
           `Zaznaczono ${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])}`,
         clearSelection: "Odznacz",
         newAndMove: "Nowa grupa…",
+        subgroup: "Podgrupa",
+        subgroupNew: "Nowa podgrupa",
+        subgroupNone: "Bez podgrupy",
+        subgroupColor: "Kolor podgrupy",
+        colorChosen: (color: string) => `${color} (wybrany)`,
+        subgroupOneGroup:
+          "Podgrupa powstaje w jednej grupie: zaznacz zaproszenia z tej samej.",
+        subgroupLabel: (color: string, first: string) =>
+          `Podgrupa, ${color.toLowerCase()}: ${first}`,
+        subgroupMenu: (first: string) => `Akcje podgrupy: ${first}`,
+        subgroupMoreNames: (first: string, n: number) => `${first} i ${n} in.`,
+        subgroupResponded: (n: number, total: number) =>
+          `Odpowiedzi: ${n} z ${total}`,
+        subgroupDissolve: "Rozwiąż podgrupę",
+        subgroupDrag: "Przeciągnij, żeby zmienić kolejność",
+        subgroupDropOut: "Upuść tutaj, żeby wyjąć z podgrupy",
+        tileEarlier: "Przesuń wcześniej",
+        tileLater: "Przesuń dalej",
         moved: (n: number, group: string) =>
           `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} → ${group}`,
         moveFailed:

@@ -26,4 +26,20 @@ export const invitationGroupSchema = z.object({
   color: z.enum(groupColors),
 });
 
+/** A group's tiles in their new order; `loose` are outside any subgroup. */
+export const boardLayoutSchema = z.object({
+  groupId: z.uuid().nullable(),
+  subgroups: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        invitationIds: z.array(z.uuid()).max(500),
+      }),
+    )
+    .max(200),
+  loose: z.array(z.uuid()).max(500),
+});
+
+export type BoardLayout = z.output<typeof boardLayoutSchema>;
+
 export type InvitationGroupInput = z.input<typeof invitationGroupSchema>;

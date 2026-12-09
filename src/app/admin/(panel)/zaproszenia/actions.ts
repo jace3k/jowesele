@@ -21,6 +21,7 @@ import {
   serializeNights,
 } from "@/lib/accommodation-nights";
 import { requireAdmin } from "@/lib/auth/session";
+import { pruneSubgroups } from "@/lib/admin/subgroups";
 import { generateInvitationCode } from "@/lib/tokens";
 import {
   adminAnswerSchema,
@@ -205,7 +206,7 @@ export async function updateInvitation(
   const invitationId = id.data;
 
   const existing = await db.query.invitations.findFirst({
-    columns: { id: true },
+    columns: { id: true, groupId: true },
     where: eq(invitations.id, invitationId),
     with: {
       guests: { columns: { id: true, email: true, phoneE164: true } },
@@ -229,8 +230,16 @@ export async function updateInvitation(
     const ids: string[] = [];
     await tx
       .update(invitations)
-      .set(invitationRow(data))
+      .set({
+        ...invitationRow(data),
+        // Subgroup and tile order only make sense inside one group.
+        ...(existing.groupId !== data.groupId && {
+          subgroupId: null,
+          boardOrder: null,
+        }),
+      })
       .where(eq(invitations.id, invitationId));
+    if (existing.groupId !== data.groupId) await pruneSubgroups(tx);
 
     // Guests removed from the list (cascades to their RSVPs and preferences).
     await tx
@@ -313,6 +322,7 @@ export async function deleteInvitation(
     .delete(invitations)
     .where(eq(invitations.id, id.data))
     .returning({ id: invitations.id });
+  await pruneSubgroups();
   revalidate();
   return { ok: deleted.length > 0 };
 }

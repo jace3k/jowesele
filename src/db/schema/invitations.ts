@@ -25,6 +25,21 @@ export const invitationGroups = pgTable("invitation_groups", {
   ...timestamps,
 });
 
+/**
+ * Nameless, colour-only cluster of invitations inside a group (e.g. an uncle
+ * and his grown-up children), for the admin group view. One left without
+ * invitations is deleted (`pruneSubgroups`).
+ */
+export const invitationSubgroups = pgTable("invitation_subgroups", {
+  id: id(),
+  groupId: uuid("group_id")
+    .notNull()
+    .references(() => invitationGroups.id, { onDelete: "cascade" }),
+  color: groupColor("color").notNull().default("sage"),
+  sortOrder: smallint("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
 /** One per household / printed invitation. `token` is the bearer secret in the QR code. */
 export const invitations = pgTable("invitations", {
   id: id(),
@@ -64,6 +79,18 @@ export const invitations = pgTable("invitations", {
   groupId: uuid("group_id").references(() => invitationGroups.id, {
     onDelete: "set null",
   }),
+  /**
+   * Cluster inside the group; always one of `group_id`'s own. Cleared, with
+   * `board_order`, whenever the group changes.
+   */
+  subgroupId: uuid("subgroup_id").references(() => invitationSubgroups.id, {
+    onDelete: "set null",
+  }),
+  /**
+   * Place within the subgroup (or among the group's loose invitations) in the
+   * group view; null = after the placed ones, by name.
+   */
+  boardOrder: smallint("board_order"),
   rsvpSubmittedAt: tstz("rsvp_submitted_at"),
   lastOpenedAt: tstz("last_opened_at"),
   openCount: integer("open_count").notNull().default(0),
