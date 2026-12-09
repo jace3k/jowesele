@@ -66,6 +66,7 @@ export const settingsSchema = z.object({
         .map((c) => ({ name: c.name, phone: c.phone! })),
     ),
   siteReady: z.boolean(),
+  notificationsEnabled: z.boolean(),
   photoUploadEnabled: z.boolean(),
   guestbookEnabled: z.boolean(),
   guestbookModeration: z.boolean(),

@@ -39,6 +39,7 @@ import { fieldErrors } from "@/lib/validation/invitation-admin";
 const t = pl.admin.settings;
 
 type Toggle =
+  | "notificationsEnabled"
   | "photoUploadEnabled"
   | "guestbookEnabled"
   | "guestbookModeration"
@@ -52,6 +53,7 @@ type Toggle =
 
 /** `under`: a sub-option shown indented and disabled while its parent is off. */
 const toggles: { key: Toggle; label: string; under?: Toggle }[] = [
+  { key: "notificationsEnabled", label: t.notifications },
   { key: "photoUploadEnabled", label: t.photoUpload },
   { key: "galleryPublicToGuests", label: t.galleryPublic },
   { key: "guestbookEnabled", label: t.guestbook },

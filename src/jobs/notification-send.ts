@@ -10,6 +10,7 @@ import type { JobPayload } from "./definitions";
 
 /**
  * Sends one notification (runs in the worker):
+ *  - logs `skipped` while notifications are switched off in the settings
  *  - loads the guest fresh; email only with email_opt_in and an address, SMS
  *    only with sms_opt_in and a number (consent may have changed since the
  *    job was queued), otherwise logs `skipped`
@@ -46,6 +47,13 @@ export async function sendNotification(
       ...values,
     });
 
+  const settings = await db.query.settings.findFirst({
+    columns: { notificationsEnabled: true },
+  });
+  if (!settings?.notificationsEnabled) {
+    await log({ status: "skipped", error: "notifications switched off" });
+    return;
+  }
   if (!recipient) {
     await log({ status: "skipped", error: "no consent or no address" });
     return;

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { pl } from "@/content/pl";
+import { db } from "@/db";
 import { enqueueMany } from "@/jobs/boss";
 import { findBroadcastTargets } from "@/lib/admin/notifications";
 import { requireAdmin } from "@/lib/auth/session";
@@ -71,6 +73,12 @@ export async function sendBroadcast(
   const parsed = broadcastSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]!.message };
+  }
+  const settings = await db.query.settings.findFirst({
+    columns: { notificationsEnabled: true },
+  });
+  if (!settings?.notificationsEnabled) {
+    return { ok: false, error: pl.admin.notifications.disabled };
   }
   const { template } = parsed.data;
   const { targets } = await findBroadcastTargets(parsed.data);

@@ -32,6 +32,11 @@ const optedIn = or(
 export async function fanOutRsvpConfirmation(
   payload: JobPayload<"rsvp.confirmation">,
 ): Promise<void> {
+  const settings = await db.query.settings.findFirst({
+    columns: { notificationsEnabled: true },
+  });
+  if (!settings?.notificationsEnabled) return;
+
   const rows = await db
     .select({
       id: guests.id,
@@ -72,10 +77,16 @@ function minusDays(isoDay: string, days: number): string {
  */
 export async function sendRsvpReminders(now: Date = new Date()): Promise<void> {
   const settings = await db.query.settings.findFirst({
-    columns: { rsvpDeadline: true, rsvpReminderDays: true, siteReady: true },
+    columns: {
+      rsvpDeadline: true,
+      rsvpReminderDays: true,
+      siteReady: true,
+      notificationsEnabled: true,
+    },
   });
-  const deadline = settings?.rsvpDeadline;
-  if (!settings?.siteReady || !deadline || deadline <= now) return;
+  if (!settings?.notificationsEnabled) return;
+  const deadline = settings.rsvpDeadline;
+  if (!settings.siteReady || !deadline || deadline <= now) return;
   if (settings.rsvpReminderDays.length === 0) return;
 
   const deadlineDay = warsawIsoDay(deadline);

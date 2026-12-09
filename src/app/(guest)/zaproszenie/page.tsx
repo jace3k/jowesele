@@ -54,7 +54,11 @@ export default async function Page() {
   const [invitation, settings] = await Promise.all([
     getCurrentInvitation(),
     db.query.settings.findFirst({
-      columns: { rsvpDeadline: true, coupleNames: true },
+      columns: {
+        rsvpDeadline: true,
+        coupleNames: true,
+        notificationsEnabled: true,
+      },
     }),
   ]);
   if (!invitation) redirect("/");
@@ -239,18 +243,22 @@ export default async function Page() {
                   }
                 />
 
-                <ContactPreferences
-                  guests={invitation.guests
-                    .filter((g) => !g.isChild)
-                    .map((g) => ({
-                      id: g.id,
-                      name: [g.firstName, g.lastName].filter(Boolean).join(" "),
-                      email: g.email ?? "",
-                      phone: g.phoneE164 ? formatPhone(g.phoneE164) : "",
-                      emailOptIn: g.emailOptIn,
-                      smsOptIn: g.smsOptIn,
-                    }))}
-                />
+                {settings?.notificationsEnabled && (
+                  <ContactPreferences
+                    guests={invitation.guests
+                      .filter((g) => !g.isChild)
+                      .map((g) => ({
+                        id: g.id,
+                        name: [g.firstName, g.lastName]
+                          .filter(Boolean)
+                          .join(" "),
+                        email: g.email ?? "",
+                        phone: g.phoneE164 ? formatPhone(g.phoneE164) : "",
+                        emailOptIn: g.emailOptIn,
+                        smsOptIn: g.smsOptIn,
+                      }))}
+                  />
+                )}
 
                 <footer className="mt-6 border-t border-dwor-gold/40 pt-4">
                   <p className="text-[0.75rem] font-medium tracking-[0.22em] text-dwor-ink/70 uppercase">
