@@ -134,6 +134,13 @@
       "when": 1796852529587,
       "tag": "0018_invitation_subgroups",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796853009568,
+      "tag": "0019_notifications_enabled",
+      "breakpoints": true
     }
   ]
 }

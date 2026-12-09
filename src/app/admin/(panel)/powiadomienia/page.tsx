@@ -1,4 +1,4 @@
-import { CalendarClock, FlaskConical, MailCheck } from "lucide-react";
+import { BellOff, CalendarClock, FlaskConical, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
 import { AdminPage } from "@/components/admin/admin-page";
@@ -33,10 +33,16 @@ export default async function Page({
     getNotificationStats(),
     listNotificationLog(filter, page),
     db.query.settings.findFirst({
-      columns: { rsvpDeadline: true, rsvpReminderDays: true, siteReady: true },
+      columns: {
+        rsvpDeadline: true,
+        rsvpReminderDays: true,
+        siteReady: true,
+        notificationsEnabled: true,
+      },
     }),
   ]);
 
+  const enabled = settings?.notificationsEnabled ?? false;
   const testChannels = [
     env.EMAIL_DRIVER === "console" && t.compose.channelLabels.email,
     env.SMS_DRIVER === "console" && t.compose.channelLabels.sms,
@@ -65,7 +71,27 @@ export default async function Page({
 
   return (
     <AdminPage title={pl.admin.nav.notifications} description={t.description}>
-      {testChannels.length > 0 && (
+      {!enabled && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-warning-border bg-warning-soft px-4 py-3 text-sm"
+        >
+          <BellOff
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-warning"
+          />
+          <div>
+            {t.disabled}
+            <Link
+              href="/admin/ustawienia"
+              className="flex min-h-11 w-fit items-center font-medium underline underline-offset-4 md:min-h-8"
+            >
+              {t.auto.change}
+            </Link>
+          </div>
+        </div>
+      )}
+      {enabled && testChannels.length > 0 && (
         <p
           role="status"
           className="flex items-start gap-3 rounded-xl border border-warning-border bg-warning-soft px-4 py-3 text-sm"
@@ -97,43 +123,45 @@ export default async function Page({
         ))}
       </dl>
 
-      <section className="grid gap-3 rounded-xl border bg-card p-4 md:p-6">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold">{t.auto.title}</h2>
-          <p className="text-sm text-muted-foreground">{t.auto.hint}</p>
-        </div>
-        <ul className="grid gap-2 text-sm">
-          <li className="flex items-start gap-2">
-            <MailCheck
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            {t.auto.confirmation}
-          </li>
-          <li className="flex items-start gap-2">
-            <CalendarClock
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <span>
-              {reminders}
-              {settings && !settings.siteReady && days.length > 0 && (
-                <span className="block text-warning">
-                  {t.auto.siteNotReady}
-                </span>
-              )}
-            </span>
-          </li>
-        </ul>
-        <Link
-          href="/admin/ustawienia"
-          className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline underline-offset-4 md:min-h-8"
-        >
-          {t.auto.change}
-        </Link>
-      </section>
+      {enabled && (
+        <section className="grid gap-3 rounded-xl border bg-card p-4 md:p-6">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold">{t.auto.title}</h2>
+            <p className="text-sm text-muted-foreground">{t.auto.hint}</p>
+          </div>
+          <ul className="grid gap-2 text-sm">
+            <li className="flex items-start gap-2">
+              <MailCheck
+                aria-hidden
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              />
+              {t.auto.confirmation}
+            </li>
+            <li className="flex items-start gap-2">
+              <CalendarClock
+                aria-hidden
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              />
+              <span>
+                {reminders}
+                {settings && !settings.siteReady && days.length > 0 && (
+                  <span className="block text-warning">
+                    {t.auto.siteNotReady}
+                  </span>
+                )}
+              </span>
+            </li>
+          </ul>
+          <Link
+            href="/admin/ustawienia"
+            className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline underline-offset-4 md:min-h-8"
+          >
+            {t.auto.change}
+          </Link>
+        </section>
+      )}
 
-      <BroadcastComposer />
+      {enabled && <BroadcastComposer />}
 
       <NotificationLog
         rows={log.rows}

@@ -51,6 +51,13 @@ export const settings = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::integer[]`),
+    /**
+     * E-mails and SMS to guests. Off = the invitation hides the notifications
+     * section and nothing is sent; consents already given are kept.
+     */
+    notificationsEnabled: boolean("notifications_enabled")
+      .notNull()
+      .default(true),
     /** Contact numbers printed on the invitation card, e.g. one per partner. */
     contactPhones: jsonb("contact_phones")
       .$type<{ name: string; phone: string }[]>()

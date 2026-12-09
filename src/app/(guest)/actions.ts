@@ -299,6 +299,10 @@ export async function saveContacts(
 ): Promise<SaveContactsResult> {
   const invitation = await getCurrentInvitation();
   if (!invitation) return { ok: false, error: "session" };
+  const settings = await db.query.settings.findFirst({
+    columns: { notificationsEnabled: true },
+  });
+  if (!settings?.notificationsEnabled) return { ok: false, error: "invalid" };
   if (!(await consume("contactSave", invitation.id)).ok) {
     return { ok: false, error: "limited" };
   }

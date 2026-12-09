@@ -14,7 +14,10 @@ export const metadata = { title: pl.admin.nav.settings };
 export default async function Page() {
   await requireAdmin();
   const s = await db.query.settings.findFirst();
-  if (!s) throw new Error("Settings row missing: run the migrate service (docker compose run --rm migrate, or pnpm db:migrate)");
+  if (!s)
+    throw new Error(
+      "Settings row missing: run the migrate service (docker compose run --rm migrate, or pnpm db:migrate)",
+    );
 
   return (
     <AdminPage
@@ -35,6 +38,7 @@ export default async function Page() {
               phone: formatPhone(c.phone),
             })),
             siteReady: s.siteReady,
+            notificationsEnabled: s.notificationsEnabled,
             photoUploadEnabled: s.photoUploadEnabled,
             guestbookEnabled: s.guestbookEnabled,
             guestbookModeration: s.guestbookModeration,

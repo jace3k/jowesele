@@ -555,6 +555,8 @@ export const pl = {
         "Gdy wyłączone, goście widzą tylko imiona pary i informację, że szczegóły pojawią się wkrótce. Po zalogowaniu jako administrator zawsze widzisz całą stronę.",
       siteReady: "Strona gotowa, pokaż gościom wszystkie szczegóły",
       features: "Funkcje dla gości",
+      notifications:
+        "Powiadomienia e-mail i SMS (zapisy na zaproszeniu i wysyłka)",
       photoUpload: "Wgrywanie zdjęć",
       guestbook: "Księga gości",
       guestbookModeration: "Wpisy w księdze czekają na zatwierdzenie",
@@ -585,6 +587,8 @@ export const pl = {
     notifications: {
       description:
         "E-maile i SMS-y do gości: wysyłka ręczna, automatyczne wiadomości i historia.",
+      disabled:
+        "Powiadomienia są wyłączone w ustawieniach: goście nie widzą ich na zaproszeniu i nic nie jest wysyłane.",
       testMode: (channels: string) =>
         `Tryb testowy (${channels}): wiadomości trafiają tylko do logów workera, nic nie jest wysyłane.`,
       stats: {
