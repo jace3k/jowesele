@@ -14,7 +14,7 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
   });
   const ready = row?.siteReady ?? false;
   // Only an admin session bypasses the gate; guest cookies never do.
-  const isAdmin = ready ? false : (await getAdminSession()) !== null;
+  const isAdmin = (await getAdminSession()) !== null;
 
   if (!ready && !isAdmin) {
     return (
@@ -28,16 +28,27 @@ export default async function GuestLayout({ children }: LayoutProps<"/">) {
     <>
       <ServiceWorkerRegister />
       {isAdmin && (
+        // Side padding keeps the links clear of the fixed menu button.
         <div
           role="status"
-          className="relative z-50 flex flex-wrap items-center justify-center gap-x-3 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950"
+          className="relative z-50 flex flex-wrap items-center justify-center gap-x-4 bg-amber-100 py-2 pr-20 pl-4 text-center text-sm text-amber-950 sm:px-20 print:hidden"
         >
-          {pl.comingSoon.adminNotice}
+          <span>
+            {ready ? pl.comingSoon.adminMode : pl.comingSoon.adminNotice}
+          </span>
+          {!ready && (
+            <Link
+              href="/admin/ustawienia"
+              className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+            >
+              {pl.comingSoon.adminLink}
+            </Link>
+          )}
           <Link
-            href="/admin/ustawienia"
+            href="/admin"
             className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
           >
-            {pl.comingSoon.adminLink}
+            {pl.comingSoon.adminPanelLink}
           </Link>
         </div>
       )}
