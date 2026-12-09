@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { FloorPlan } from "@/components/guest/floor-plan";
-import { GuestPage, guestCard } from "@/components/guest/guest-page";
+import { GuestNote, GuestPage, guestCard } from "@/components/guest/guest-page";
 import { pl } from "@/content/pl";
 import { db } from "@/db";
 import { readGuestSession } from "@/lib/guest-session";
@@ -28,7 +28,7 @@ export default async function Page() {
   if (!settings?.seatingVisible) {
     return (
       <GuestPage title={pl.nav.seat}>
-        <p className="text-lg text-dwor-ink/80">{t.hidden}</p>
+        <GuestNote>{t.hidden}</GuestNote>
       </GuestPage>
     );
   }
@@ -39,7 +39,7 @@ export default async function Page() {
   if (pieces.length === 0) {
     return (
       <GuestPage title={pl.nav.seat}>
-        <p className="text-lg text-dwor-ink/80">{t.empty}</p>
+        <GuestNote>{t.empty}</GuestNote>
       </GuestPage>
     );
   }

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { GuestPage } from "@/components/guest/guest-page";
+import { GuestNote, GuestPage } from "@/components/guest/guest-page";
 import { MomentsList } from "@/components/music/moments-list";
 import { OwnSongs } from "@/components/music/own-songs";
 import { SongForm } from "@/components/music/song-form";
@@ -36,7 +36,7 @@ export default async function Page() {
   if (!s.enabled && viewer.kind !== "admin") {
     return (
       <GuestPage title={t.title}>
-        <p className="text-lg text-dwor-ink/80">{t.disabled}</p>
+        <GuestNote>{t.disabled}</GuestNote>
       </GuestPage>
     );
   }

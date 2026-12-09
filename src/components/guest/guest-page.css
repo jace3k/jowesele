@@ -1,0 +1,74 @@
+/*
+ * Guest info pages: the home page's world in a short form. A banner cut from
+ * the manor painting, shaded green like the hero, fades into a meadow-tinted
+ * page (the map's base colour), so the white cards sit on colour, not on a
+ * blank sheet.
+ */
+
+.gp {
+  /* MAP_BASE (wedding-place.tsx) at the top, lightening towards the foot. */
+  background:
+    radial-gradient(
+      120% 60% at 50% 100%,
+      rgb(233 207 138 / 0.22),
+      transparent 70%
+    ),
+    linear-gradient(to bottom, #e3ecd0 0, #edf1df 28rem, #f4f1e2 100%);
+}
+
+.gp-banner {
+  min-height: clamp(15rem, 34vw, 22rem);
+}
+
+.gp-photo {
+  object-position: 50% 62%;
+}
+
+/* Hero's green shade, heavier at the bottom so the title stays readable over
+   the façade, then the fade into the page. */
+.gp-shade {
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 3.5rem), #e3ecd0 100%),
+    linear-gradient(
+      to bottom,
+      rgb(16 38 34 / 0.55) 0%,
+      rgb(16 38 34 / 0.45) 40%,
+      rgb(16 38 34 / 0.68) calc(100% - 4rem)
+    );
+}
+
+.gp-text-shadow {
+  text-shadow: 0 1px 12px rgb(8 24 20 / 0.5);
+}
+
+/* Small gold ornament under the title: rule, diamond, rule. */
+.gp-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-dwor-gold-soft);
+}
+.gp-ornament::before,
+.gp-ornament::after {
+  content: "";
+  height: 1px;
+  width: 3rem;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.gp-in {
+  animation: gp-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes gp-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-in {
+    animation: none;
+  }
+}
