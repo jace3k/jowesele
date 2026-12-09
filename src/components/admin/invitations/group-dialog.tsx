@@ -23,9 +23,10 @@ import { fieldErrors } from "@/lib/validation/invitation-admin";
 import {
   type GroupColor,
   groupColors,
+  groupPalette,
   invitationGroupSchema,
 } from "@/lib/validation/invitation-group";
-import { groupColorStyles } from "./group-colors";
+import { groupColorStyles, groupTick } from "./group-colors";
 
 const g = pl.admin.invitations.groups;
 
@@ -121,7 +122,7 @@ export function GroupDialog({
               orientation="horizontal"
               className="flex flex-wrap gap-1"
             >
-              {groupColors.map((c) => (
+              {groupPalette.map((c) => (
                 <RadioGroupPrimitive.Item
                   key={c}
                   value={c}
@@ -137,7 +138,10 @@ export function GroupDialog({
                   >
                     <Check
                       aria-hidden
-                      className="size-4 text-white opacity-0 group-data-[state=checked]/swatch:opacity-100 dark:text-black"
+                      className={cn(
+                        "size-4 opacity-0 group-data-[state=checked]/swatch:opacity-100",
+                        groupTick(c),
+                      )}
                     />
                   </span>
                 </RadioGroupPrimitive.Item>

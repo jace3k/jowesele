@@ -141,6 +141,13 @@
       "when": 1796853009568,
       "tag": "0019_notifications_enabled",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796853501843,
+      "tag": "0020_more_group_colors",
+      "breakpoints": true
     }
   ]
 }

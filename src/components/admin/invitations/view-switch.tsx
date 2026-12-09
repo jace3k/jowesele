@@ -8,11 +8,11 @@ import { listHref } from "./sort-header";
 const t = pl.admin.invitations.view;
 
 const views: { view: InvitationView; label: string; Icon: typeof Table2 }[] = [
-  { view: "table", label: t.table, Icon: Table2 },
   { view: "groups", label: t.groups, Icon: LayoutGrid },
+  { view: "table", label: t.table, Icon: Table2 },
 ];
 
-/** Table ↔ groups toggle; a link per view, so filters carry over and it works without JS. */
+/** Groups ↔ table toggle; a link per view, so filters carry over and it works without JS. */
 export function ViewSwitch({ query }: { query: InvitationQuery }) {
   return (
     <nav

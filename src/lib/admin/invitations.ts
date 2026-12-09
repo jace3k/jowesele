@@ -53,7 +53,7 @@ export const sortKeys = [
 export type SortKey = (typeof sortKeys)[number];
 export type SortDir = "asc" | "desc";
 
-export const invitationViews = ["table", "groups"] as const;
+export const invitationViews = ["groups", "table"] as const;
 export type InvitationView = (typeof invitationViews)[number];
 
 export type InvitationQuery = {
@@ -90,11 +90,11 @@ export function parseInvitationQuery(
     status: pick(sp.status, statusFilters, "all"),
     event: isId(event) ? event : null,
     group: group === NO_GROUP || isId(group) ? group : null,
-    // "grupy" in the URL, like the other Polish admin slugs.
+    // Groups unless the URL says otherwise; "tabela" like the other Polish admin slugs.
     view:
-      (Array.isArray(sp.widok) ? sp.widok[0] : sp.widok) === "grupy"
-        ? "groups"
-        : "table",
+      (Array.isArray(sp.widok) ? sp.widok[0] : sp.widok) === "tabela"
+        ? "table"
+        : "groups",
     sort: pick(sp.sort, sortKeys, "name"),
     dir: pick(sp.dir, ["asc", "desc"] as const, "asc"),
   };

@@ -87,4 +87,12 @@ export const groupColor = pgEnum("group_color", [
   "rose",
   "amber",
   "slate",
+  "brown",
+  "orange",
+  "yellow",
+  "lime",
+  "cyan",
+  "blue",
+  "violet",
+  "pink",
 ]);

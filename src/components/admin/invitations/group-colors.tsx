@@ -51,7 +51,51 @@ export const groupColorStyles: Record<
     soft: "bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-200",
     band: "bg-slate-200/60 dark:bg-slate-800/60",
   },
+  brown: {
+    dot: "bg-amber-900 dark:bg-amber-700",
+    soft: "bg-amber-900/15 text-amber-950 dark:bg-amber-900/40 dark:text-amber-100",
+    band: "bg-amber-900/12 dark:bg-amber-900/25",
+  },
+  orange: {
+    dot: "bg-orange-600 dark:bg-orange-400",
+    soft: "bg-orange-100 text-orange-900 dark:bg-orange-950 dark:text-orange-200",
+    band: "bg-orange-100/60 dark:bg-orange-950/50",
+  },
+  yellow: {
+    dot: "bg-yellow-400 dark:bg-yellow-300",
+    soft: "bg-yellow-100 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-200",
+    band: "bg-yellow-100/60 dark:bg-yellow-950/50",
+  },
+  lime: {
+    dot: "bg-lime-600 dark:bg-lime-400",
+    soft: "bg-lime-100 text-lime-900 dark:bg-lime-950 dark:text-lime-200",
+    band: "bg-lime-100/60 dark:bg-lime-950/50",
+  },
+  cyan: {
+    dot: "bg-cyan-500 dark:bg-cyan-300",
+    soft: "bg-cyan-100 text-cyan-900 dark:bg-cyan-950 dark:text-cyan-200",
+    band: "bg-cyan-100/60 dark:bg-cyan-950/50",
+  },
+  blue: {
+    dot: "bg-blue-600 dark:bg-blue-400",
+    soft: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200",
+    band: "bg-blue-100/60 dark:bg-blue-950/50",
+  },
+  violet: {
+    dot: "bg-violet-600 dark:bg-violet-400",
+    soft: "bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200",
+    band: "bg-violet-100/60 dark:bg-violet-950/50",
+  },
+  pink: {
+    dot: "bg-pink-500 dark:bg-pink-400",
+    soft: "bg-pink-100 text-pink-900 dark:bg-pink-950 dark:text-pink-200",
+    band: "bg-pink-100/60 dark:bg-pink-950/50",
+  },
 };
+
+/** Tick on a colour's dot, readable on light and dark swatches. */
+export const groupTick = (color: GroupColor) =>
+  color === "yellow" ? "text-black" : "text-white dark:text-black";
 
 export function GroupDot({
   color,

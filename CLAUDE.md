@@ -106,7 +106,7 @@ Uploads are stored under `UPLOADS_DIR`, a Docker volume that is **never served s
 
 ### Invitation groups
 
-The `?widok=grupy` view of `/admin/zaproszenia` shows `invitation_groups`, each with nameless colour `invitation_subgroups`. `invitations.subgroup_id` must be a subgroup of the invitation's own `group_id`: code that changes `group_id` clears `subgroup_id` and `board_order`, then calls `pruneSubgroups()` (empty subgroups are deleted).
+`/admin/zaproszenia` opens on the group view (`?widok=tabela` is the table). It shows `invitation_groups`, each with nameless colour `invitation_subgroups`. `invitations.subgroup_id` must be a subgroup of the invitation's own `group_id`: code that changes `group_id` clears `subgroup_id` and `board_order`, then calls `pruneSubgroups()` (empty subgroups are deleted).
 
 ### Guest menu
 
