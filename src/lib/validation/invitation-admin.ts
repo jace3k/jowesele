@@ -88,6 +88,57 @@ export const adminInvitationSchema = z
 export type AdminInvitationInput = z.input<typeof adminInvitationSchema>;
 export type AdminInvitationData = z.output<typeof adminInvitationSchema>;
 
+/** One change made on the "Odpowiedzi" tab; only the given fields are saved. */
+export const adminAnswerSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("presence"),
+    guestId: z.uuid(),
+    eventId: z.uuid(),
+    /** "pending" clears the answer. */
+    status: z.enum(["pending", "attending", "declined"]),
+  }),
+  z.object({
+    type: z.literal("presenceAll"),
+    status: z.enum(["attending", "declined"]),
+  }),
+  z.object({
+    type: z.literal("guest"),
+    guestId: z.uuid(),
+    patch: z.object({
+      diet: z
+        .enum(["standard", "vegetarian", "vegan", "gluten_free", "other"])
+        .optional(),
+      allergies: optionalText(500).optional(),
+      needsHighChair: z.boolean().optional(),
+      notes: optionalText(1000).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("logistics"),
+    patch: z.object({
+      needsAccommodation: z.boolean().optional(),
+      nights: z
+        .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+        .max(31)
+        .optional(),
+      transport: z
+        .enum(["own", "bus", "need_ride", "offer_ride"])
+        .nullable()
+        .optional(),
+      rideSeatsOffered: z.number().int().min(1).max(8).nullable().optional(),
+      notes: optionalText(1000).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("addPlusOne"),
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().max(80),
+  }),
+  z.object({ type: z.literal("removePlusOne") }),
+]);
+
+export type AdminAnswerInput = z.input<typeof adminAnswerSchema>;
+
 /** First error message per field path ("guests.0.firstName" → message). */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

@@ -15,10 +15,15 @@ import {
   invitations,
   rsvpResponses,
 } from "@/db/schema";
-import { nightsWindow, serializeNights } from "@/lib/accommodation-nights";
+import {
+  nightsWindow,
+  parseNights,
+  serializeNights,
+} from "@/lib/accommodation-nights";
 import { requireAdmin } from "@/lib/auth/session";
 import { generateInvitationCode } from "@/lib/tokens";
 import {
+  adminAnswerSchema,
   adminInvitationSchema,
   fieldErrors,
   type AdminInvitationData,
@@ -380,6 +385,217 @@ export async function resetInvitation(
       .delete(invitationLogistics)
       .where(eq(invitationLogistics.invitationId, invitationId));
     return true;
+  });
+
+  if (ok) revalidate(invitationId);
+  return { ok };
+}
+
+/**
+ * One change on the "Odpowiedzi" tab: the couple fills in or corrects what the
+ * household would answer itself. It writes the same rows as `saveRsvp`, so the
+ * guests see it on their invitation. The deadline doesn't apply and no
+ * confirmation is sent.
+ */
+export async function saveAnswer(
+  rawId: unknown,
+  input: unknown,
+): Promise<{ ok: boolean }> {
+  await requireAdmin();
+  const id = idSchema.safeParse(rawId);
+  const parsed = adminAnswerSchema.safeParse(input);
+  if (!id.success || !parsed.success) return { ok: false };
+  const invitationId = id.data;
+  const change = parsed.data;
+  const now = new Date();
+
+  const ok = await db.transaction(async (tx) => {
+    // Serializes changes to one household.
+    await tx
+      .select({ id: invitations.id })
+      .from(invitations)
+      .where(eq(invitations.id, invitationId))
+      .for("update");
+    const inv = await tx.query.invitations.findFirst({
+      columns: {
+        allowPlusOne: true,
+        defaultNeedsAccommodation: true,
+        defaultAccommodationNights: true,
+        rsvpSubmittedAt: true,
+      },
+      where: eq(invitations.id, invitationId),
+      with: {
+        guests: {
+          columns: { id: true, isPlusOne: true },
+          with: { rsvps: { columns: { eventId: true, status: true } } },
+        },
+        events: {
+          columns: { eventId: true },
+          with: { event: { columns: { startsAt: true } } },
+        },
+        logistics: true,
+      },
+    });
+    if (!inv) return false;
+    const eventIds = inv.events.map((e) => e.eventId);
+    const companion = inv.guests.find((g) => g.isPlusOne);
+
+    switch (change.type) {
+      case "presence":
+      case "presenceAll": {
+        const guestIds =
+          change.type === "presence"
+            ? inv.guests.map((g) => g.id).filter((g) => g === change.guestId)
+            : inv.guests.map((g) => g.id);
+        const targets =
+          change.type === "presence"
+            ? eventIds.filter((e) => e === change.eventId)
+            : eventIds;
+        if (guestIds.length === 0 || targets.length === 0) return false;
+
+        if (change.status === "pending") {
+          await tx
+            .delete(rsvpResponses)
+            .where(
+              and(
+                inArray(rsvpResponses.guestId, guestIds),
+                inArray(rsvpResponses.eventId, targets),
+              ),
+            );
+        } else {
+          const { status } = change;
+          await tx
+            .insert(rsvpResponses)
+            .values(
+              guestIds.flatMap((guestId) =>
+                targets.map((eventId) => ({ guestId, eventId, status })),
+              ),
+            )
+            .onConflictDoUpdate({
+              target: [rsvpResponses.guestId, rsvpResponses.eventId],
+              set: { status, updatedAt: now },
+            });
+        }
+
+        // The household has answered once all its own guests have, for every
+        // event. Taking an answer back reopens it; filling one in never does.
+        const household = inv.guests.filter((g) => !g.isPlusOne);
+        const complete = household.every((g) =>
+          eventIds.every((e) =>
+            guestIds.includes(g.id) && targets.includes(e)
+              ? change.status !== "pending"
+              : g.rsvps.some((r) => r.eventId === e && r.status !== "pending"),
+          ),
+        );
+        if (complete && !inv.rsvpSubmittedAt) {
+          await tx
+            .update(invitations)
+            .set({ rsvpSubmittedAt: now })
+            .where(eq(invitations.id, invitationId));
+        } else if (!complete && change.status === "pending") {
+          await tx
+            .update(invitations)
+            .set({ rsvpSubmittedAt: null })
+            .where(eq(invitations.id, invitationId));
+        }
+        return true;
+      }
+
+      case "guest": {
+        if (!inv.guests.some((g) => g.id === change.guestId)) return false;
+        await tx
+          .insert(guestPreferences)
+          .values({ guestId: change.guestId, ...change.patch })
+          .onConflictDoUpdate({
+            target: guestPreferences.guestId,
+            set: { ...change.patch, updatedAt: now },
+          });
+        return true;
+      }
+
+      case "logistics": {
+        const { nights, ...patch } = change.patch;
+        const stored = inv.logistics;
+        const allowed = nightsWindow(inv.events.map((e) => e.event.startsAt));
+        // No answer yet: start from the couple's preset, as the guests would.
+        const row = {
+          needsAccommodation:
+            stored?.needsAccommodation ?? inv.defaultNeedsAccommodation,
+          accommodationNights: stored
+            ? stored.accommodationNights
+            : inv.defaultAccommodationNights,
+          transport: stored?.transport ?? null,
+          rideSeatsOffered: stored?.rideSeatsOffered ?? null,
+          notes: stored?.notes ?? null,
+          ...patch,
+        };
+        if (nights) {
+          row.accommodationNights =
+            serializeNights(
+              parseNights(nights.join(",")).filter((d) => allowed.includes(d)),
+            ) || null;
+        }
+        if (!row.needsAccommodation) row.accommodationNights = null;
+        if (row.transport !== "offer_ride") row.rideSeatsOffered = null;
+        // A note the couple writes themselves isn't a question waiting for them.
+        const noteTracking =
+          patch.notes && !stored?.notes?.trim()
+            ? { notesUpdatedAt: now, notesHandledAt: now }
+            : {};
+        await tx
+          .insert(invitationLogistics)
+          .values({ invitationId, ...row, ...noteTracking })
+          .onConflictDoUpdate({
+            target: invitationLogistics.invitationId,
+            set: { ...row, ...noteTracking, updatedAt: now },
+          });
+        return true;
+      }
+
+      case "addPlusOne": {
+        if (!inv.allowPlusOne || companion) return false;
+        const [created] = await tx
+          .insert(guests)
+          .values({
+            invitationId,
+            firstName: change.firstName,
+            lastName: change.lastName,
+            isPlusOne: true,
+            sortOrder: 100,
+          })
+          .returning({ id: guests.id });
+        if (!created) throw new Error("insert failed");
+        // Comes to whatever the household comes to; if it isn't coming (or
+        // hasn't said), the companion starts unanswered.
+        const attended = new Set(
+          inv.guests.flatMap((g) =>
+            g.rsvps
+              .filter((r) => r.status === "attending")
+              .map((r) => r.eventId),
+          ),
+        );
+        const answered = eventIds.some((e) => attended.has(e));
+        if (answered) {
+          await tx.insert(rsvpResponses).values(
+            eventIds.map((eventId) => ({
+              guestId: created.id,
+              eventId,
+              status: attended.has(eventId)
+                ? ("attending" as const)
+                : ("declined" as const),
+            })),
+          );
+        }
+        return true;
+      }
+
+      case "removePlusOne": {
+        if (!companion) return false;
+        // Cascades to the companion's answers and preferences.
+        await tx.delete(guests).where(eq(guests.id, companion.id));
+        return true;
+      }
+    }
   });
 
   if (ok) revalidate(invitationId);

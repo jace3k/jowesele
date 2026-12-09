@@ -72,7 +72,7 @@ const noon = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const nextDay = (iso: string) =>
   new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000);
 /** "piątek, 4 września → sobota" */
-const nightLabel = (iso: string) =>
+export const nightLabel = (iso: string) =>
   f.defaultNight(
     `${formatWeekday(noon(iso))}, ${formatDayMonth(noon(iso))}`,
     formatWeekday(nextDay(iso)),
