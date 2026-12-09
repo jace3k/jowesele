@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { adminButton } from "@/components/admin/controls";
 import { AdminPage } from "@/components/admin/admin-page";
 import {
@@ -31,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "cn";
 import { pl } from "@/content/pl";
 import {
   applyInvitationQuery,
@@ -63,24 +65,32 @@ function Stat({
   label,
   value,
   hint,
-  tone,
+  className,
 }: {
   label: string;
-  value: number;
+  value: ReactNode;
   hint?: string;
-  tone?: string;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs">
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs",
+        className,
+      )}
+    >
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p
-        className={`font-display text-3xl font-semibold tabular-nums ${tone ?? ""}`}
-      >
+      <p className="font-display text-3xl font-semibold tabular-nums">
         {value}
       </p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
+}
+
+/** Separator of the two figures in one tile. */
+function Slash() {
+  return <span className="mx-1 font-normal text-muted-foreground">/</span>;
 }
 
 function GuestsSummary({ row }: { row: InvitationListRow }) {
@@ -232,32 +242,48 @@ export default async function Page({
         </div>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat
           label={t.stats.invitations}
           value={totals.invitations}
           hint={t.stats.responded(totals.responded, totals.invitations)}
         />
         <Stat
-          label={t.stats.guests}
-          value={totals.guests}
+          label={`${t.stats.guests} / ${t.stats.guestsWithCompanions}`}
+          value={
+            <>
+              {totals.guests}
+              <Slash />
+              {totals.guestsWithCompanions}
+            </>
+          }
           hint={t.stats.opened(totals.opened, totals.invitations)}
         />
         <Stat
-          label={t.stats.attending}
-          value={totals.attending}
-          tone="text-success"
-        />
-        <Stat
-          label={t.stats.declined}
-          value={totals.declined}
-          tone="text-destructive"
+          label={`${t.stats.attending} / ${t.stats.declined}`}
+          value={
+            <>
+              <span className="text-success">{totals.attending}</span>
+              <Slash />
+              <span className="text-destructive">{totals.declined}</span>
+            </>
+          }
         />
         <Stat label={t.stats.pending} value={totals.pending} />
         <Stat
+          className="max-lg:col-span-2"
           label={t.stats.hotel}
-          value={totals.hotelGuests}
-          hint={t.stats.hotelHint(totals.hotelInvitations)}
+          value={
+            <>
+              {totals.hotelGuests}
+              <Slash />
+              {totals.hotelGuests + totals.hotelPresetGuests}
+            </>
+          }
+          hint={t.stats.hotelHint(
+            totals.hotelInvitations,
+            totals.hotelPresetInvitations,
+          )}
         />
       </div>
 

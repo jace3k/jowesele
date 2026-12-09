@@ -146,6 +146,7 @@ export async function listInvitations() {
       displayName: true,
       maxGuests: true,
       allowPlusOne: true,
+      defaultNeedsAccommodation: true,
       notesAdmin: true,
       groupId: true,
       rsvpSubmittedAt: true,
@@ -215,7 +216,18 @@ export async function listInvitations() {
       // Accommodation is answered once per invitation, for everyone attending.
       needsHotel: inv.logistics ? inv.logistics.needsAccommodation : null,
       hotelGuests: inv.logistics?.needsAccommodation ? attending : 0,
+      // The couple's preset, until the household saves its own answer (people
+      // counted as in getAdminAccommodation).
+      hotelPresetGuests:
+        !inv.logistics && inv.defaultNeedsAccommodation
+          ? inv.rsvpSubmittedAt
+            ? attending
+            : inv.guests.length - declined
+          : 0,
       guestCount: inv.guests.length,
+      /** May bring a companion and hasn't added one yet. */
+      companionPending:
+        inv.allowPlusOne && !inv.guests.some((g) => g.isPlusOne),
       childCount: inv.guests.filter((g) => g.isChild).length,
       attending,
       declined,
@@ -309,10 +321,16 @@ export function invitationTotals(rows: InvitationListRow[]) {
   return {
     invitations: rows.length,
     guests: sum((r) => r.guestCount),
+    /** Headcount if every allowed companion comes. */
+    guestsWithCompanions: sum(
+      (r) => r.guestCount + (r.companionPending ? 1 : 0),
+    ),
     attending: sum((r) => r.attending),
     declined: sum((r) => r.declined),
     pending: sum((r) => r.pending),
     hotelGuests: sum((r) => r.hotelGuests),
+    hotelPresetGuests: sum((r) => r.hotelPresetGuests),
+    hotelPresetInvitations: rows.filter((r) => r.hotelPresetGuests > 0).length,
     hotelInvitations: rows.filter((r) => r.needsHotel).length,
     responded: rows.filter((r) => r.rsvpSubmittedAt).length,
     opened: rows.filter((r) => r.openCount > 0).length,
