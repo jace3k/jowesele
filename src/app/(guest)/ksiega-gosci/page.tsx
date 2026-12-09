@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { GuestPage } from "@/components/guest/guest-page";
+import { GuestNote, GuestPage } from "@/components/guest/guest-page";
 import { GuestbookForm } from "@/components/guestbook/guestbook-form";
 import { GuestbookWall } from "@/components/guestbook/guestbook-wall";
 import { OwnEntries } from "@/components/guestbook/own-entries";
@@ -31,7 +31,7 @@ export default async function Page() {
   if (!s.enabled && viewer.kind !== "admin") {
     return (
       <GuestPage title={t.title}>
-        <p className="text-lg text-dwor-ink/80">{t.disabled}</p>
+        <GuestNote>{t.disabled}</GuestNote>
       </GuestPage>
     );
   }
