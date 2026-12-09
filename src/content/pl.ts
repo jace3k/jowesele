@@ -1304,6 +1304,8 @@ export const pl = {
         items: {
           awaiting: (n: number) =>
             `${n} ${plural(n, ["gospodarstwo", "gospodarstwa", "gospodarstw"])} bez odpowiedzi`,
+          missingNames: (n: number) =>
+            `${n} ${plural(n, ["gość", "gości", "gości"])} bez pełnego imienia i nazwiska`,
           guestbook: (n: number) =>
             `${n} ${plural(n, ["wpis", "wpisy", "wpisów"])} w księdze ${plural(n, ["czeka", "czekają", "czeka"])} na akceptację`,
           songs: (n: number) =>
@@ -1351,6 +1353,11 @@ export const pl = {
         call: (name: string) => `Zadzwoń: ${name}`,
         all: (n: number) => `Wszystkie (${n})`,
         empty: "Wszyscy odpowiedzieli.",
+      },
+      missingNames: {
+        title: "Brakujące imiona i nazwiska",
+        missing: { first: "brak imienia", last: "brak nazwiska" },
+        unnamed: "gość bez imienia i nazwiska",
       },
       notes: {
         title: "Pytania i notatki od gości",

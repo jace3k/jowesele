@@ -22,6 +22,8 @@ export type Diet = (typeof diet.enumValues)[number];
 /** One guest's answers and preferences (for the dashboard's caterer figures). */
 export type GuestDetail = {
   name: string;
+  firstName: string;
+  lastName: string;
   isChild: boolean;
   diet: Diet;
   allergies: string | null;
@@ -240,6 +242,8 @@ export async function listInvitations() {
       notesHandledAt: inv.logistics?.notesHandledAt ?? null,
       guestDetails: inv.guests.map((g, i): GuestDetail => ({
         name: guestNames[i]!,
+        firstName: g.firstName.trim(),
+        lastName: g.lastName.trim(),
         isChild: g.isChild,
         diet: g.preferences?.diet ?? "standard",
         allergies: g.preferences?.allergies?.trim() || null,

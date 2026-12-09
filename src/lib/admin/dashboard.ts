@@ -22,6 +22,7 @@ import { openNow } from "@/lib/guestbook/queries";
 
 export type GeneratedTodoKey =
   | "awaiting"
+  | "missingNames"
   | "guestbook"
   | "songs"
   | "notes"
@@ -54,6 +55,13 @@ export type NoteRow = {
   handledAt: Date | null;
 };
 
+export type MissingNameRow = {
+  invitationId: string;
+  displayName: string;
+  /** Only the guests with an incomplete name; `name` is the part we have. */
+  guests: { name: string; missing: "first" | "last" | "both" }[];
+};
+
 export type CateringSummary = {
   events: {
     id: string;
@@ -83,6 +91,8 @@ export type DashboardData = {
   totals: ReturnType<typeof invitationTotals>;
   deadline: { at: Date | null; daysLeft: number | null };
   awaiting: { rows: AwaitingRow[]; count: number };
+  /** Invitations to complete; `count` is their guests. */
+  missingNames: { rows: MissingNameRow[]; count: number };
   notes: { open: NoteRow[]; handled: NoteRow[] };
   hotel: {
     households: AdminAccommodation["households"];
@@ -102,6 +112,7 @@ const URGENT_DAYS = 7;
 /** To-do items the app derives from data, in display order; only non-zero ones. */
 export function generatedTodos(input: {
   awaiting: number;
+  missingNames: number;
   guestbookPending: number;
   songsPending: number;
   openNotes: number;
@@ -118,6 +129,12 @@ export function generatedTodos(input: {
       count: input.awaiting,
       href: "/admin/zaproszenia?status=awaiting",
       urgent: daysLeft !== null && daysLeft <= URGENT_DAYS,
+    },
+    {
+      key: "missingNames",
+      count: input.missingNames,
+      href: "#missing-names",
+      urgent: false,
     },
     {
       key: "guestbook",
@@ -218,6 +235,12 @@ export async function getDashboard(
         collator.compare(a.displayName, b.displayName),
     );
 
+  const missingNames = missingNameRows(invitations);
+  const missingNameCount = missingNames.reduce(
+    (n, r) => n + r.guests.length,
+    0,
+  );
+
   const noteRows: NoteRow[] = invitations
     .filter((r) => r.householdNote)
     .map((r) => ({
@@ -270,6 +293,7 @@ export async function getDashboard(
       })),
       count: awaitingAll.length,
     },
+    missingNames: { rows: missingNames, count: missingNameCount },
     notes: {
       open: openNotes,
       handled: noteRows.filter((n) => n.handledAt),
@@ -282,6 +306,7 @@ export async function getDashboard(
     catering,
     todos: generatedTodos({
       awaiting: awaitingAll.length,
+      missingNames: missingNameCount,
       guestbookPending: guestbook?.n ?? 0,
       songsPending: songs?.n ?? 0,
       openNotes: openNotes.length,
@@ -294,6 +319,24 @@ export async function getDashboard(
     tasks: { open, done },
     admins,
   };
+}
+
+function missingNameRows(
+  invitations: Awaited<ReturnType<typeof listInvitations>>,
+): MissingNameRow[] {
+  return invitations
+    .map((inv) => ({
+      invitationId: inv.id,
+      displayName: inv.displayName,
+      guests: inv.guestDetails
+        .filter((g) => !g.firstName || !g.lastName)
+        .map((g): MissingNameRow["guests"][number] => ({
+          name: g.firstName || g.lastName,
+          missing: g.firstName ? "last" : g.lastName ? "first" : "both",
+        })),
+    }))
+    .filter((r) => r.guests.length > 0)
+    .sort((a, b) => collator.compare(a.displayName, b.displayName));
 }
 
 function cateringSummary(
