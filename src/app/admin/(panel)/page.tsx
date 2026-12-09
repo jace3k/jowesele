@@ -4,6 +4,7 @@ import { CateringSummary } from "@/components/admin/dashboard/catering-summary";
 import { DashboardSection } from "@/components/admin/dashboard/dashboard-section";
 import { GeneratedTodos } from "@/components/admin/dashboard/generated-todos";
 import { HotelList } from "@/components/admin/dashboard/hotel-list";
+import { MissingNamesList } from "@/components/admin/dashboard/missing-names-list";
 import { NotesList } from "@/components/admin/dashboard/notes-list";
 import { TaskList } from "@/components/admin/dashboard/task-list";
 import { pl } from "@/content/pl";
@@ -67,6 +68,7 @@ export default async function Page() {
         <NotesList notes={data.notes} />
       </div>
 
+      <MissingNamesList missingNames={data.missingNames} />
       <HotelList hotel={data.hotel} />
       <CateringSummary catering={data.catering} />
     </AdminPage>

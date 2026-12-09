@@ -9,6 +9,7 @@ import {
   Mails,
   MessageSquareText,
   Music,
+  UserPen,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const t = pl.admin.dashboard.todo;
 
 const ICONS: Record<GeneratedTodoKey, LucideIcon> = {
   awaiting: Mails,
+  missingNames: UserPen,
   guestbook: BookHeart,
   songs: Music,
   notes: MessageSquareText,
