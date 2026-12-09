@@ -661,49 +661,49 @@ function Section({
     <section
       aria-labelledby={hid}
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border p-3 md:p-4",
+        "overflow-hidden rounded-2xl border",
         muted ? "border-dashed bg-transparent" : "bg-muted/40",
       )}
     >
-      <header className="flex items-start gap-1">
-        {items.length === 0 && (
-          <span aria-hidden className="size-11 shrink-0 md:size-9" />
-        )}
-        {items.length > 0 && (
-          <label className="-mt-0.5 grid size-11 shrink-0 cursor-pointer place-items-center md:size-9">
-            <Checkbox
-              aria-label={g.selectSection(title)}
-              checked={
-                chosen === 0
-                  ? false
-                  : chosen === ids.length
-                    ? true
-                    : "indeterminate"
-              }
-              onCheckedChange={(v) => onToggle(ids, v === true)}
-            />
-          </label>
-        )}
-        <div className="grid min-w-0 flex-1 gap-0.5 pt-1 md:pt-0.5">
-          <div className="flex min-w-0 items-center gap-2">
-            {dot}
-            <h2
-              id={hid}
-              className="truncate font-display text-2xl leading-tight font-semibold"
-            >
-              {title}
-            </h2>
+      <div className="flex flex-col gap-3 p-3 md:p-4">
+        <header className="flex items-start gap-1">
+          {items.length === 0 && (
+            <span aria-hidden className="size-11 shrink-0 md:size-9" />
+          )}
+          {items.length > 0 && (
+            <label className="-mt-0.5 grid size-11 shrink-0 cursor-pointer place-items-center md:size-9">
+              <Checkbox
+                aria-label={g.selectSection(title)}
+                checked={
+                  chosen === 0
+                    ? false
+                    : chosen === ids.length
+                      ? true
+                      : "indeterminate"
+                }
+                onCheckedChange={(v) => onToggle(ids, v === true)}
+              />
+            </label>
+          )}
+          <div className="grid min-w-0 flex-1 gap-0.5 pt-1 md:pt-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              {dot}
+              <h2
+                id={hid}
+                className="truncate font-display text-2xl leading-tight font-semibold"
+              >
+                {title}
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {items.length > 0 ? g.summary(items.length, guests) : g.empty}
+              {hint && items.length > 0 && <> · {hint}</>}
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {items.length > 0 ? g.summary(items.length, guests) : g.empty}
-            {hint && items.length > 0 && <> · {hint}</>}
-          </p>
-        </div>
-        {menu}
-      </header>
+          {menu}
+        </header>
 
-      {items.length > 0 ? (
-        <>
+        {items.length > 0 ? (
           <div className="grid gap-1.5">
             <div
               aria-hidden
@@ -739,91 +739,96 @@ function Section({
               </li>
             </ul>
           </div>
+        ) : (
+          <p className="rounded-xl border border-dashed bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground">
+            {g.emptyHint}
+          </p>
+        )}
+      </div>
+      {items.length > 0 && (
+        <div
+          className="flex flex-col gap-1"
+          onDrop={drop}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+              setOver(null);
+          }}
+        >
+          {layout.subgroups.map((s, i) => (
+            <Subgroup
+              key={s.id}
+              color={s.color}
+              items={s.items}
+              dragged={drag?.id === s.id}
+              over={over?.kind === "subgroup" && over.id === s.id ? over : null}
+              onDragStart={
+                arrange && ((e) => startDrag(e, { kind: "subgroup", id: s.id }))
+              }
+              onDragEnd={endDrag}
+              onDragOver={(e) => {
+                if (!drag) return;
+                if (drag.kind === "tile")
+                  return aim(e, { kind: "bucket", id: s.id });
+                if (drag.id === s.id) return aim(e, null);
+                const box = e.currentTarget.getBoundingClientRect();
+                aim(e, {
+                  kind: "subgroup",
+                  id: s.id,
+                  after: e.clientY > box.top + box.height / 2,
+                });
+              }}
+              first={i === 0}
+              last={i === layout.subgroups.length - 1}
+              onMove={
+                arrange &&
+                ((by) =>
+                  arrange(
+                    placeSubgroup(
+                      layout,
+                      s.id,
+                      stepBefore(layout.subgroups, s.id, by),
+                    ),
+                  ))
+              }
+              onColor={(color) => board.setColor(s.id, color)}
+              onDissolve={() => board.dissolve(s.id)}
+            >
+              {tiles(s.id)}
+            </Subgroup>
+          ))}
           <div
-            className="flex flex-col gap-3"
-            onDrop={drop}
-            onDragLeave={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-                setOver(null);
+            className={cn(
+              // Nothing to show: no empty strip under the last subgroup.
+              (layout.loose.length > 0 || drag?.kind === "tile") &&
+                "p-3 md:p-4",
+              layout.subgroups.length === 0 && "pt-0 md:pt-0",
+            )}
+            onDragOver={(e) => {
+              if (drag?.kind === "tile") aim(e, { kind: "bucket", id: null });
             }}
           >
-            {layout.subgroups.map((s, i) => (
-              <Subgroup
-                key={s.id}
-                color={s.color}
-                items={s.items}
-                dragged={drag?.id === s.id}
-                over={
-                  over?.kind === "subgroup" && over.id === s.id ? over : null
-                }
-                onDragStart={
-                  arrange &&
-                  ((e) => startDrag(e, { kind: "subgroup", id: s.id }))
-                }
-                onDragEnd={endDrag}
-                onDragOver={(e) => {
-                  if (!drag) return;
-                  if (drag.kind === "tile")
-                    return aim(e, { kind: "bucket", id: s.id });
-                  if (drag.id === s.id) return aim(e, null);
-                  const box = e.currentTarget.getBoundingClientRect();
-                  aim(e, {
-                    kind: "subgroup",
-                    id: s.id,
-                    after: e.clientY > box.top + box.height / 2,
-                  });
-                }}
-                first={i === 0}
-                last={i === layout.subgroups.length - 1}
-                onMove={
-                  arrange &&
-                  ((by) =>
-                    arrange(
-                      placeSubgroup(
-                        layout,
-                        s.id,
-                        stepBefore(layout.subgroups, s.id, by),
-                      ),
-                    ))
-                }
-                onColor={(color) => board.setColor(s.id, color)}
-                onDissolve={() => board.dissolve(s.id)}
-              >
-                {tiles(s.id)}
-              </Subgroup>
-            ))}
-            <div
-              onDragOver={(e) => {
-                if (drag?.kind === "tile") aim(e, { kind: "bucket", id: null });
-              }}
-            >
-              {layout.loose.length > 0
-                ? tiles(null)
-                : drag?.kind === "tile" && (
-                    <p
-                      className={cn(
-                        "rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground",
-                        over?.kind === "bucket" &&
-                          over.id === null &&
-                          "border-primary bg-primary/5",
-                      )}
-                    >
-                      {g.subgroupDropOut}
-                    </p>
-                  )}
-            </div>
+            {layout.loose.length > 0
+              ? tiles(null)
+              : drag?.kind === "tile" && (
+                  <p
+                    className={cn(
+                      "rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground",
+                      over?.kind === "bucket" &&
+                        over.id === null &&
+                        "border-primary bg-primary/5",
+                    )}
+                  >
+                    {g.subgroupDropOut}
+                  </p>
+                )}
           </div>
-        </>
-      ) : (
-        <p className="rounded-xl border border-dashed bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground">
-          {g.emptyHint}
-        </p>
+        </div>
       )}
     </section>
   );
 }
 
-/** A colour-framed cluster of tiles, showing how many have answered. */
+/** A full-width colour band of tiles, showing how many have answered. */
 function Subgroup({
   color,
   items,
@@ -862,17 +867,24 @@ function Subgroup({
       aria-label={g.subgroupLabel(g.colors[color], name)}
       onDragOver={onDragOver}
       className={cn(
-        "relative rounded-xl border border-l-4 p-2 pt-1 transition-opacity md:p-3 md:pt-1.5",
-        groupColorStyles[color].frame,
+        "relative p-3 pt-1 transition-opacity md:p-4 md:pt-1.5",
+        groupColorStyles[color].band,
         dragged && "opacity-40",
       )}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-y-0 left-0 w-1",
+          groupColorStyles[color].dot,
+        )}
+      />
       {over && (
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-x-0 h-1 rounded-full bg-primary",
-            over.after ? "-bottom-2.5" : "-top-2.5",
+            "pointer-events-none absolute inset-x-0 z-20 h-1 bg-primary",
+            over.after ? "bottom-0" : "top-0",
           )}
         />
       )}
@@ -888,12 +900,12 @@ function Subgroup({
               onDragStart(e);
             }}
             onDragEnd={onDragEnd}
-            className="grid size-9 cursor-grab place-items-center text-muted-foreground active:cursor-grabbing pointer-coarse:hidden"
+            className="-ml-2 grid size-9 cursor-grab place-items-center text-muted-foreground active:cursor-grabbing pointer-coarse:hidden"
           >
             <GripVertical className="size-4" />
           </span>
         )}
-        <p className="inline-flex flex-1 items-center gap-1.5 pl-1 text-sm tabular-nums">
+        <p className="inline-flex flex-1 items-center gap-1.5 text-sm tabular-nums">
           {complete ? (
             <CircleCheck aria-hidden className="size-4 text-success" />
           ) : (
