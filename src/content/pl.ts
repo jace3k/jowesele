@@ -34,6 +34,8 @@ export const pl = {
     adminNotice:
       "Gość widzi teraz tylko ekran „wkrótce”. Włącz stronę w ustawieniach, gdy będzie gotowa.",
     adminLink: "Ustawienia",
+    adminMode: "Tryb administratora",
+    adminPanelLink: "Wróć do panelu",
   },
   home: {
     publicLead: "Bierzemy ślub",
