@@ -1688,9 +1688,21 @@ export const pl = {
         submittedAt: (when: string) => `Wysłane ${when}`,
         notSubmitted: "Jeszcze bez odpowiedzi",
         notOpened:
-          "Goście jeszcze nie otworzyli zaproszenia. Poniżej zobaczysz ich odpowiedzi, gdy je wyślą.",
+          "Goście jeszcze nie otworzyli zaproszenia. Możecie wpisać odpowiedzi za nich.",
         openedNoAnswer:
-          "Goście otworzyli zaproszenie, ale jeszcze nie wysłali odpowiedzi.",
+          "Goście otworzyli zaproszenie, ale jeszcze nie odpowiedzieli. Możecie wpisać odpowiedzi za nich.",
+        editHint:
+          "Zmiany zapisują się od razu i goście zobaczą je na swoim zaproszeniu.",
+        allAttending: "Wszyscy będą",
+        allDeclined: "Nikt nie będzie",
+        pendingShort: "Brak odp.",
+        presenceFor: (guest: string, event: string) =>
+          `Obecność: ${guest}, ${event}`,
+        addPlusOne: "Dodaj osobę",
+        removePlusOne: "Usuń osobę",
+        nights: "Na które noce?",
+        presetShown:
+          "To wasze wstępne ustawienie. Goście jeszcze nie odpowiedzieli.",
         ofGuests: (n: number) =>
           `z ${n} ${plural(n, ["gościa", "gości", "gości"])}`,
         opened: "Otwarcia",
@@ -1703,16 +1715,8 @@ export const pl = {
         highChair: "Krzesełko do karmienia",
         guestNotes: "Uwagi",
         none: "–",
-        yes: "Tak",
-        no: "Nie",
         logistics: "Nocleg i dojazd",
-        noLogistics:
-          "Goście jeszcze nie odpowiedzieli na pytania o nocleg i dojazd.",
-        accommodation: "Nocleg",
-        noAccommodation: "Niepotrzebny",
         transport: "Dojazd",
-        seats: (n: number) =>
-          `${n} ${plural(n, ["wolne miejsce", "wolne miejsca", "wolnych miejsc"])}`,
         householdNotes: "Uwagi dla pary młodej",
       },
     },

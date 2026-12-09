@@ -126,6 +126,9 @@ export default async function Page({
         settings={
           <div className="flex flex-col gap-6">
             <InvitationForm
+              // A companion added or removed on the answers tab: start from
+              // the new guest list, or autosave would undo it.
+              key={inv.guests.find((g) => g.isPlusOne)?.id ?? "none"}
               invitationId={inv.id}
               answered={inv.logistics !== null && inv.logistics !== undefined}
               hotels={hotels}

@@ -1,16 +1,23 @@
-import { BedDouble, Car, Inbox, MessageSquareQuote } from "lucide-react";
+import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { IconTile } from "@/components/reui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { pl } from "@/content/pl";
-import { describeNights } from "@/lib/accommodation-nights";
+import { nightsWindow, parseNights } from "@/lib/accommodation-nights";
 import {
   guestStatus,
   type GuestStatus,
   type InvitationDetail,
 } from "@/lib/admin/invitations";
 import { formatDateTime } from "@/lib/dates";
+import {
+  AddPlusOneForm,
+  GuestPreferenceFields,
+  LogisticsFields,
+  PresenceAllButtons,
+  PresenceControl,
+  RemovePlusOneButton,
+} from "./answer-controls";
 import { GuestStatusBadge } from "./status-badge";
 
 const t = pl.admin.invitations;
@@ -64,33 +71,14 @@ function Pane({
   );
 }
 
-function Item({
-  label,
-  children,
-  className,
-}: {
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("grid content-start gap-1", className)}>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
-  );
-}
-
-const none = <span className="text-muted-foreground">{a.none}</span>;
-
-/** The "Odpowiedzi" tab: what the household answered, read-only. */
+/** The "Odpowiedzi" tab: the household's answers, editable by the couple. */
 export function InvitationAnswers({
   inv,
   events,
 }: {
   inv: InvitationDetail;
   /** All events in display order (the invited ones are picked from these). */
-  events: { id: string; name: string }[];
+  events: { id: string; name: string; startsAt: Date }[];
 }) {
   const invited = new Set(inv.events.map((e) => e.eventId));
   const answeredEvents = new Set(
@@ -145,6 +133,10 @@ export function InvitationAnswers({
             {inv.openCount > 0 ? a.openedNoAnswer : a.notOpened}
           </div>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
+          <p className="text-sm text-muted-foreground">{a.editHint}</p>
+          {invited.size > 0 && <PresenceAllButtons invitationId={inv.id} />}
+        </div>
         <ul className="divide-y">
           {inv.guests.map((g, i) => {
             const name =
@@ -172,116 +164,78 @@ export function InvitationAnswers({
                       </Badge>
                     )}
                   </div>
+                  {g.isPlusOne && (
+                    <RemovePlusOneButton invitationId={inv.id} name={name} />
+                  )}
                 </div>
 
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
-                  {shown.map((ev) => (
-                    <Item key={ev.id} label={ev.name}>
-                      <GuestStatusBadge
-                        status={byEvent.get(ev.id) ?? "pending"}
-                      />
-                    </Item>
-                  ))}
-                  <Item label={a.diet}>
-                    {prefs ? pl.rsvp.diets[prefs.diet] : none}
-                  </Item>
-                  <Item label={a.allergies}>
-                    {prefs?.allergies ? (
-                      <span className="whitespace-pre-line">
-                        {prefs.allergies}
-                      </span>
-                    ) : (
-                      none
-                    )}
-                  </Item>
-                  {g.isChild && (
-                    <Item label={a.highChair}>
-                      {prefs ? (prefs.needsHighChair ? a.yes : a.no) : none}
-                    </Item>
-                  )}
-                  {prefs?.notes && (
-                    <Item label={a.guestNotes} className="col-span-full">
-                      <span className="whitespace-pre-line">{prefs.notes}</span>
-                    </Item>
-                  )}
-                </dl>
+                <div className="grid min-w-0 gap-5">
+                  <div className="flex flex-wrap gap-x-6 gap-y-4">
+                    {shown.map((ev) => {
+                      const status = byEvent.get(ev.id) ?? "pending";
+                      return (
+                        <div key={ev.id} className="grid content-start gap-1.5">
+                          <p className="text-sm font-medium">{ev.name}</p>
+                          {invited.has(ev.id) ? (
+                            <PresenceControl
+                              invitationId={inv.id}
+                              guestId={g.id}
+                              eventId={ev.id}
+                              label={a.presenceFor(name, ev.name)}
+                              value={status}
+                            />
+                          ) : (
+                            <GuestStatusBadge status={status} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <GuestPreferenceFields
+                    invitationId={inv.id}
+                    guestId={g.id}
+                    isChild={g.isChild}
+                    preferences={{
+                      diet: prefs?.diet ?? "standard",
+                      allergies: prefs?.allergies ?? "",
+                      needsHighChair: prefs?.needsHighChair ?? false,
+                      notes: prefs?.notes ?? "",
+                    }}
+                  />
+                </div>
               </li>
             );
           })}
+          {inv.allowPlusOne && !inv.guests.some((g) => g.isPlusOne) && (
+            <li className="px-4 py-4 md:px-5">
+              <AddPlusOneForm invitationId={inv.id} />
+            </li>
+          )}
         </ul>
       </Pane>
 
       <Pane title={a.logistics} className="p-4 md:p-5">
-        {logistics ? (
-          <div className="grid gap-5">
-            <dl className="grid gap-4 sm:grid-cols-2">
-              <LogisticsItem
-                icon={<BedDouble aria-hidden />}
-                label={a.accommodation}
-              >
-                {logistics.needsAccommodation
-                  ? (describeNights(logistics.accommodationNights) ?? a.yes)
-                  : a.noAccommodation}
-              </LogisticsItem>
-              <LogisticsItem icon={<Car aria-hidden />} label={a.transport}>
-                {logistics.transport ? (
-                  <>
-                    {pl.rsvp.transports[logistics.transport]}
-                    {logistics.transport === "offer_ride" &&
-                      logistics.rideSeatsOffered !== null && (
-                        <span className="block text-muted-foreground">
-                          {a.seats(logistics.rideSeatsOffered)}
-                        </span>
-                      )}
-                  </>
-                ) : (
-                  none
-                )}
-              </LogisticsItem>
-            </dl>
-            {logistics.notes && (
-              <figure className="flex gap-3 rounded-lg border bg-muted/40 p-3">
-                <MessageSquareQuote
-                  aria-hidden
-                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                />
-                <div className="grid gap-1">
-                  <figcaption className="text-xs text-muted-foreground">
-                    {a.householdNotes}
-                  </figcaption>
-                  <blockquote className="text-sm whitespace-pre-line">
-                    {logistics.notes}
-                  </blockquote>
-                </div>
-              </figure>
-            )}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">{a.noLogistics}</p>
-        )}
+        <LogisticsFields
+          invitationId={inv.id}
+          nightOptions={nightsWindow(
+            events.filter((e) => invited.has(e.id)).map((e) => e.startsAt),
+          )}
+          presetShown={!logistics && inv.defaultNeedsAccommodation}
+          logistics={{
+            needsAccommodation: logistics
+              ? logistics.needsAccommodation
+              : inv.defaultNeedsAccommodation,
+            nights: parseNights(
+              logistics
+                ? logistics.accommodationNights
+                : inv.defaultAccommodationNights,
+            ),
+            transport: logistics?.transport ?? null,
+            rideSeatsOffered: logistics?.rideSeatsOffered ?? null,
+            notes: logistics?.notes ?? "",
+          }}
+        />
       </Pane>
-    </div>
-  );
-}
-
-function LogisticsItem({
-  icon,
-  label,
-  children,
-}: {
-  icon: ReactNode;
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      <IconTile variant="soft" size="sm" className="text-primary">
-        {icon}
-      </IconTile>
-      <div className="grid gap-0.5">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="text-sm">{children}</dd>
-      </div>
     </div>
   );
 }
