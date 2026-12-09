@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "cn";
 import { pl } from "@/content/pl";
 import type {
   InvitationGroup,
@@ -205,8 +206,14 @@ export function InvitationFilters({
         </div>
       )}
 
-      {/* Column headers sort on desktop; phones get this select instead. */}
-      <div className="grid content-start gap-1.5 md:hidden">
+      {/* Column headers sort on desktop; phones get this select instead.
+          The group view has its own order. */}
+      <div
+        className={cn(
+          "grid content-start gap-1.5 md:hidden",
+          query.view === "groups" && "hidden",
+        )}
+      >
         <Label id="inv-sort-label">{t.sortLabel}</Label>
         <Select
           value={`${query.sort}:${query.dir}`}

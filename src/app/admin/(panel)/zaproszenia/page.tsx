@@ -39,7 +39,9 @@ import {
   guestStatus,
   invitationTotals,
   listEvents,
+  applyBoardQuery,
   listGroups,
+  listSubgroups,
   listInvitations,
   parseInvitationQuery,
   type InvitationGroup,
@@ -178,13 +180,17 @@ export default async function Page({
 }: PageProps<"/admin/zaproszenia">) {
   await requireAdmin();
   const query = parseInvitationQuery(await searchParams);
-  const [all, events, groups] = await Promise.all([
+  const [all, events, groups, subgroups] = await Promise.all([
     listInvitations(),
     listEvents(),
     listGroups(),
+    listSubgroups(),
   ]);
   const groupById = new Map(groups.map((g) => [g.id, g]));
-  const rows = applyInvitationQuery(all, query);
+  const rows =
+    query.view === "groups"
+      ? applyBoardQuery(all, query)
+      : applyInvitationQuery(all, query);
   const totals = invitationTotals(all);
   const link = (token: string) => `${env.APP_URL}/g/${token}`;
 
@@ -319,6 +325,7 @@ export default async function Page({
           {query.view === "groups" && (rows.length > 0 || !filtered) ? (
             <GroupBoard
               groups={groups}
+              subgroups={subgroups}
               showEmptyGroups={!filtered}
               groupSizes={Object.fromEntries(
                 groups.map((g) => [
@@ -332,6 +339,7 @@ export default async function Page({
                 token: r.token,
                 link: link(r.token),
                 groupId: r.groupId,
+                subgroupId: r.subgroupId,
                 status: r.status,
                 responded: r.rsvpSubmittedAt !== null,
                 guestCount: r.guestCount,

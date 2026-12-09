@@ -6,6 +6,7 @@ import {
   diet,
   events,
   invitationGroups,
+  invitationSubgroups,
   invitations,
 } from "@/db/schema";
 import { foldText } from "@/lib/text";
@@ -139,6 +140,25 @@ export async function listGroups() {
 
 export type InvitationGroup = Awaited<ReturnType<typeof listGroups>>[number];
 
+/** Colour clusters inside the groups, in their order within each group. */
+export async function listSubgroups() {
+  return db
+    .select({
+      id: invitationSubgroups.id,
+      groupId: invitationSubgroups.groupId,
+      color: invitationSubgroups.color,
+    })
+    .from(invitationSubgroups)
+    .orderBy(
+      asc(invitationSubgroups.sortOrder),
+      asc(invitationSubgroups.createdAt),
+    );
+}
+
+export type InvitationSubgroup = Awaited<
+  ReturnType<typeof listSubgroups>
+>[number];
+
 /** All invitations with derived RSVP figures (the list is small: ≤ ~150 rows). */
 export async function listInvitations() {
   const rows = await db.query.invitations.findMany({
@@ -151,6 +171,8 @@ export async function listInvitations() {
       defaultNeedsAccommodation: true,
       notesAdmin: true,
       groupId: true,
+      subgroupId: true,
+      boardOrder: true,
       rsvpSubmittedAt: true,
       lastOpenedAt: true,
       openCount: true,
@@ -209,6 +231,8 @@ export async function listInvitations() {
       allowPlusOne: inv.allowPlusOne,
       notesAdmin: inv.notesAdmin,
       groupId: inv.groupId,
+      subgroupId: inv.subgroupId,
+      boardOrder: inv.boardOrder,
       rsvpSubmittedAt: inv.rsvpSubmittedAt,
       lastOpenedAt: inv.lastOpenedAt,
       openCount: inv.openCount,
@@ -316,6 +340,23 @@ export function applyInvitationQuery(
   return filtered.sort(
     (a, b) => sign * compare[query.sort](a, b) || byName(a, b),
   );
+}
+
+/**
+ * Filters like the list, but in the couple's own tile order (group view):
+ * placed invitations first, the rest by name.
+ */
+export function applyBoardQuery(
+  rows: InvitationListRow[],
+  query: InvitationQuery,
+): InvitationListRow[] {
+  const place = (r: InvitationListRow) =>
+    r.boardOrder ?? Number.MAX_SAFE_INTEGER;
+  return applyInvitationQuery(rows, {
+    ...query,
+    sort: "name",
+    dir: "asc",
+  }).sort((a, b) => place(a) - place(b));
 }
 
 /** Totals over all invitations (unfiltered), for the summary strip. */

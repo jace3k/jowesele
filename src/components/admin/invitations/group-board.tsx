@@ -8,21 +8,29 @@ import {
   CircleX,
   FolderInput,
   FolderPlus,
+  GripVertical,
   MoreHorizontal,
+  Palette,
   Pencil,
   Plus,
   Trash2,
+  Ungroup,
   Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
+  arrangeGroup,
+  createSubgroup,
   deleteInvitationGroup,
+  dissolveSubgroup,
   moveInvitationGroup,
   setInvitationsGroup,
+  setInvitationsSubgroup,
+  setSubgroupColor,
 } from "@/app/admin/(panel)/zaproszenia/group-actions";
 import { adminButton, adminIconButton } from "@/components/admin/controls";
 import { IconTile } from "@/components/reui/icon-tile";
@@ -41,12 +49,33 @@ import type {
   GuestStatus,
   InvitationGroup,
   InvitationStatus,
+  InvitationSubgroup,
 } from "@/lib/admin/invitations";
+import type { GroupColor } from "@/lib/validation/invitation-group";
+import {
+  applyLayout,
+  type BoardState,
+  dropBefore,
+  placeSubgroup,
+  placeTile,
+  type SectionLayout,
+  sectionLayout,
+  stepBefore,
+  toBoardLayout,
+} from "./board-layout";
 import { GroupDialog } from "./group-dialog";
-import { GroupDot } from "./group-colors";
+import { GroupDot, groupColorStyles } from "./group-colors";
 import { ConfirmDialog } from "./invitation-dialogs";
-import { InvitationRowActions } from "./invitation-row-actions";
+import {
+  InvitationRowActions,
+  type TileActions,
+} from "./invitation-row-actions";
 import { InvitationStatusBadge } from "./status-badge";
+import {
+  SubgroupColorItems,
+  SubgroupItems,
+  type SubgroupOption,
+} from "./subgroup-menu";
 
 const t = pl.admin.invitations;
 const g = t.groups;
@@ -58,6 +87,7 @@ export type BoardInvitation = {
   token: string;
   link: string;
   groupId: string | null;
+  subgroupId: string | null;
   status: InvitationStatus;
   responded: boolean;
   guestCount: number;
@@ -82,25 +112,36 @@ const guestIcon = {
 
 /**
  * Invitations as tiles, one section per group in the couple's order, then the
- * ungrouped ones. Tiles can be ticked and moved to a group in bulk.
+ * ungrouped ones. Tiles can be ticked and moved to a group in bulk, gathered
+ * into colour subgroups inside a group, and put in the couple's own order.
  */
 export function GroupBoard({
   groups,
-  invitations,
+  subgroups: savedSubgroups,
+  invitations: savedInvitations,
   groupSizes,
   showEmptyGroups,
 }: {
   groups: InvitationGroup[];
+  subgroups: InvitationSubgroup[];
   invitations: BoardInvitation[];
   /** Invitations per group id, unfiltered (for the delete warning). */
   groupSizes: Record<string, number>;
-  /** Off while filtering, so empty sections don't crowd the results. */
+  /**
+   * Off while filtering, so empty sections don't crowd the results. Tiles
+   * can't be reordered then either: the hidden ones have places too.
+   */
   showEmptyGroups: boolean;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [dialog, setDialog] = useState<DialogState>(null);
   const [pending, startTransition] = useTransition();
+  // A new order shows at once; the saved one takes over when it arrives.
+  const [{ invitations, subgroups }, showLayout] = useOptimistic<
+    BoardState<BoardInvitation>,
+    SectionLayout<BoardInvitation>
+  >({ invitations: savedInvitations, subgroups: savedSubgroups }, applyLayout);
 
   const known = new Set(groups.map((x) => x.id));
   const sections = groups
@@ -157,6 +198,59 @@ export function GroupBoard({
       else toast.error(t.actionFailed);
     });
 
+  const run = (
+    action: () => Promise<{ ok: boolean }>,
+    { before, after }: { before?: () => void; after?: () => void } = {},
+  ) =>
+    startTransition(async () => {
+      before?.();
+      let ok = false;
+      try {
+        ok = (await action()).ok;
+      } catch {
+        ok = false;
+      }
+      if (ok) after?.();
+      else {
+        toast.error(g.moveFailed);
+        router.refresh();
+      }
+    });
+
+  const board: BoardActions = {
+    arrange: showEmptyGroups
+      ? (layout) =>
+          run(() => arrangeGroup(toBoardLayout(layout)), {
+            before: () => showLayout(layout),
+          })
+      : null,
+    createSubgroup: (ids, color) =>
+      run(() => createSubgroup(ids, color), {
+        after: () => setSelected(new Set()),
+      }),
+    setSubgroup: (ids, id) =>
+      run(() => setInvitationsSubgroup(ids, id), {
+        after: () => setSelected(new Set()),
+      }),
+    setColor: (id, color) => run(() => setSubgroupColor(id, color)),
+    dissolve: (id) => run(() => dissolveSubgroup(id)),
+  };
+
+  // Subgroups can be made only from tiles of a single group.
+  const pickedGroups = new Set(
+    invitations.filter((i) => selected.has(i.id)).map((i) => i.groupId),
+  );
+  const pickedGroup = pickedGroups.size === 1 ? [...pickedGroups][0] : null;
+  const pickedOptions = pickedGroup
+    ? subgroupOptions(
+        sectionLayout(
+          pickedGroup,
+          invitations.filter((i) => i.groupId === pickedGroup),
+          subgroups,
+        ),
+      )
+    : [];
+
   const usedColors = groups.map((x) => x.color);
 
   return (
@@ -187,7 +281,8 @@ export function GroupBoard({
           key={group.id}
           title={group.name}
           dot={<GroupDot color={group.color} className="size-3" />}
-          items={items}
+          layout={sectionLayout(group.id, items, subgroups)}
+          board={board}
           selected={selected}
           onToggle={toggle}
           groups={groups}
@@ -221,7 +316,8 @@ export function GroupBoard({
               className="size-3 shrink-0 rounded-full border-2 border-muted-foreground"
             />
           }
-          items={ungrouped}
+          layout={sectionLayout(null, ungrouped, subgroups)}
+          board={board}
           selected={selected}
           onToggle={toggle}
           groups={groups}
@@ -292,6 +388,37 @@ export function GroupBoard({
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            {groups.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={adminButton}
+                    disabled={pending}
+                  >
+                    <Palette aria-hidden />
+                    {g.subgroup}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="center"
+                  side="top"
+                  className="min-w-56"
+                >
+                  {pickedGroup ? (
+                    <SubgroupItems
+                      options={pickedOptions}
+                      onPick={(id) => board.setSubgroup(picked, id)}
+                      onCreate={(color) => board.createSubgroup(picked, color)}
+                    />
+                  ) : (
+                    <p className="max-w-56 px-2 py-1.5 text-sm text-muted-foreground">
+                      {g.subgroupOneGroup}
+                    </p>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -342,11 +469,42 @@ export function GroupBoard({
   );
 }
 
+type BoardActions = {
+  /** Null while the list is filtered. */
+  arrange: ((layout: SectionLayout<BoardInvitation>) => void) | null;
+  createSubgroup: (ids: string[], color: GroupColor) => void;
+  setSubgroup: (ids: string[], id: string | null) => void;
+  setColor: (id: string, color: GroupColor) => void;
+  dissolve: (id: string) => void;
+};
+
+const subgroupName = (items: BoardInvitation[]) =>
+  items.length > 1
+    ? g.subgroupMoreNames(items[0]!.displayName, items.length - 1)
+    : (items[0]?.displayName ?? "");
+
+const subgroupOptions = (
+  layout: SectionLayout<BoardInvitation>,
+): SubgroupOption[] =>
+  layout.subgroups.map((s) => ({
+    id: s.id,
+    color: s.color,
+    label: subgroupName(s.items),
+  }));
+
+/** What is being dragged, and where it would land. */
+type Drag = { kind: "tile" | "subgroup"; id: string };
+type Over =
+  | { kind: "tile"; id: string; after: boolean; stacked: boolean }
+  | { kind: "subgroup"; id: string; after: boolean }
+  | { kind: "bucket"; id: string | null };
+
 function Section({
   title,
   hint,
   dot,
-  items,
+  layout,
+  board,
   selected,
   onToggle,
   groups,
@@ -356,7 +514,8 @@ function Section({
   title: string;
   hint?: string;
   dot: React.ReactNode;
-  items: BoardInvitation[];
+  layout: SectionLayout<BoardInvitation>;
+  board: BoardActions;
   selected: Set<string>;
   onToggle: (ids: string[], on: boolean) => void;
   groups: InvitationGroup[];
@@ -364,6 +523,130 @@ function Section({
   muted?: boolean;
 }) {
   const hid = useId();
+  const items = [...layout.subgroups.flatMap((s) => s.items), ...layout.loose];
+  // Dragging stays inside the section: other sections ignore it.
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [over, setOver] = useState<Over | null>(null);
+  const { arrange } = board;
+  const options = subgroupOptions(layout);
+
+  const startDrag = (e: React.DragEvent, next: Drag) => {
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", "");
+    // Chrome cancels a drag when the page changes during dragstart.
+    setTimeout(() => setDrag(next));
+  };
+  const endDrag = () => {
+    setDrag(null);
+    setOver(null);
+  };
+  const aim = (e: React.DragEvent, next: Over | null) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "move";
+    if (JSON.stringify(next) !== JSON.stringify(over)) setOver(next);
+  };
+  const bucketItems = (id: string | null) =>
+    id
+      ? (layout.subgroups.find((s) => s.id === id)?.items ?? [])
+      : layout.loose;
+  const drop = (e: React.DragEvent) => {
+    if (!drag) return;
+    e.preventDefault();
+    endDrag();
+    if (!arrange || !over) return;
+    if (drag.kind === "subgroup") {
+      if (over.kind !== "subgroup") return;
+      arrange(
+        placeSubgroup(
+          layout,
+          drag.id,
+          dropBefore(layout.subgroups, drag.id, over.id, over.after),
+        ),
+      );
+    } else if (over.kind === "bucket") {
+      arrange(placeTile(layout, drag.id, over.id, null));
+    } else if (over.kind === "tile") {
+      const bucket = items.find((i) => i.id === over.id)?.subgroupId ?? null;
+      arrange(
+        placeTile(
+          layout,
+          drag.id,
+          bucket,
+          dropBefore(bucketItems(bucket), drag.id, over.id, over.after),
+        ),
+      );
+    }
+  };
+
+  const tiles = (bucket: string | null) => {
+    const list = bucketItems(bucket);
+    return (
+      <ul
+        className={cn(
+          "grid gap-3 rounded-xl sm:grid-cols-2 lg:grid-cols-3",
+          over?.kind === "bucket" &&
+            over.id === bucket &&
+            "ring-2 ring-primary ring-offset-4 ring-offset-transparent",
+        )}
+      >
+        {list.map((inv, i) => (
+          <Tile
+            key={inv.id}
+            inv={inv}
+            groups={groups}
+            selected={selected.has(inv.id)}
+            onToggle={(on) => onToggle([inv.id], on)}
+            dragged={drag?.id === inv.id}
+            over={over?.kind === "tile" && over.id === inv.id ? over : null}
+            onDragStart={
+              arrange && ((e) => startDrag(e, { kind: "tile", id: inv.id }))
+            }
+            onDragEnd={endDrag}
+            onDragOver={(e) => {
+              if (drag?.kind !== "tile") return;
+              if (drag.id === inv.id) return aim(e, null);
+              const box = e.currentTarget.getBoundingClientRect();
+              // One column (phones): above or below instead of left or right.
+              const stacked =
+                box.width > e.currentTarget.parentElement!.clientWidth * 0.6;
+              aim(e, {
+                kind: "tile",
+                id: inv.id,
+                stacked,
+                after: stacked
+                  ? e.clientY > box.top + box.height / 2
+                  : e.clientX > box.left + box.width / 2,
+              });
+            }}
+            actions={{
+              subgroup: layout.groupId
+                ? {
+                    options,
+                    current: bucket,
+                    onPick: (id) => board.setSubgroup([inv.id], id),
+                    onCreate: (color) => board.createSubgroup([inv.id], color),
+                  }
+                : null,
+              order: arrange && {
+                first: i === 0,
+                last: i === list.length - 1,
+                onMove: (by) =>
+                  arrange(
+                    placeTile(
+                      layout,
+                      inv.id,
+                      bucket,
+                      stepBefore(list, inv.id, by),
+                    ),
+                  ),
+              },
+            }}
+          />
+        ))}
+      </ul>
+    );
+  };
   const ids = items.map((i) => i.id);
   const chosen = ids.filter((id) => selected.has(id)).length;
   const sum = (f: (i: BoardInvitation) => number) =>
@@ -456,17 +739,80 @@ function Section({
               </li>
             </ul>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((inv) => (
-              <Tile
-                key={inv.id}
-                inv={inv}
-                groups={groups}
-                selected={selected.has(inv.id)}
-                onToggle={(on) => onToggle([inv.id], on)}
-              />
+          <div
+            className="flex flex-col gap-3"
+            onDrop={drop}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                setOver(null);
+            }}
+          >
+            {layout.subgroups.map((s, i) => (
+              <Subgroup
+                key={s.id}
+                color={s.color}
+                items={s.items}
+                dragged={drag?.id === s.id}
+                over={
+                  over?.kind === "subgroup" && over.id === s.id ? over : null
+                }
+                onDragStart={
+                  arrange &&
+                  ((e) => startDrag(e, { kind: "subgroup", id: s.id }))
+                }
+                onDragEnd={endDrag}
+                onDragOver={(e) => {
+                  if (!drag) return;
+                  if (drag.kind === "tile")
+                    return aim(e, { kind: "bucket", id: s.id });
+                  if (drag.id === s.id) return aim(e, null);
+                  const box = e.currentTarget.getBoundingClientRect();
+                  aim(e, {
+                    kind: "subgroup",
+                    id: s.id,
+                    after: e.clientY > box.top + box.height / 2,
+                  });
+                }}
+                first={i === 0}
+                last={i === layout.subgroups.length - 1}
+                onMove={
+                  arrange &&
+                  ((by) =>
+                    arrange(
+                      placeSubgroup(
+                        layout,
+                        s.id,
+                        stepBefore(layout.subgroups, s.id, by),
+                      ),
+                    ))
+                }
+                onColor={(color) => board.setColor(s.id, color)}
+                onDissolve={() => board.dissolve(s.id)}
+              >
+                {tiles(s.id)}
+              </Subgroup>
             ))}
-          </ul>
+            <div
+              onDragOver={(e) => {
+                if (drag?.kind === "tile") aim(e, { kind: "bucket", id: null });
+              }}
+            >
+              {layout.loose.length > 0
+                ? tiles(null)
+                : drag?.kind === "tile" && (
+                    <p
+                      className={cn(
+                        "rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground",
+                        over?.kind === "bucket" &&
+                          over.id === null &&
+                          "border-primary bg-primary/5",
+                      )}
+                    >
+                      {g.subgroupDropOut}
+                    </p>
+                  )}
+            </div>
+          </div>
         </>
       ) : (
         <p className="rounded-xl border border-dashed bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground">
@@ -477,22 +823,192 @@ function Section({
   );
 }
 
+/** A colour-framed cluster of tiles, showing how many have answered. */
+function Subgroup({
+  color,
+  items,
+  dragged,
+  over,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  first,
+  last,
+  onMove,
+  onColor,
+  onDissolve,
+  children,
+}: {
+  color: GroupColor;
+  items: BoardInvitation[];
+  dragged: boolean;
+  over: { after: boolean } | null;
+  onDragStart: ((e: React.DragEvent) => void) | null;
+  onDragEnd: () => void;
+  onDragOver: (e: React.DragEvent<HTMLElement>) => void;
+  first: boolean;
+  last: boolean;
+  onMove: ((by: -1 | 1) => void) | null;
+  onColor: (color: GroupColor) => void;
+  onDissolve: () => void;
+  children: React.ReactNode;
+}) {
+  const name = subgroupName(items);
+  const responded = items.filter((i) => i.responded).length;
+  const complete = responded === items.length;
+  return (
+    <div
+      role="group"
+      aria-label={g.subgroupLabel(g.colors[color], name)}
+      onDragOver={onDragOver}
+      className={cn(
+        "relative rounded-xl border border-l-4 p-2 pt-1 transition-opacity md:p-3 md:pt-1.5",
+        groupColorStyles[color].frame,
+        dragged && "opacity-40",
+      )}
+    >
+      {over && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 h-1 rounded-full bg-primary",
+            over.after ? "-bottom-2.5" : "-top-2.5",
+          )}
+        />
+      )}
+      <div className="mb-1 flex items-center gap-1">
+        {onDragStart && (
+          <span
+            aria-hidden
+            draggable
+            title={g.subgroupDrag}
+            onDragStart={(e) => {
+              const box = e.currentTarget.closest('[role="group"]');
+              if (box) e.dataTransfer.setDragImage(box, 16, 16);
+              onDragStart(e);
+            }}
+            onDragEnd={onDragEnd}
+            className="grid size-9 cursor-grab place-items-center text-muted-foreground active:cursor-grabbing pointer-coarse:hidden"
+          >
+            <GripVertical className="size-4" />
+          </span>
+        )}
+        <p className="inline-flex flex-1 items-center gap-1.5 pl-1 text-sm tabular-nums">
+          {complete ? (
+            <CircleCheck aria-hidden className="size-4 text-success" />
+          ) : (
+            <CircleDashed
+              aria-hidden
+              className="size-4 text-muted-foreground"
+            />
+          )}
+          {g.subgroupResponded(responded, items.length)}
+        </p>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={adminIconButton}
+              aria-label={g.subgroupMenu(name)}
+            >
+              <MoreHorizontal aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-52">
+            <SubgroupColorItems
+              label={g.subgroupColor}
+              value={color}
+              onPick={onColor}
+            />
+            <DropdownMenuSeparator />
+            {onMove && (
+              <>
+                <DropdownMenuItem
+                  className="min-h-11 md:min-h-8"
+                  disabled={first}
+                  onSelect={() => onMove(-1)}
+                >
+                  <ArrowUp aria-hidden />
+                  {g.moveUp}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="min-h-11 md:min-h-8"
+                  disabled={last}
+                  onSelect={() => onMove(1)}
+                >
+                  <ArrowDown aria-hidden />
+                  {g.moveDown}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <DropdownMenuItem
+              className="min-h-11 md:min-h-8"
+              onSelect={onDissolve}
+            >
+              <Ungroup aria-hidden />
+              {g.subgroupDissolve}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function Tile({
   inv,
   groups,
   selected,
   onToggle,
+  dragged,
+  over,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  actions,
 }: {
   inv: BoardInvitation;
   groups: InvitationGroup[];
   selected: boolean;
   onToggle: (on: boolean) => void;
+  dragged: boolean;
+  over: { after: boolean; stacked: boolean } | null;
+  onDragStart: ((e: React.DragEvent) => void) | null;
+  onDragEnd: () => void;
+  onDragOver: (e: React.DragEvent<HTMLElement>) => void;
+  actions: TileActions;
 }) {
   return (
     <li
       data-selected={selected || undefined}
-      className="relative flex flex-col gap-2.5 rounded-xl border bg-card py-2 pr-2 pl-1 shadow-xs transition-colors hover:border-foreground/25 data-selected:border-primary data-selected:ring-1 data-selected:ring-primary"
+      draggable={onDragStart !== null}
+      onDragStart={onDragStart ?? undefined}
+      onDragEnd={onDragEnd}
+      onDragOver={onDragOver}
+      className={cn(
+        "relative flex flex-col gap-2.5 rounded-xl border bg-card py-2 pr-2 pl-1 shadow-xs transition-colors hover:border-foreground/25 data-selected:border-primary data-selected:ring-1 data-selected:ring-primary",
+        dragged && "opacity-40",
+      )}
     >
+      {over && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute z-20 rounded-full bg-primary",
+            over.stacked ? "inset-x-0 h-1" : "inset-y-0 w-1",
+            over.stacked
+              ? over.after
+                ? "-bottom-2"
+                : "-top-2"
+              : over.after
+                ? "-right-2"
+                : "-left-2",
+          )}
+        />
+      )}
       <div className="flex items-start">
         <label className="relative z-10 grid size-11 shrink-0 cursor-pointer place-items-center md:size-9">
           <Checkbox
@@ -504,6 +1020,7 @@ function Tile({
         <div className="min-w-0 flex-1 pt-2.5 md:pt-1.5">
           <Link
             href={`/admin/zaproszenia/${inv.id}`}
+            draggable={false}
             className="leading-snug font-medium underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             {inv.displayName}
@@ -517,6 +1034,7 @@ function Tile({
             link={inv.link}
             groups={groups}
             groupId={inv.groupId}
+            tile={actions}
           />
         </div>
       </div>
