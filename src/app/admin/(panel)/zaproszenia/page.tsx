@@ -17,7 +17,7 @@ import {
 import { GroupChip } from "@/components/admin/invitations/group-colors";
 import { InvitationFilters } from "@/components/admin/invitations/invitation-filters";
 import { InvitationRowActions } from "@/components/admin/invitations/invitation-row-actions";
-import { InvitationsPdfMenu } from "@/components/admin/invitations/pdf-menu";
+import { InvitationsPdfLink } from "@/components/admin/invitations/pdf-link";
 import { SortHeader } from "@/components/admin/invitations/sort-header";
 import { InvitationStatusBadge } from "@/components/admin/invitations/status-badge";
 import { ViewSwitch } from "@/components/admin/invitations/view-switch";
@@ -241,7 +241,7 @@ export default async function Page({
                   {t.export}
                 </a>
               </Button>
-              <InvitationsPdfMenu search={listSearch} count={rows.length} />
+              <InvitationsPdfLink search={listSearch} count={rows.length} />
             </>
           )}
           {addButton}

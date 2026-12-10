@@ -2,17 +2,14 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { invitations } from "@/db/schema";
-import {
-  invitationsPdfResponse,
-  pdfOptions,
-} from "@/lib/admin/invitation-pdf-response";
+import { invitationsPdfResponse } from "@/lib/admin/invitation-pdf-response";
 import { requireAdmin } from "@/lib/auth/session";
 import { slugify } from "@/lib/slug";
 import { shortId } from "@/lib/tokens";
 
-/** GET /admin/zaproszenia/[id]/pdf?bg=wood|paper&size=a5|a6: one invitation's printable PDF. Admin only. */
+/** GET /admin/zaproszenia/[id]/pdf: one invitation's printable PDF. Admin only. */
 export async function GET(
-  request: Request,
+  _request: Request,
   ctx: RouteContext<"/admin/zaproszenia/[id]/pdf">,
 ) {
   await requireAdmin();
@@ -26,10 +23,8 @@ export async function GET(
   });
   if (!invitation) return new Response(null, { status: 404 });
 
-  const options = pdfOptions(new URL(request.url).searchParams);
   return invitationsPdfResponse(
     [invitation.id],
-    options,
-    `${slugify(invitation.displayName)}-${shortId(invitation.id)}-${options.size}.pdf`,
+    `${slugify(invitation.displayName)}-${shortId(invitation.id)}.pdf`,
   );
 }

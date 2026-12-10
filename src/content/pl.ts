@@ -90,11 +90,6 @@ export const pl = {
       rsvpBy: (date: string) => `Prosimy o potwierdzenie obecności do ${date}`,
       rsvp: "Prosimy o potwierdzenie obecności",
       scan: (many: boolean) =>
-        many
-          ? "Zeskanujcie kod aparatem telefonu. Znajdziecie tam też plan dnia, dojazd i noclegi."
-          : "Zeskanuj kod aparatem telefonu. Znajdziesz tam też plan dnia, dojazd i noclegi.",
-      /** The small (A6) card's shorter line. */
-      scanShort: (many: boolean) =>
         many ? "Zeskanujcie kod telefonem." : "Zeskanuj kod telefonem.",
       orCode: (many: boolean, domain: string) =>
         many
@@ -1602,19 +1597,10 @@ export const pl = {
       downloadSvg: "Pobierz SVG",
       downloadPng: "Pobierz PNG",
       pdf: {
-        menu: "PDF do druku",
-        menuLabel: "Zaproszenia do druku (PDF)",
+        all: "PDF do druku",
         hint: (n: number) =>
-          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} z listy poniżej, jedno na stronę`,
-        sizes: {
-          a5: "A5 · 14,8 × 21 cm",
-          a6: "A6 · 14,8 × 10,5 cm, do koperty 16 × 11 cm",
-        },
-        wood: "Z tłem z desek",
-        paper: "Jasne tło (do drukarki domowej)",
+          `${n} ${plural(n, ["zaproszenie", "zaproszenia", "zaproszeń"])} z listy poniżej, jedno na stronę A6 (14,8 × 10,5 cm, do koperty 16 × 11 cm)`,
         single: "Zaproszenie PDF",
-        item: (size: "a5" | "a6", bg: "wood" | "paper") =>
-          `${size.toUpperCase()}, ${bg === "wood" ? "tło z desek" : "jasne tło"}`,
       },
       qrTitle: "Kod QR zaproszenia",
       qrAlt: (name: string) => `Kod QR zaproszenia: ${name}`,
