@@ -75,7 +75,7 @@ const W = 419.53;
 const H = 297.64;
 /** Sides of the square flower sprays. */
 const FLOWERS_START = 138;
-const FLOWERS_END = 122;
+const FLOWERS_END = 108;
 
 type Flowers = { start: Buffer; end: Buffer };
 
@@ -193,15 +193,15 @@ const s = StyleSheet.create({
   eventTime: { fontWeight: 600 },
   eventPlace: { fontSize: 8.2, lineHeight: 1.1, color: c.inkSoft },
   columns: { flexGrow: 1, flexDirection: "row" },
-  // The QR sits under the top-left flowers, so its column ends above the
-  // footer while the bottom-right flowers have the events column to grow into.
+  // Aligned to the top, so that the QR column ends above the
+  // bottom-right flowers.
   rsvpCol: {
     width: 112,
     alignItems: "center",
-    justifyContent: "flex-end",
+    marginTop: 8,
     textAlign: "center",
   },
-  whenCol: { flex: 1, paddingTop: 8, paddingRight: 4 },
+  whenCol: { flex: 1, justifyContent: "center" },
   qr: { width: 60, height: 60 },
   rsvpLead: { fontSize: 8.3, fontWeight: 600, lineHeight: 1.15, marginTop: 3 },
   rsvpBody: { fontSize: 7.2, color: c.inkSoft, lineHeight: 1.2, marginTop: 1 },
@@ -215,7 +215,7 @@ const s = StyleSheet.create({
   },
   // Clear of the bottom-right flowers.
   bottom: { paddingRight: 82, marginTop: 4 },
-  contact: { fontSize: 7.2, color: c.inkSoft },
+  contact: { fontSize: 7.6, color: c.inkSoft, marginTop: 8 },
   // Long salutations and big households still have to fit one page.
   small: { fontSize: 9 },
   footerNames: { fontSize: 10, fontStyle: "italic", lineHeight: 1.2 },
@@ -383,6 +383,13 @@ function CardPage({ inv, qr, shared, flowers }: PageProps) {
         </View>
 
         <View style={s.columns}>
+          <View style={s.whenCol}>
+            <When inv={inv} shared={shared} />
+            <Contacts shared={shared} />
+          </View>
+
+          <View style={s.divider} />
+
           <View style={s.rsvpCol} wrap={false}>
             {/* eslint-disable-next-line jsx-a11y/alt-text */}
             <Image src={{ data: qr, format: "png" }} style={s.qr} />
@@ -395,12 +402,6 @@ function CardPage({ inv, qr, shared, flowers }: PageProps) {
             </Text>
             <Text style={s.code}>{inv.token}</Text>
           </View>
-
-          <View style={s.divider} />
-
-          <View style={s.whenCol}>
-            <When inv={inv} shared={shared} />
-          </View>
         </View>
 
         <View style={s.bottom} wrap={false}>
@@ -411,7 +412,6 @@ function CardPage({ inv, qr, shared, flowers }: PageProps) {
             {"   "}
             {guests}
           </Text>
-          <Contacts shared={shared} />
         </View>
       </View>
     </Page>
