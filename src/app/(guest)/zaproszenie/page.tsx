@@ -48,8 +48,9 @@ function splitNames(names: string): [string, string] | null {
 }
 
 /**
- * The household's invitation: a white card with flowers in two corners. The
- * couple's names, then date, times and places, then a yes/no answer; after "yes" the guests' diets and a household note unfold
+ * The household's invitation: the couple's names in gold letters on old
+ * boards, then a white card with flowers in two corners: date, times and
+ * places first, then a yes/no answer; after "yes" the guests' diets and a household note unfold
  * under it.
  */
 export default async function Page() {
@@ -154,6 +155,26 @@ export default async function Page() {
         }
       >
         <div className="mx-auto w-full max-w-lg px-4 pt-[4.5rem] pb-16 sm:px-5 sm:pt-16">
+          <h1
+            id="inv-couple"
+            className="inv-gold mb-6 text-center text-[clamp(2.1rem,10.5vw,4rem)] leading-[1.05] text-balance uppercase sm:mb-8"
+          >
+            <Link
+              href="/"
+              className="rounded-lg transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-dwor-gold focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {couple ? (
+                <>
+                  {couple[0]}
+                  <span className="mx-[0.25em] text-[0.6em]">i</span>
+                  {couple[1]}
+                </>
+              ) : (
+                coupleNames
+              )}
+            </Link>
+          </h1>
+
           <div className="inv-stack">
             <article
               className="inv-card inv-sheet"
@@ -173,29 +194,6 @@ export default async function Page() {
                 className="inv-flowers inv-flowers-end"
               />
               <div className="inv-card-in" style={delay(0.35)}>
-                <h1
-                  id="inv-couple"
-                  className="inv-title text-[clamp(1.75rem,8.5vw,3.1rem)] leading-[1.05] text-balance uppercase"
-                >
-                  <Link
-                    href="/"
-                    className="rounded-lg transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-dwor-gold focus-visible:ring-offset-2 focus-visible:outline-none"
-                  >
-                    {couple ? (
-                      <>
-                        {couple[0]}
-                        <span className="mx-[0.25em] text-[0.6em]">i</span>
-                        {couple[1]}
-                      </>
-                    ) : (
-                      coupleNames
-                    )}
-                  </Link>
-                </h1>
-                <div className="inv-rule mx-auto my-4" aria-hidden="true">
-                  <span />
-                </div>
-
                 <p className="text-lg text-balance italic sm:text-xl">
                   {invitation.salutation}
                 </p>
@@ -203,8 +201,12 @@ export default async function Page() {
                   {pl.invitation.invitedBody}
                 </p>
 
+                <div className="inv-rule mx-auto my-4" aria-hidden="true">
+                  <span />
+                </div>
+
                 {first && (
-                  <p className="mt-6 leading-tight">
+                  <p className="leading-tight">
                     <span className="block text-[0.8rem] font-medium tracking-[0.22em] text-dwor-moss uppercase sm:text-sm">
                       {formatWeekday(first.startsAt)}
                     </span>
