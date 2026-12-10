@@ -18,8 +18,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { pl } from "@/content/pl";
@@ -29,7 +27,7 @@ import {
   RegenerateDialog,
   ResetDialog,
 } from "./invitation-dialogs";
-import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
+import { invitationPdfSrc } from "./pdf-link";
 import { qrSrc } from "./qr-src";
 
 const t = pl.admin.invitations;
@@ -86,37 +84,12 @@ export function InvitationAccessActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" className={actionButton}>
-            <FileDown aria-hidden />
-            {t.pdf.single}
-            <ChevronDown aria-hidden className="opacity-60" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {PDF_SIZES.map((size, i) => (
-            <div key={size}>
-              {i > 0 && <DropdownMenuSeparator />}
-              <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-                {t.pdf.sizes[size]}
-              </DropdownMenuLabel>
-              {PDF_BGS.map((bg) => (
-                <DropdownMenuItem
-                  key={bg}
-                  asChild
-                  className="min-h-11 md:min-h-8"
-                >
-                  <a href={invitationPdfSrc(id, size, bg)} download>
-                    <FileDown aria-hidden />
-                    {t.pdf[bg]}
-                  </a>
-                </DropdownMenuItem>
-              ))}
-            </div>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Button asChild variant="outline" className={actionButton}>
+        <a href={invitationPdfSrc(id)} download>
+          <FileDown aria-hidden />
+          {t.pdf.single}
+        </a>
+      </Button>
       <Button
         type="button"
         variant="outline"

@@ -38,6 +38,7 @@ pnpm db:seed               # DESTRUCTIVE: truncate + Polish sample data, prints 
 pnpm admin:create          # create/reset an admin (flags: --email --name; env ADMIN_PASSWORD)
 pnpm admin:shot            # dev-only admin screenshots via playwright-core (see Workflow rules)
 pnpm icons:generate        # regenerate PWA icons + favicon (public/icons, src/app/favicon.ico)
+pnpm flowers:generate      # redraw the invitation flowers (src/assets/flowers-*.webp)
 pnpm data:purge            # RODO purge after the wedding: dry run; --apply [--force] [--originals] [--crew]
 pnpm dev                   # Next.js dev server on :3000
 pnpm worker                # pg-boss worker (photo processing, notifications)

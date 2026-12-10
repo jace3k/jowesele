@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/admin/zaproszenia/**": [
       "./src/assets/fonts/*.ttf",
-      "./src/assets/wood-planks.webp",
+      "./src/assets/flowers-*.webp",
     ],
   },
   turbopack: {

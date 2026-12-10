@@ -39,7 +39,7 @@ import { copyText } from "./copy-button";
 import { DeleteDialog, QrDialog, RegenerateDialog } from "./invitation-dialogs";
 import { GroupDot } from "./group-colors";
 import { SubgroupItems, type SubgroupOption } from "./subgroup-menu";
-import { invitationPdfSrc, PDF_BGS, PDF_SIZES } from "./pdf-menu";
+import { invitationPdfSrc } from "./pdf-link";
 
 const t = pl.admin.invitations;
 
@@ -148,27 +148,12 @@ export function InvitationRowActions({
             <QrCode aria-hidden />
             {t.showQr}
           </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="min-h-11 gap-2 md:min-h-8">
-              <FileDown aria-hidden className="size-4 text-muted-foreground" />
+          <DropdownMenuItem asChild className="min-h-11 md:min-h-8">
+            <a href={invitationPdfSrc(id)} download>
+              <FileDown aria-hidden />
               {t.pdf.single}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="min-w-48">
-              {PDF_SIZES.flatMap((size) =>
-                PDF_BGS.map((bg) => (
-                  <DropdownMenuItem
-                    key={`${size}-${bg}`}
-                    asChild
-                    className="min-h-11 md:min-h-8"
-                  >
-                    <a href={invitationPdfSrc(id, size, bg)} download>
-                      {t.pdf.item(size, bg)}
-                    </a>
-                  </DropdownMenuItem>
-                )),
-              )}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+            </a>
+          </DropdownMenuItem>
           {groups.length > 0 && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger
